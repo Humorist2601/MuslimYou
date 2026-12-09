@@ -101,9 +101,13 @@ class SkyRenderer(private val ctx: Context) {
         c.drawBitmap(load(layer, i), 0f, 0f, bp)
     }
 
+    /** How much of the loop's first (night) frame is laid over the last stretch of the day, so midnight has no jump. */
+    private var wrapW = 0f
+
     private fun blend(c: Canvas, layer: Char, i0: Int, i1: Int, fr: Float) {
         blit(c, layer, i0, 1f)
         if (fr > 0.002f) blit(c, layer, i1, fr)
+        if (wrapW > 0.002f) blit(c, layer, 0, wrapW)
     }
 
     private fun argb(r: Int, g: Int, b: Int, a: Float) =
@@ -315,7 +319,8 @@ class SkyRenderer(private val ctx: Context) {
         cloudOff += dt * 2f
 
         val sec = secOf(t)
-        val fp = (((sec - .5f) % 60f) + 60f) % 60f
+        val fp = max(0f, sec - .5f) % 60f
+        wrapW = sstep(1330f, 1440f, t)
         val i0 = fp.toInt() % NF
         val i1 = (i0 + 1) % NF
         val fr = fp - fp.toInt()
@@ -386,9 +391,10 @@ class SkyRenderer(private val ctx: Context) {
         var sunAt: FloatArray? = null
         if (pm < 1f) {
             val (mx2, my2) = pathAt(pm).let { it[0] to it[1] }
-            val a = if (day) .5f else 1f
+            // fades with the daylight and in and out at the horizon, so it never pops or glares against a bright sky
+            val a = (.35f + .65f * nf) * sstep(0f, .12f, min(pm, 1f - pm))
             try {
-                moon(m, mx2, my2, 11f, age, a, if (day) .4f else 1.2f)
+                moon(m, mx2, my2, 11f, age, a, .4f + .8f * nf)
             } catch (e: Throwable) {
                 SkyDebug.error = "moon: ${e.javaClass.simpleName} ${e.message}"
                 m.drawCircle(mx2, my2, 11f, paint(argb(244, 242, 230, a)))
@@ -590,6 +596,12 @@ class SkyRenderer(private val ctx: Context) {
         drawMist(m, 1, 505f, 650f, .62f)
         drawMist(m, 2, 575f, 700f, .7f)
         blend(m, 'T', i0, i1, fr)
+        // the artwork's layers fade out near the bottom; carry the last solid row down so no faint line shows
+        run {
+            val row = Bitmap.createBitmap(mB, 0, 742, W, 1)
+            m.drawBitmap(row, Rect(0, 0, W, 1), Rect(0, 743, W, H), null)
+            row.recycle()
+        }
 
         // the sun's lens flare, only around midday
         sunPos?.let { s ->

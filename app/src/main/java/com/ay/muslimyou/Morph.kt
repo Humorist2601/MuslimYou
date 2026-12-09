@@ -67,7 +67,7 @@ fun CountdownMorph(
         // big: stacked in the middle
         val lyBig = topBig + l.height / 2f
         val nyBig = topBig + l.height + n.height / 2f
-        val cyBig = topBig + l.height + n.height + 8.dp.toPx() + c.height / 2f
+        val cyBig = topBig + l.height + n.height + 2.dp.toPx() + c.height / 2f
         // small: one line, centred in the compact header
         val yy = (statusTop + 30.dp).toPx()
         val total = l.width + gap + n.width

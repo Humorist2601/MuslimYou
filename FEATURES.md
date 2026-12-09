@@ -22,3 +22,5 @@
 - Qibla
 - Quran: 16-line page view and verse-by-verse translation
 - App icon (the current crescent is a placeholder)
+
+- Sky: midnight (23:59 to 00:00) now blends smoothly into the next day; the faint ground line under the lake is gone; countdown label, number and chip are evenly spaced

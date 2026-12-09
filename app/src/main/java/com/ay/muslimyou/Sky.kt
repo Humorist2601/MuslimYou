@@ -20,6 +20,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -80,6 +81,14 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
                     img, srcOffset = IntOffset(0, 0), srcSize = IntSize(SkyRenderer.W, SkyRenderer.H),
                     dstOffset = IntOffset(0, extra), dstSize = IntSize(w, sceneH),
                 )
+                if (extra > 0) {
+                    // melt the picture's top edge into the status-bar colour so no step shows between them
+                    val fade = sceneH * 0.12f
+                    drawRect(
+                        Brush.verticalGradient(listOf(top, top.copy(alpha = 0f)), startY = extra.toFloat(), endY = extra + fade),
+                        Offset(0f, extra.toFloat()), Size(size.width, fade),
+                    )
+                }
             }
             content()
         }
