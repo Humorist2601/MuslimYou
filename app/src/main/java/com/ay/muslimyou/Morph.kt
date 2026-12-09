@@ -25,7 +25,7 @@ private fun mix(a: Float, b: Float, t: Float) = a + (b - a) * t
 
 /**
  * The countdown, which really changes shape as the page scrolls: [f] goes from 0 (big, over the sky, "Fajr in" above
- * "7 h 34 min") to 1 (one small line in the compact header). The words shrink and slide into place; the chip fades out.
+ * "7 h 34 m") to 1 (one small line in the compact header). The words shrink and slide into place; the chip fades out.
  */
 @Composable
 fun CountdownMorph(
@@ -45,7 +45,7 @@ fun CountdownMorph(
                         withStyle(small) { append(" h  ") }
                     }
                     append("${minutesLeft % 60}")
-                    withStyle(small) { append(" min") }
+                    withStyle(small) { append(" m") }
                 },
                 mix(88f, 17f, e).roundToInt(), 800, color, shadow = onSky,
             )
@@ -62,7 +62,7 @@ fun CountdownMorph(
         val n = measurables[1].measure(none)
         val c = measurables.getOrNull(2)?.measure(none)
         val w = constraints.maxWidth
-        val topBig = (statusTop + 56.dp).toPx()
+        val topBig = (statusTop + 74.dp).toPx()
         val gap = 6.dp.toPx()
         // big: stacked in the middle
         // equal visible gaps: label baseline to the top of the digits, and the digits' baseline to the chip
