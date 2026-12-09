@@ -16,7 +16,7 @@ enum class Method(val label: String, val fajr: Double, val isha: Double, val ish
     MuslimWorldLeague("Muslim World League", 18.0, 17.0),
     Isna("Islamic Society of North America", 15.0, 15.0),
     Egyptian("Egyptian General Authority", 19.5, 17.5),
-    UmmAlQura("Umm al-Qura, Makkah", 18.5, 0, 90),
+    UmmAlQura("Umm al-Qura, Makkah", 18.5, 0.0, 90),
 }
 
 /** One day's times, as moments in the zone they were worked out for. */
