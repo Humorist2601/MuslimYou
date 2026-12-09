@@ -81,6 +81,15 @@ fun SettingsSheet(
             Heading("Colours", accent)
             Choice("Follow the sky", s.followSky, on, accent) { onChange(s.copy(followSky = true)) }
             Choice("Follow the phone's light or dark", !s.followSky, on, accent) { onChange(s.copy(followSky = false)) }
+
+            Heading("About", accent)
+            Txt("The landscape in the sky is adapted from \"The 25th Hour\" by Louis Coyle (louie.co.nz/25th_hour), through the MIT-licensed port by Ju1-js.", 13, 400, Color(p.mut))
+            Box(Modifier.height(6.dp))
+            Txt("Verses: Arabic from Tanzil (Uthmani), English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty, Hadith Qudsi and Riyad as-Salihin. Arabic font: Scheherazade New (SIL Open Font Licence).", 13, 400, Color(p.mut))
+
+            Heading("Test the sky", accent)
+            Txt("Shows a small bar on Home to set the time of day, play a whole day in seconds, and pick the moon. Off again when the app restarts.", 13, 400, Color(p.mut))
+            Choice("Show the sky test bar", SkyTest.on, on, accent) { SkyTest.on = !SkyTest.on; if (SkyTest.on) onClose() }
             Box(Modifier.height(32.dp))
         }
     }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
@@ -73,18 +77,33 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         }
     }
     val m = Schedule.moment(s, now)
-    val p = if (s.followSky) m.phase else if (phoneIsDark) Phase.Night else Phase.Morning
+    val p = if (s.followSky) (if (SkyTest.on) SkyTest.phase() else m.phase) else if (phoneIsDark) Phase.Night else Phase.Morning
+    // Sky test: a day can play by itself, a few seconds long.
+    LaunchedEffect(SkyTest.on, SkyTest.playing, SkyTest.daySeconds) {
+        if (SkyTest.on && SkyTest.playing) {
+            var last = withFrameNanos { it }
+            while (true) {
+                val t = withFrameNanos { it }
+                SkyTest.minute = (SkyTest.minute + (t - last) / 1e9f * 1440f / SkyTest.daySeconds) % 1440f
+                last = t
+            }
+        }
+    }
     val white = Color.White
 
     val context = LocalContext.current
     val scroll = rememberScrollState()
     val statusTop = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
+    // How far the page has scrolled, 0 to 1: the big countdown fades up and a compact header takes over.
+    val collapsePx = with(LocalDensity.current) { 170.dp.toPx() }
+    val ff = (scroll.value / collapsePx).coerceIn(0f, 1f)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
     // The sky stays where it is; the cards below slide up over it.
-    Sky(Schedule.skyMinute(m.day, now)) {
+    Sky(if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)) {
             Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
+                    .graphicsLayer { alpha = (1f - scroll.value / collapsePx).coerceIn(0f, 1f) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(44.dp)) // the settings button is drawn on top, further down
@@ -95,7 +114,14 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                 Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
             }
             Column(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(top = 76.dp),
+                Modifier.fillMaxWidth().statusBarsPadding().padding(top = 76.dp)
+                    .graphicsLayer {
+                        val k = (scroll.value / collapsePx).coerceIn(0f, 1f)
+                        alpha = (1f - k * 1.5f).coerceIn(0f, 1f)
+                        scaleX = 1f - .3f * k; scaleY = 1f - .3f * k
+                        translationY = -k * 70.dp.toPx()
+                        transformOrigin = TransformOrigin(.5f, 0f)
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val left = Schedule.minutesLeft(now, m.nextAt)
@@ -172,15 +198,29 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
             Box(Modifier.height(104.dp))
         }
     }
-    val fade = (1f - scroll.value / 160f).coerceIn(0f, 1f)
-    if (fade > 0f) {
+    // The compact header: appears as the big countdown fades away.
+    if (ff > 0f) {
+        val left = Schedule.minutesLeft(now, m.nextAt)
         Box(
-            Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp).alpha(fade)
-                .clip(CircleShape).background(Color.Black.copy(alpha = 0.28f))
-                .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
+            Modifier.fillMaxWidth().height(statusTop + 60.dp).graphicsLayer { alpha = ff }.background(Color(p.bg)),
+        )
+        Box(
+            Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).graphicsLayer { alpha = ff },
             contentAlignment = Alignment.Center,
-        ) { SettingsIcon(white) }
+        ) {
+            Txt(
+                "${m.nextName} in " + (if (left >= 60) "${left / 60} h " else "") + "${left % 60} min",
+                17, 700, Color(p.on),
+            )
+        }
     }
+    Box(
+        Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)
+            .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
+            .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
+        contentAlignment = Alignment.Center,
+    ) { SettingsIcon(lerp(white, Color(p.on), ff)) }
+    if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     FloatingBar(
         p, Tab.Home,
         { tab -> if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },

@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
                 if (granted) locate() else message = "Location is off for this app. Pick your city from the list."
             }
 
-            val phase = Schedule.moment(settings, java.time.ZonedDateTime.now()).phase
+            val phase = if (SkyTest.on) SkyTest.phase() else Schedule.moment(settings, java.time.ZonedDateTime.now()).phase
             HomeScreen(settings, dark) { showSettings = true }
             if (showSettings) {
                 SettingsSheet(

@@ -7,10 +7,13 @@
 - Settings: city list (22 Pakistani cities) and "Use my location", calculation method, Asr (Hanafi or Shafi'i), makruh minutes, Hijri date shift, colours follow the sky or the phone
 - Hijri date under the city name (Umm al-Qura, shiftable by up to 2 days)
 - Rounded Google Sans Flex font, as in Brief You
-- The live sky: gradient, stars, sun and moon on a dotted arc, clouds, birds, street lamps and Faisal Mosque, timed to the real prayer times
+- Sky test (Settings, "Test the sky"): a bar on Home to set the time of day, play a whole day in 10 to 600 seconds, and pick the moon age; not saved
+- The live sky, from the sky viewer: the 25th Hour landscape (60 frames) with a mosque, sun, moon with its real phase and face, twinkling stars, shooting stars, drifting clouds, mist across the landscape, midday lens flare, lit windows at night and the lake's reflections, timed to the real prayer times
+- Header collapse: as you scroll, the big countdown fades up and a compact header with the countdown takes over; the sky stays put
+- About in Settings: credits for the landscape (Louis Coyle), verses, hadith and the Arabic font
 
-## Next: Home, step 3
-- Daily verse and hadith, Continue reading, floating bar, compact header
+## Next
+- Continue reading card
 
 ## Later, one at a time
 - Other city mosques (every city shows Faisal Mosque for now)

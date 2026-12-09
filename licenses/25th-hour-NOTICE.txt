@@ -1,0 +1,3 @@
+The Home sky's landscape frames (sky, ridges, trees, lake) are made from "The 25th Hour" by Louis Coyle
+(https://louie.co.nz/25th_hour), through the MIT-licensed port at https://github.com/Ju1-js/25th-hour-dynamic
+(see 25th-hour-port-MIT.txt). Used privately for Muslim You; ask Louis Coyle before any sharing or release.
