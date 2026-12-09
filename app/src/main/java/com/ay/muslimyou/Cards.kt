@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 
-private val AmiriQuran = FontFamily(Font(R.font.amiri_quran))
+private val ScheherazadeNew = FontFamily(Font(R.font.scheherazade_new))
 
 private val arabicDigits = "٠١٢٣٤٥٦٧٨٩"
 private fun arabicNumber(n: Int) = n.toString().map { arabicDigits[it - '0'] }.joinToString("")
@@ -50,7 +50,7 @@ private fun Arabic(text: String, size: Int, color: Color, modifier: Modifier = M
     text,
     modifier,
     style = TextStyle(
-        color = color, fontSize = size.sp, lineHeight = (size * 1.9f).sp, fontFamily = AmiriQuran,
+        color = color, fontSize = size.sp, lineHeight = (size * 1.9f).sp, fontFamily = ScheherazadeNew,
         fontWeight = FontWeight.Normal, textAlign = TextAlign.Center, textDirection = TextDirection.Rtl,
     ),
 )

@@ -32,5 +32,5 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 ## Daily content: where it comes from (Step 3)
 - Verses (`assets/verses.json`, 325, rechecked and thinned): Arabic from Tanzil (Uthmani text), English from Saheeh International. Chosen by hand from themed lists, standalone verses only. One per day by date, so the same verse shows all day and it repeats after 325 days.
 - Hadith (`assets/hadith.json`, 131, rechecked: duplicates and weak ones removed): Bukhari, Muslim and the Sunan (graded sahih or hasan by al-Albani) via hadith-api, Nawawi's Forty, Hadith Qudsi, and Riyad as-Salihin (from the hadith-json dataset, with the source Nawawi cites). Every one was read and picked, standalone sayings only, so each repeats about 2.8 times a year. Add more only after reading them.
-- Arabic font: Amiri Quran (SIL Open Font Licence, `licenses/AmiriQuran-OFL.txt`).
+- Arabic font: Scheherazade New (SIL Open Font Licence, `licenses/ScheherazadeNew-OFL.txt`).
 - Still open: show these credits inside the app (Settings, About) before release.

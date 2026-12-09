@@ -9,7 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -27,8 +34,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
+import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 /** Colours of the scene at one moment: sky top, middle, horizon, far hill, near hill, ground, marble, shade. */
 private class Key(val at: Int, val c: IntArray)
@@ -63,6 +72,10 @@ private fun mixed(t: Float, night: Boolean): Colours {
     val lit = night || t >= 1040 || t < 372
     return Colours(c(0), c(1), c(2), c(3), c(4), c(5), c(6), c(7), if (lit) Color(0xFFFFCF73) else c(5))
 }
+
+/** One full lap of the slow motion takes two minutes; everything below is tied to whole laps so it never jumps. */
+private const val LOOP_MS = 120_000
+private val TAU = (2.0 * PI).toFloat()
 
 private val gold = Color(0xFFF2C45A)
 private fun svgPath(d: String): Path = PathParser().parsePathString(d).toPath()
@@ -156,7 +169,10 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
             val nearHill = remember { svgPath(HILL_NEAR) }
             val ground = remember { svgPath(GROUND) }
             val arcLine = remember { svgPath("M26 336C70 206 342 206 386 336") }
+            val clock = rememberInfiniteTransition(label = "sky")
+            val loop by clock.animateFloat(0f, 1f, infiniteRepeatable(tween(LOOP_MS, easing = LinearEasing), RepeatMode.Restart), label = "lap")
             Canvas(Modifier.fillMaxSize()) {
+                val w = loop * TAU
                 val t = ((minute % 1440f) + 1440f) % 1440f
                 val night = t < 300 || t >= 1130
                 val c = mixed(t, night)
@@ -168,7 +184,10 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
                 val starOp = if (night) 1f else if (t < 400) (400 - t) / 100f else if (t >= 1040) (t - 1040) / 90f else 0f
                 if (starOp > 0f) {
                     withTransform({ scale(sc, sc, Offset.Zero) }) {
-                        stars.forEach { s -> drawCircle(Color.White.copy(alpha = (s.a * starOp).coerceIn(0f, 1f)), s.r, s.at) }
+                        stars.forEachIndexed { i, s ->
+                            val soft = 0.7f + 0.3f * (0.5f + 0.5f * sin(w * (20 + i % 5) + i * 1.7f))
+                            drawCircle(Color.White.copy(alpha = (s.a * starOp * soft).coerceIn(0f, 1f)), s.r, s.at)
+                        }
                     }
                 }
 
@@ -182,7 +201,8 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
                     val at = arcPoint(p)
 
                     val glow = if (day) Color(255, 184, 105).copy(alpha = (0.14f + low * 0.6f).coerceIn(0f, 1f)) else Color(160, 170, 255).copy(alpha = 0.2f)
-                    drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), at, 93f), 150f, at)
+                    val breath = 1f + 0.03f * sin(w * 15f)
+                    drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), at, 93f * breath), 150f * breath, at)
 
                     drawPath(
                         arcLine, Color.White.copy(alpha = 0.3f),
@@ -202,8 +222,8 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
                     }
 
                     val cloudOp = if (day) 0.24f else 0.06f
-                    drawRoundRect(Color.White.copy(alpha = cloudOp), Offset((t * 0.45f) % 540f - 120f, 204f), Size(110f, 16f), CornerRadius(12f))
-                    drawRoundRect(Color.White.copy(alpha = cloudOp), Offset((t * 0.75f + 250f) % 500f - 80f, 236f), Size(70f, 11f), CornerRadius(9f))
+                    drawRoundRect(Color.White.copy(alpha = cloudOp), Offset((t * 0.45f + loop * 540f) % 540f - 120f, 204f), Size(110f, 16f), CornerRadius(12f))
+                    drawRoundRect(Color.White.copy(alpha = cloudOp), Offset((t * 0.75f + 250f + loop * 500f) % 500f - 80f, 236f), Size(70f, 11f), CornerRadius(9f))
 
                     val dawn = t >= 345 && t < 480
                     val dusk = t >= 950 && t < 1045

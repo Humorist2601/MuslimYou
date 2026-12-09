@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -27,7 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import androidx.compose.ui.graphics.Brush
@@ -73,18 +77,17 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     val white = Color.White
 
     val context = LocalContext.current
-    Box(Modifier.fillMaxSize().background(Color(p.bg))) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Sky(Schedule.skyMinute(m.day, now)) {
+    val scroll = rememberScrollState()
+    val statusTop = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
+    val skyHeight = maxWidth * 430f / 412f + statusTop
+    // The sky stays where it is; the cards below slide up over it.
+    Sky(Schedule.skyMinute(m.day, now)) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f))
-                        .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
-                    contentAlignment = Alignment.Center,
-                ) { SettingsIcon(white) }
+                Box(Modifier.size(44.dp)) // the settings button is drawn on top, further down
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Txt(s.placeName, 15, 700, white, shadow = true)
                     Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true)
@@ -123,11 +126,13 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                 )
             }
-        }
+    }
 
+    Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        Box(Modifier.height(skyHeight - 24.dp))
         // Prayer card, over the sky's lower edge
         Column(
-            Modifier.offset(y = (-24).dp).fillMaxWidth()
+            Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(p.bg))
                 .padding(12.dp).navigationBarsPadding(),
         ) {
@@ -166,6 +171,15 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
             HadithCard(Daily.hadith(LocalContext.current, now.toLocalDate()), p)
             Box(Modifier.height(104.dp))
         }
+    }
+    val fade = (1f - scroll.value / 160f).coerceIn(0f, 1f)
+    if (fade > 0f) {
+        Box(
+            Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp).alpha(fade)
+                .clip(CircleShape).background(Color.Black.copy(alpha = 0.28f))
+                .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
+            contentAlignment = Alignment.Center,
+        ) { SettingsIcon(white) }
     }
     FloatingBar(
         p, Tab.Home,
