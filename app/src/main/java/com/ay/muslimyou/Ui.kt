@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
@@ -36,22 +37,27 @@ fun Txt(
     color: Color,
     modifier: Modifier = Modifier,
     align: TextAlign? = null,
+    shadow: Boolean = false,
 ) = Text(
     text,
     modifier,
     style = TextStyle(
         color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
         textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
+        shadow = if (shadow) SkyShadow else null,
     ),
 )
 
+private val SkyShadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 3f), 14f)
+
 @Composable
-fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null) = Text(
+fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null, shadow: Boolean = false) = Text(
     text,
     modifier,
     style = TextStyle(
         color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
         textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
+        shadow = if (shadow) SkyShadow else null,
     ),
 )
 
