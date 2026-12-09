@@ -153,13 +153,29 @@ class SkyRenderer(private val ctx: Context) {
     private fun rect(x: Float, y: Float, w: Float, h: Float) = "M$x ${y}h${w}v${h}h${-w}Z"
     private fun toPath(d: String): APath = PathParser().parsePathString(d).toPath().asAndroidPath()
 
+    /** The two small open pavilions (thin posts under a little dome), left and right, which lean a touch in the wind. */
+    private val posts: List<List<APath>> = listOf(-1f, 1f).map { sx ->
+        listOf(rect(sx * 74 - 7, -54f, 2f, 14f), rect(sx * 74 + 5, -54f, 2f, 14f), hemi(sx * 74, -60f, 9f, 10f)).map { toPath(it) }
+    }
+    private fun sway(rt: Double, side: Int): Float {
+        val ph = side * 2.1
+        return (-.09 * (.7 * sin(rt * .9 + ph) + .3 * sin(rt * 2.1 + ph * 1.7))).toFloat()
+    }
+    /** Skewed about the posts' base (y = -54 in the mosque's own coordinates). */
+    private fun drawPosts(c: Canvas, rt: Double, paintFor: () -> Paint) {
+        for ((i, parts) in posts.withIndex()) {
+            c.save(); c.translate(0f, -54f); c.skew(sway(rt, i), 0f); c.translate(0f, 54f)
+            for (p in parts) c.drawPath(p, paintFor())
+            c.restore()
+        }
+    }
+
     private val sil: List<APath> = run {
         val d = ArrayList<String>()
         d.add(rect(-72f, -54f, 144f, 56f))
         d.add(rect(-22f, -80f, 44f, 28f)); d.add(onion(0f, -80f, 32f, 58f)); d.add(rect(-1f, -150f, 2f, 16f)); d.add(crescent(0f, -155f, 5f))
         for (sx in listOf(-1f, 1f)) {
             d.add(hemi(sx * 47, -54f, 23f, 22f)); d.add(rect(sx * 47 - 1, -80f, 2f, 8f))
-            d.add(rect(sx * 74 - 7, -54f, 2f, 14f)); d.add(rect(sx * 74 + 5, -54f, 2f, 14f)); d.add(hemi(sx * 74, -60f, 9f, 10f))
             val x = sx * 102
             d.add("M${x - 6} 0L${x - 3.4f} -118L${x + 3.4f} -118L${x + 6} 0Z")
             d.add(rect(x - 8, -122f, 16f, 4f)); d.add(rect(x - 4.5f, -134f, 9f, 12f)); d.add(onion(x, -134f, 6f, 15f))
@@ -540,6 +556,7 @@ class SkyRenderer(private val ctx: Context) {
         oc.save(); oc.translate(mxX * 2, my * 2); oc.scale(2 * sc, 2 * sc)
         val silP = paint(AColor.rgb(fillC[0], fillC[1], fillC[2]))
         for (p in sil) oc.drawPath(p, silP)
+        drawPosts(oc, rt) { silP }
         oc.restore()
         val tintP = paint(0, PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP))
         tintP.shader = LinearGradient(0f, (my - 175 * sc) * 2, 0f, (my - 40 * sc) * 2, argb(h[0], h[1], h[2], .6f), argb(h[0], h[1], h[2], 0f), Shader.TileMode.CLAMP)
@@ -554,6 +571,7 @@ class SkyRenderer(private val ctx: Context) {
         rc.drawColor(0, PorterDuff.Mode.CLEAR)
         rc.save(); rc.translate(mxX * 2, sh * 2); rc.scale(2 * sc, -2 * sc * kk)
         for (p in sil) rc.drawPath(p, paint(AColor.rgb(rcol[0], rcol[1], rcol[2])))
+        drawPosts(rc, rt) { paint(AColor.rgb(rcol[0], rcol[1], rcol[2])) }
         for (p in win) rc.drawPath(p, paint(argb(h[0], h[1], h[2], .5f * .4f * (1 - lf))))
         for (p in win) rc.drawPath(p, paint(argb(255, 207, 115, .9f * lf)))
         rc.restore()
