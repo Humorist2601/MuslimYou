@@ -28,6 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
@@ -70,7 +72,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     val p = if (s.followSky) m.phase else if (phoneIsDark) Phase.Night else Phase.Morning
     val white = Color.White
 
-    Column(Modifier.fillMaxSize().background(Color(p.bg)).verticalScroll(rememberScrollState())) {
+    val context = LocalContext.current
+    Box(Modifier.fillMaxSize().background(Color(p.bg))) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Sky(Schedule.skyMinute(m.day, now)) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -156,7 +160,18 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                     Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), TextAlign.Center,
                 )
             }
+            Box(Modifier.height(12.dp))
+            VerseCard(Daily.verse(LocalContext.current, now.toLocalDate()), p)
+            Box(Modifier.height(12.dp))
+            HadithCard(Daily.hadith(LocalContext.current, now.toLocalDate()), p)
+            Box(Modifier.height(104.dp))
         }
+    }
+    FloatingBar(
+        p, Tab.Home,
+        { tab -> if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
+        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
+    )
     }
 }
 
