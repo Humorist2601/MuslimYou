@@ -9,7 +9,8 @@
 - Rounded Google Sans Flex font, as in Brief You
 - Sky test (Settings, "Test the sky"): a bar on Home to set the time of day, play a whole day in 10 to 600 seconds, and pick the moon age; not saved
 - The live sky, from the sky viewer: the 25th Hour landscape (60 frames) with a mosque, sun, moon with its real phase and face, twinkling stars, shooting stars, drifting clouds, mist across the landscape, midday lens flare, lit windows at night and the lake's reflections, timed to the real prayer times
-- Header collapse: as you scroll, the big countdown fades up and a compact header with the countdown takes over; the sky stays put
+- Header collapse: as you scroll, the big countdown shrinks and slides into a compact header line (it morphs, not fades); the sky stays put
+- "Phone's light or dark" colours still change with the time of day (light and dark versions of each part of the day)
 - About in Settings: credits for the landscape (Louis Coyle), verses, hadith and the Arabic font
 
 ## Next

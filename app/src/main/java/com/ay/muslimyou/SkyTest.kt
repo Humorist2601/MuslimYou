@@ -88,6 +88,7 @@ fun SkyTestBar(p: Phase, modifier: Modifier = Modifier) {
                 ) { Txt(name, 12, 600, on) }
             }
         }
+        SkyDebug.error?.let { Txt(it, 11, 400, on) }
         Stepper(
             "A day lasts", "${SkyTest.daySeconds} s", on, accent,
             { SkyTest.daySeconds = SkyTest.lengths.getOrElse(SkyTest.lengths.indexOf(SkyTest.daySeconds) - 1) { SkyTest.lengths.first() } },

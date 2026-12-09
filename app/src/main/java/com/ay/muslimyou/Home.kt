@@ -22,7 +22,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -77,7 +83,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         }
     }
     val m = Schedule.moment(s, now)
-    val p = if (s.followSky) (if (SkyTest.on) SkyTest.phase() else m.phase) else if (phoneIsDark) Phase.Night else Phase.Morning
+    // Colours follow the time of day; with "phone's light or dark" they keep the phone's mode but still change with the day.
+    val basePhase = if (SkyTest.on) SkyTest.phase() else m.phase
+    val p = if (s.followSky) basePhase else basePhase.forTheme(phoneIsDark)
     // Sky test: a day can play by itself, a few seconds long.
     LaunchedEffect(SkyTest.on, SkyTest.playing, SkyTest.daySeconds) {
         if (SkyTest.on && SkyTest.playing) {
@@ -97,6 +105,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     // How far the page has scrolled, 0 to 1: the big countdown fades up and a compact header takes over.
     val collapsePx = with(LocalDensity.current) { 170.dp.toPx() }
     val ff = (scroll.value / collapsePx).coerceIn(0f, 1f)
+    // Dark status bar icons when the compact header is a light colour.
+    val view = LocalView.current
+    val lightHeader = Color(p.bg).luminance() > 0.5f && ff > 0.5f
+    SideEffect {
+        (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = lightHeader }
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
     // The sky stays where it is; the cards below slide up over it.
@@ -112,45 +126,6 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                     Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true)
                 }
                 Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
-            }
-            Column(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(top = 76.dp)
-                    .graphicsLayer {
-                        val k = (scroll.value / collapsePx).coerceIn(0f, 1f)
-                        alpha = (1f - k * 1.5f).coerceIn(0f, 1f)
-                        scaleX = 1f - .3f * k; scaleY = 1f - .3f * k
-                        translationY = -k * 70.dp.toPx()
-                        transformOrigin = TransformOrigin(.5f, 0f)
-                    },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                val left = Schedule.minutesLeft(now, m.nextAt)
-                Txt("${m.nextName} in", 20, 600, white, shadow = true)
-                val small = SpanStyle(fontSize = 28.sp, fontWeight = FontWeight(600))
-                Txt(
-                    buildAnnotatedString {
-                        if (left >= 60) {
-                            append("${left / 60}")
-                            withStyle(small) { append(" h  ") }
-                        }
-                        append("${left % 60}")
-                        withStyle(small) { append(" min") }
-                    },
-                    76, 800, white, shadow = true,
-                )
-                Spacer4()
-                val chip = when {
-                    m.makruhUntil != null -> "Makruh time until ${m.makruhUntil.format(clock)}"
-                    m.current == Prayer.Fajr -> "Now Fajr, until sunrise"
-                    m.current == null -> "Good morning"
-                    else -> "Now ${m.current.label}"
-                }
-                Txt(
-                    chip, 13, 600, white,
-                    Modifier.clip(RoundedCornerShape(50))
-                        .background(if (m.makruhUntil != null) Color(0xFF9C2F1F) else Color.Black.copy(alpha = 0.34f))
-                        .padding(horizontal = 14.dp, vertical = 6.dp),
-                )
             }
     }
 
@@ -198,22 +173,21 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
             Box(Modifier.height(104.dp))
         }
     }
-    // The compact header: appears as the big countdown fades away.
+    // The compact header's background appears as the page scrolls; the countdown itself morphs into it.
     if (ff > 0f) {
-        val left = Schedule.minutesLeft(now, m.nextAt)
-        Box(
-            Modifier.fillMaxWidth().height(statusTop + 60.dp).graphicsLayer { alpha = ff }.background(Color(p.bg)),
-        )
-        Box(
-            Modifier.fillMaxWidth().statusBarsPadding().height(60.dp).graphicsLayer { alpha = ff },
-            contentAlignment = Alignment.Center,
-        ) {
-            Txt(
-                "${m.nextName} in " + (if (left >= 60) "${left / 60} h " else "") + "${left % 60} min",
-                17, 700, Color(p.on),
-            )
-        }
+        Box(Modifier.fillMaxWidth().height(statusTop + 60.dp).graphicsLayer { alpha = ff }.background(Color(p.bg)))
     }
+    val left = Schedule.minutesLeft(now, m.nextAt)
+    val chip = when {
+        m.makruhUntil != null -> "Makruh time until ${m.makruhUntil.format(clock)}"
+        m.current == Prayer.Fajr -> "Now Fajr, until sunrise"
+        m.current == null -> "Good morning"
+        else -> "Now ${m.current.label}"
+    }
+    CountdownMorph(
+        "${m.nextName} in", left, chip, m.makruhUntil != null,
+        ff, lerp(white, Color(p.on), FastOutSlowInEasing.transform(ff)), statusTop,
+    )
     Box(
         Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)
             .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))

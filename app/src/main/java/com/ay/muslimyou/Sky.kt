@@ -18,6 +18,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -45,6 +48,7 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
     val minuteNow by rememberUpdatedState(minute)
     val frames = remember { mutableMapOf<android.graphics.Bitmap, ImageBitmap>() }
     var image by remember { mutableStateOf<ImageBitmap?>(null) }
+    var top by remember { mutableStateOf(Color(0xFF0B1030)) }
 
     // About 24 pictures a second, drawn off the main thread; stops by itself while the app is not on screen.
     LaunchedEffect(renderer) {
@@ -56,6 +60,7 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
             val age = if (SkyTest.moonAge >= 0f) SkyTest.moonAge else realMoonAge()
             val bm = withContext(Dispatchers.Default) { renderer.render(minuteNow, System.nanoTime() / 1e9, age) }
             image = frames.getOrPut(bm) { bm.asImageBitmap() }
+            top = Color(renderer.topColor)
         }
     }
 
@@ -68,11 +73,8 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
                 val sceneH = (size.width * SkyRenderer.H / SkyRenderer.W).toInt()
                 val extra = (size.height.toInt() - sceneH).coerceAtLeast(0)
                 if (extra > 0) {
-                    // more sky above the picture: its top row, stretched
-                    drawImage(
-                        img, srcOffset = IntOffset(0, 0), srcSize = IntSize(SkyRenderer.W, 1),
-                        dstOffset = IntOffset(0, 0), dstSize = IntSize(w, extra + 1),
-                    )
+                    // more sky above the picture: the colour of its top edge
+                    drawRect(top, Offset(0f, 0f), Size(size.width, extra + 2f))
                 }
                 drawImage(
                     img, srcOffset = IntOffset(0, 0), srcSize = IntSize(SkyRenderer.W, SkyRenderer.H),

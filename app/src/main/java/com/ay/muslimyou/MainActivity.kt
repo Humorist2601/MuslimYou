@@ -55,7 +55,7 @@ class MainActivity : ComponentActivity() {
             if (showSettings) {
                 SettingsSheet(
                     s = settings,
-                    p = if (settings.followSky) phase else if (dark) Phase.Night else Phase.Morning,
+                    p = if (settings.followSky) phase else phase.forTheme(dark),
                     message = message,
                     onChange = { change(it) },
                     onUseLocation = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },

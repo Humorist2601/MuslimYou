@@ -45,6 +45,9 @@ class SkyRenderer(private val ctx: Context) {
         private const val SYNODIC = 29.530588853
     }
 
+    /** The colour of the sky's top edge, for the status bar area above the picture. */
+    @Volatile var topColor: Int = 0xFF0B1030.toInt()
+
     // ---------- time: the sky clock to a frame of the loop ----------
     private val anch = arrayOf(
         floatArrayOf(0f, 0f), floatArrayOf(12f, 350f), floatArrayOf(19.5f, 420f),
@@ -214,7 +217,11 @@ class SkyRenderer(private val ctx: Context) {
     private val add = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val fillP = Paint(Paint.ANTI_ALIAS_FLAG)
     private fun paint(color: Int = 0, xf: PorterDuffXfermode? = null): Paint = fillP.apply {
-        reset(); isAntiAlias = true; style = Paint.Style.FILL; this.color = color; xfermode = xf
+        reset(); isAntiAlias = true; style = Paint.Style.FILL
+        // A colour of 0 means "the shader decides". A paint's own alpha multiplies its shader, so it must stay opaque then,
+        // otherwise every gradient drawn this way (water, clouds, moon glow, the mosque's reflection fade) vanishes.
+        this.color = if (color == 0) AColor.BLACK else color
+        xfermode = xf
     }
 
     // ---------- moon with its real phase and face ----------
@@ -380,7 +387,12 @@ class SkyRenderer(private val ctx: Context) {
         if (pm < 1f) {
             val (mx2, my2) = pathAt(pm).let { it[0] to it[1] }
             val a = if (day) .5f else 1f
-            moon(m, mx2, my2, 11f, age, a, if (day) .4f else 1.2f)
+            try {
+                moon(m, mx2, my2, 11f, age, a, if (day) .4f else 1.2f)
+            } catch (e: Throwable) {
+                SkyDebug.error = "moon: ${e.javaClass.simpleName} ${e.message}"
+                m.drawCircle(mx2, my2, 11f, paint(argb(244, 242, 230, a)))
+            }
             moonAt = floatArrayOf(mx2, my2, a, pm)
         }
         if (day) {
@@ -606,9 +618,21 @@ class SkyRenderer(private val ctx: Context) {
             }
         }
 
+        var tr = 0; var tg = 0; var tb = 0
+        for (i in 0 until 16) {
+            val c = mB.getPixel(26 + i * 50, 3)
+            tr += (c shr 16) and 255; tg += (c shr 8) and 255; tb += c and 255
+        }
+        topColor = AColor.rgb(tr / 16, tg / 16, tb / 16)
+
         outI = 1 - outI
         val out = outs[outI]
         Canvas(out).apply { drawColor(0, PorterDuff.Mode.CLEAR); drawBitmap(mB, 0f, 0f, null) }
         return out
     }
+}
+
+/** The last problem the sky drawing ran into, shown in the sky test bar. */
+object SkyDebug {
+    @Volatile var error: String? = null
 }

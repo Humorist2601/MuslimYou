@@ -80,7 +80,7 @@ fun SettingsSheet(
 
             Heading("Colours", accent)
             Choice("Follow the sky", s.followSky, on, accent) { onChange(s.copy(followSky = true)) }
-            Choice("Follow the phone's light or dark", !s.followSky, on, accent) { onChange(s.copy(followSky = false)) }
+            Choice("Phone's light or dark, changing with the time of day", !s.followSky, on, accent) { onChange(s.copy(followSky = false)) }
 
             Heading("About", accent)
             Txt("The landscape in the sky is adapted from \"The 25th Hour\" by Louis Coyle (louie.co.nz/25th_hour), through the MIT-licensed port by Ju1-js.", 13, 400, Color(p.mut))
