@@ -56,7 +56,7 @@ object SkyTest {
 
 /** The small control bar shown over Home while the sky test is on. */
 @Composable
-fun SkyTestBar(p: Phase, modifier: Modifier = Modifier) {
+fun SkyTestBar(p: Pal, modifier: Modifier = Modifier) {
     val on = Color(p.on)
     val accent = Color(p.pri)
     Column(

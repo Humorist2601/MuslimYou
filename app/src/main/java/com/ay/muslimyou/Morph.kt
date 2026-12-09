@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -46,7 +47,7 @@ fun CountdownMorph(
                     append("${minutesLeft % 60}")
                     withStyle(small) { append(" min") }
                 },
-                mix(76f, 17f, e).roundToInt(), 800, color, shadow = onSky,
+                mix(68f, 17f, e).roundToInt(), 800, color, shadow = onSky,
             )
             Txt(
                 chip, 13, 600, Color.White,
@@ -65,9 +66,14 @@ fun CountdownMorph(
         val topBig = (statusTop + 56.dp).toPx()
         val gap = 6.dp.toPx()
         // big: stacked in the middle
+        // equal visible gaps: label baseline to the top of the digits, and the digits' baseline to the chip
+        val gapPx = 16.dp.toPx()
+        val digitH = 0.70f * 68.sp.toPx()
+        val lBase = l[FirstBaseline].toFloat(); val nBase = n[FirstBaseline].toFloat()
         val lyBig = topBig + l.height / 2f
-        val nyBig = topBig + l.height + n.height / 2f
-        val cyBig = topBig + l.height + n.height + 2.dp.toPx() + c.height / 2f
+        val numBase = topBig + lBase + gapPx + digitH
+        val nyBig = numBase - nBase + n.height / 2f
+        val cyBig = numBase + gapPx + c.height / 2f
         // small: one line, centred in the compact header
         val yy = (statusTop + 30.dp).toPx()
         val total = l.width + gap + n.width

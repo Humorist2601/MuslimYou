@@ -82,7 +82,7 @@ private fun ShareButton(color: Color, text: String) {
 
 /** The verse of the day, on the sky's "container" colour. */
 @Composable
-fun VerseCard(v: Verse, p: Phase) {
+fun VerseCard(v: Verse, p: Pal) {
     val on = Color(p.onCont)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(p.cont)).padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
@@ -104,7 +104,7 @@ fun VerseCard(v: Verse, p: Phase) {
 
 /** The hadith of the day, on the plain card colour. */
 @Composable
-fun HadithCard(h: Hadith, p: Phase) {
+fun HadithCard(h: Hadith, p: Pal) {
     val on = Color(p.on)
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(p.card)).padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
@@ -184,7 +184,7 @@ private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
 
 /** The floating bar. Only Home exists so far; the others say so. */
 @Composable
-fun FloatingBar(p: Phase, current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
+fun FloatingBar(p: Pal, current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier.clip(CircleShape).background(Color(p.card)).border(1.dp, Color(p.on).copy(alpha = 0.08f), CircleShape).padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),

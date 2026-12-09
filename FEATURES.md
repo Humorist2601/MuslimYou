@@ -24,3 +24,6 @@
 - App icon (the current crescent is a placeholder)
 
 - Sky: midnight (23:59 to 00:00) now blends smoothly into the next day; the faint ground line under the lake is gone; countdown label, number and chip are evenly spaced
+
+- Home: Dhuhr, Asr and Maghrib have a soft accent-tinted background; countdown label, number and chip have equal gaps
+- App colours fade smoothly from one part of the day to the next (about 50 sky minutes around each change) instead of switching; eight parts of the day: night, Fajr, sunrise, morning, midday, afternoon, sunset, dusk

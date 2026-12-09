@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SettingsSheet(
     s: Settings,
-    p: Phase,
+    p: Pal,
     message: String?,
     onChange: (Settings) -> Unit,
     onUseLocation: () -> Unit,

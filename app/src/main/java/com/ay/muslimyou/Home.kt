@@ -84,8 +84,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     }
     val m = Schedule.moment(s, now)
     // Colours follow the time of day; with "phone's light or dark" they keep the phone's mode but still change with the day.
-    val basePhase = if (SkyTest.on) SkyTest.phase() else m.phase
-    val p = if (s.followSky) basePhase else basePhase.forTheme(phoneIsDark)
+    val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)
+    val p = palAt(skyMin, if (s.followSky) null else phoneIsDark)
     // Sky test: a day can play by itself, a few seconds long.
     LaunchedEffect(SkyTest.on, SkyTest.playing, SkyTest.daySeconds) {
         if (SkyTest.on && SkyTest.playing) {
@@ -114,7 +114,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
     // The sky stays where it is; the cards below slide up over it.
-    Sky(if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)) {
+    Sky(skyMin) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
                     .graphicsLayer { alpha = (1f - scroll.value / collapsePx).coerceIn(0f, 1f) },
@@ -150,7 +150,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                         val fg = Color(if (isNext) p.onPri else if (isNow) p.onCont else if (past) p.mut else p.on)
                         Column(
                             Modifier.weight(1f).clip(shape)
-                                .background(if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color.Transparent)
+                                .background(if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color(p.pri).copy(alpha = if (past) 0.07f else 0.16f))
                                 .padding(top = 12.dp, bottom = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp),
