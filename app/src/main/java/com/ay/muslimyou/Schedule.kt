@@ -1,0 +1,85 @@
+package com.ay.muslimyou
+
+import java.time.Duration
+import java.time.ZoneId
+import java.time.ZonedDateTime
+
+enum class Prayer(val label: String) { Fajr("Fajr"), Dhuhr("Dhuhr"), Asr("Asr"), Maghrib("Maghrib"), Isha("Isha") }
+
+/** Where the day stands, worked out from the times and the clock. */
+data class Moment(
+    val day: Day,
+    /** What the countdown counts to, and when. */
+    val nextName: String,
+    val nextAt: ZonedDateTime,
+    /** The prayer whose time it is now (none between sunrise and Dhuhr). */
+    val current: Prayer?,
+    /** The next of the five prayers. */
+    val nextPrayer: Prayer,
+    val makruhUntil: ZonedDateTime?,
+    val phase: Phase,
+) {
+    fun at(p: Prayer): ZonedDateTime = when (p) {
+        Prayer.Fajr -> day.fajr; Prayer.Dhuhr -> day.dhuhr; Prayer.Asr -> day.asr
+        Prayer.Maghrib -> day.maghrib; Prayer.Isha -> day.isha
+    }
+}
+
+object Schedule {
+    private fun dayFor(s: Settings, date: java.time.LocalDate, zone: ZoneId) =
+        PrayerTimes.day(date, s.lat, s.lng, zone, s.method, s.hanafi)
+
+    fun moment(s: Settings, now: ZonedDateTime): Moment {
+        val zone = now.zone
+        val today = dayFor(s, now.toLocalDate(), zone)
+        val tomorrow = dayFor(s, now.toLocalDate().plusDays(1), zone)
+
+        val events = listOf(
+            "Fajr" to today.fajr, "Sunrise" to today.sunrise, "Dhuhr" to today.dhuhr, "Asr" to today.asr,
+            "Maghrib" to today.maghrib, "Isha" to today.isha, "Fajr" to tomorrow.fajr,
+        )
+        val next = events.first { it.second.isAfter(now) }
+
+        val current: Prayer? = when {
+            now.isBefore(today.fajr) -> Prayer.Isha            // after midnight, still last night's Isha
+            now.isBefore(today.sunrise) -> Prayer.Fajr
+            now.isBefore(today.dhuhr) -> null
+            now.isBefore(today.asr) -> Prayer.Dhuhr
+            now.isBefore(today.maghrib) -> Prayer.Asr
+            now.isBefore(today.isha) -> Prayer.Maghrib
+            else -> Prayer.Isha
+        }
+        val nextPrayer = when {
+            now.isBefore(today.fajr) -> Prayer.Fajr
+            now.isBefore(today.dhuhr) -> Prayer.Dhuhr
+            now.isBefore(today.asr) -> Prayer.Asr
+            now.isBefore(today.maghrib) -> Prayer.Maghrib
+            now.isBefore(today.isha) -> Prayer.Isha
+            else -> Prayer.Fajr
+        }
+
+        val windows = listOf(
+            today.sunrise to today.sunrise.plusMinutes(s.afterSunrise.toLong()),
+            today.dhuhr.minusMinutes(s.beforeDhuhr.toLong()) to today.dhuhr,
+            today.maghrib.minusMinutes(s.beforeSunset.toLong()) to today.maghrib,
+        )
+        val makruh = windows.firstOrNull { !now.isBefore(it.first) && now.isBefore(it.second) }?.second
+
+        val phase = when {
+            now.isBefore(today.fajr) -> Phase.Night
+            now.isBefore(today.sunrise) -> Phase.Fajr
+            now.isBefore(today.asr) -> Phase.Morning
+            now.isBefore(today.maghrib) -> Phase.Afternoon
+            now.isBefore(today.isha) -> Phase.Dusk
+            else -> Phase.Night
+        }
+        return Moment(today, next.first, next.second, current, nextPrayer, makruh, phase)
+            
+    }
+
+    /** Whole minutes left, counting a started minute as a full one. */
+    fun minutesLeft(now: ZonedDateTime, at: ZonedDateTime): Long {
+        val s = Duration.between(now, at).seconds
+        return if (s <= 0) 0 else (s + 59) / 60
+    }
+}

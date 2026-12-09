@@ -1,0 +1,15 @@
+name: "Test build"
+# Builds every branch except main as Muslim You Nightly.
+on:
+    push:
+        branches-ignore: [main]
+        paths-ignore: ["**.md"]
+
+jobs:
+    build:
+        uses: ./.github/workflows/build.yaml
+        with:
+            nightly: true
+        permissions:
+            contents: write
+        secrets: inherit

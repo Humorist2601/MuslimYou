@@ -1,0 +1,102 @@
+package com.ay.muslimyou
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@Composable
+fun Txt(
+    text: String,
+    size: Int,
+    weight: Int = 400,
+    color: Color,
+    modifier: Modifier = Modifier,
+    align: TextAlign? = null,
+) = Text(
+    text,
+    modifier,
+    style = TextStyle(
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
+        textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
+    ),
+)
+
+@Composable
+fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null) = Text(
+    text,
+    modifier,
+    style = TextStyle(
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
+        textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
+    ),
+)
+
+/** The settings button: three sliders. */
+@Composable
+fun SettingsIcon(color: Color) {
+    Canvas(Modifier.size(20.dp)) {
+        val w = size.width
+        val stroke = 2.dp.toPx()
+        listOf(0.2f to 0.35f, 0.5f to 0.7f, 0.8f to 0.3f).forEach { (y, knob) ->
+            drawLine(color, Offset(0f, w * y), Offset(w, w * y), stroke, StrokeCap.Round)
+            drawCircle(color, 3.2.dp.toPx(), Offset(w * knob, w * y))
+        }
+    }
+}
+
+@Composable
+fun Choice(label: String, selected: Boolean, color: Color, accent: Color, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(CircleShape).clickable(onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier.size(22.dp).clip(CircleShape).border(2.dp, if (selected) accent else color.copy(alpha = 0.5f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { if (selected) Box(Modifier.size(12.dp).clip(CircleShape).background(accent)) }
+        Txt(label, 16, if (selected) 700 else 400, color)
+    }
+}
+
+@Composable
+fun Stepper(label: String, value: String, color: Color, accent: Color, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(label, 16, 400, color, Modifier.weight(1f))
+        StepButton("−", accent, color, onMinus)
+        Txt(value, 16, 700, color, Modifier.padding(horizontal = 12.dp).widthIn(min = 56.dp), TextAlign.Center)
+        StepButton("+", accent, color, onPlus)
+    }
+}
+
+@Composable
+private fun StepButton(sign: String, accent: Color, color: Color, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Txt(sign, 22, 700, color) }
+}

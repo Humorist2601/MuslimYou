@@ -1,0 +1,165 @@
+package com.ay.muslimyou
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import java.time.LocalDate
+import java.time.ZonedDateTime
+import java.time.chrono.HijrahDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoField
+
+private val clock = DateTimeFormatter.ofPattern("HH:mm")
+private val hijriMonths = listOf(
+    "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani",
+    "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhul Qadah", "Dhul Hijjah",
+)
+
+fun hijriDate(date: LocalDate, shift: Int): String {
+    val h = HijrahDate.from(date.plusDays(shift.toLong()))
+    return "${h.get(ChronoField.DAY_OF_MONTH)} ${hijriMonths[h.get(ChronoField.MONTH_OF_YEAR) - 1]} ${h.get(ChronoField.YEAR)}"
+}
+
+@Composable
+fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
+    var now by remember { mutableStateOf(ZonedDateTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000 - System.currentTimeMillis() % 1000)
+            now = ZonedDateTime.now()
+        }
+    }
+    val m = Schedule.moment(s, now)
+    val p = if (s.followSky) m.phase else if (phoneIsDark) Phase.Night else Phase.Morning
+    val white = Color.White
+
+    Column(Modifier.fillMaxSize().background(Color(p.bg)).verticalScroll(rememberScrollState())) {
+        // Sky (drawn in the next step; for now its colours)
+        Box(Modifier.fillMaxWidth().height(380.dp).background(Brush.verticalGradient(p.sky))) {
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.28f))
+                        .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
+                    contentAlignment = Alignment.Center,
+                ) { SettingsIcon(white) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Txt(s.placeName, 15, 700, white)
+                    Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white)
+                }
+                Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
+            }
+            Column(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(top = 76.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val left = Schedule.minutesLeft(now, m.nextAt)
+                Txt("${m.nextName} in", 20, 600, white)
+                val small = SpanStyle(fontSize = 28.sp, fontWeight = FontWeight(600))
+                Txt(
+                    buildAnnotatedString {
+                        if (left >= 60) {
+                            append("${left / 60}")
+                            withStyle(small) { append(" h  ") }
+                        }
+                        append("${left % 60}")
+                        withStyle(small) { append(" min") }
+                    },
+                    76, 800, white,
+                )
+                Spacer4()
+                val chip = when {
+                    m.makruhUntil != null -> "Makruh time until ${m.makruhUntil.format(clock)}"
+                    m.current == Prayer.Fajr -> "Now Fajr, until sunrise"
+                    m.current == null -> "Good morning"
+                    else -> "Now ${m.current.label}"
+                }
+                Txt(
+                    chip, 13, 600, white,
+                    Modifier.clip(RoundedCornerShape(50))
+                        .background(if (m.makruhUntil != null) Color(0xFF9C2F1F) else Color.Black.copy(alpha = 0.34f))
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+        }
+
+        // Prayer card, over the sky's lower edge
+        Column(
+            Modifier.offset(y = (-24).dp).fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(p.bg))
+                .padding(12.dp).navigationBarsPadding(),
+        ) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(p.card)).padding(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Prayer.entries.forEachIndexed { i, pr ->
+                        val isNext = pr == m.nextPrayer && pr != m.current
+                        val isNow = pr == m.current
+                        val past = !isNow && m.at(pr).isBefore(now) && now.isBefore(m.day.isha)
+                        val shape = RoundedCornerShape(
+                            topStart = if (i == 0) 22.dp else 6.dp, bottomStart = if (i == 0) 22.dp else 6.dp,
+                            topEnd = if (i == 4) 22.dp else 6.dp, bottomEnd = if (i == 4) 22.dp else 6.dp,
+                        )
+                        val fg = Color(if (isNext) p.onPri else if (isNow) p.onCont else if (past) p.mut else p.on)
+                        Column(
+                            Modifier.weight(1f).clip(shape)
+                                .background(if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color.Transparent)
+                                .padding(top = 12.dp, bottom = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            Txt(pr.label, 12, 600, fg)
+                            Txt(m.at(pr).format(clock), 17, 800, fg)
+                            Txt(if (isNext) "Next" else if (isNow) "Now" else "", 11, 700, fg, Modifier.heightIn(min = 16.dp))
+                        }
+                    }
+                }
+                Txt(
+                    "Sunrise at ${m.day.sunrise.format(clock)}", 13, 400, Color(p.mut),
+                    Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Spacer4() = Box(Modifier.height(8.dp))
