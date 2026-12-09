@@ -1,47 +1,66 @@
 package com.ay.muslimyou
 
+import android.Manifest
+import android.content.Context
+import android.graphics.Color as AndroidColor
+import android.location.LocationManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
-/** First build: only checks that building, signing and installing work. Home comes next. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                Surface(Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier.padding(32.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.displaySmall)
-                        Text(
-                            stringResource(R.string.first_build),
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(top = 12.dp),
-                        )
-                    }
+            val dark = isSystemInDarkTheme()
+            var settings by remember { mutableStateOf(SettingsStore.load(this)) }
+            var showSettings by remember { mutableStateOf(false) }
+            var message by remember { mutableStateOf<String?>(null) }
+
+            fun change(s: Settings) {
+                settings = s
+                SettingsStore.save(this, s)
+            }
+
+            fun locate() {
+                val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                val fix = lm.getProviders(true).mapNotNull {
+                    try { lm.getLastKnownLocation(it) } catch (e: SecurityException) { null }
+                }.maxByOrNull { it.time }
+                if (fix == null) {
+                    message = "Couldn't find your location. Pick your city from the list."
+                } else {
+                    val city = Cities.near(fix.latitude, fix.longitude)
+                    change(settings.copy(placeName = city?.name ?: "My location", lat = fix.latitude, lng = fix.longitude))
+                    message = null
                 }
+            }
+
+            val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (granted) locate() else message = "Location is off for this app. Pick your city from the list."
+            }
+
+            val phase = Schedule.moment(settings, java.time.ZonedDateTime.now()).phase
+            HomeScreen(settings, dark) { showSettings = true }
+            if (showSettings) {
+                SettingsSheet(
+                    s = settings,
+                    p = if (settings.followSky) phase else if (dark) Phase.Night else Phase.Morning,
+                    message = message,
+                    onChange = { change(it) },
+                    onUseLocation = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                    onClose = { showSettings = false },
+                )
             }
         }
     }

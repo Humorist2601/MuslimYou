@@ -1,0 +1,93 @@
+package com.ay.muslimyou
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsSheet(
+    s: Settings,
+    p: Phase,
+    message: String?,
+    onChange: (Settings) -> Unit,
+    onUseLocation: () -> Unit,
+    onClose: () -> Unit,
+) {
+    val on = Color(p.on)
+    val accent = Color(p.pri)
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color(p.bg),
+        contentColor = on,
+    ) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding()) {
+            Txt("Settings", 22, 600, on)
+            Box(Modifier.height(8.dp))
+
+            Heading("City", accent)
+            Txt(s.placeName, 14, 400, Color(p.mut))
+            Box(
+                Modifier.padding(vertical = 10.dp).clip(RoundedCornerShape(50)).background(accent)
+                    .clickable(onClick = onUseLocation).padding(horizontal = 20.dp, vertical = 12.dp),
+            ) { Txt("Use my location", 15, 700, Color(p.onPri)) }
+            if (message != null) Txt(message, 13, 400, Color(p.mut), Modifier.padding(bottom = 8.dp))
+            Cities.all.forEach { c ->
+                Choice(c.name, c.name == s.placeName, on, accent) { onChange(s.copy(placeName = c.name, lat = c.lat, lng = c.lng)) }
+            }
+
+            Heading("Calculation method", accent)
+            Method.entries.forEach { m -> Choice(m.label, m == s.method, on, accent) { onChange(s.copy(method = m)) } }
+
+            Heading("Asr", accent)
+            Choice("Hanafi (shadow twice the object)", s.hanafi, on, accent) { onChange(s.copy(hanafi = true)) }
+            Choice("Shafi'i, Maliki, Hanbali (shadow once)", !s.hanafi, on, accent) { onChange(s.copy(hanafi = false)) }
+
+            Heading("Makruh time", accent)
+            Txt("Starting points to check with your imam; they are not a ruling.", 13, 400, Color(p.mut))
+            Stepper("After sunrise", "${s.afterSunrise} min", on, accent,
+                { onChange(s.copy(afterSunrise = (s.afterSunrise - 5).coerceAtLeast(0))) },
+                { onChange(s.copy(afterSunrise = (s.afterSunrise + 5).coerceAtMost(60))) })
+            Stepper("Before Dhuhr", "${s.beforeDhuhr} min", on, accent,
+                { onChange(s.copy(beforeDhuhr = (s.beforeDhuhr - 5).coerceAtLeast(0))) },
+                { onChange(s.copy(beforeDhuhr = (s.beforeDhuhr + 5).coerceAtMost(60))) })
+            Stepper("Before sunset", "${s.beforeSunset} min", on, accent,
+                { onChange(s.copy(beforeSunset = (s.beforeSunset - 5).coerceAtLeast(0))) },
+                { onChange(s.copy(beforeSunset = (s.beforeSunset + 5).coerceAtMost(60))) })
+
+            Heading("Hijri date", accent)
+            Txt("The date follows the Umm al-Qura calendar. Move it a day to match your moon sighting.", 13, 400, Color(p.mut))
+            Stepper("Days moved", (if (s.hijriShift > 0) "+" else "") + s.hijriShift, on, accent,
+                { onChange(s.copy(hijriShift = (s.hijriShift - 1).coerceAtLeast(-2))) },
+                { onChange(s.copy(hijriShift = (s.hijriShift + 1).coerceAtMost(2))) })
+
+            Heading("Colours", accent)
+            Choice("Follow the sky", s.followSky, on, accent) { onChange(s.copy(followSky = true)) }
+            Choice("Follow the phone's light or dark", !s.followSky, on, accent) { onChange(s.copy(followSky = false)) }
+            Box(Modifier.height(32.dp))
+        }
+    }
+}
+
+@Composable
+private fun Heading(text: String, color: Color) {
+    Box(Modifier.height(20.dp))
+    Txt(text, 15, 700, color, Modifier.fillMaxWidth().padding(bottom = 4.dp))
+}
