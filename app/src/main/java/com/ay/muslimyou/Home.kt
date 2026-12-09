@@ -71,8 +71,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     val white = Color.White
 
     Column(Modifier.fillMaxSize().background(Color(p.bg)).verticalScroll(rememberScrollState())) {
-        // Sky (drawn in the next step; for now its colours)
-        Box(Modifier.fillMaxWidth().height(380.dp).background(Brush.verticalGradient(p.sky))) {
+        Sky(Schedule.skyMinute(m.day, now)) {
             Row(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -83,8 +82,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) { SettingsIcon(white) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Txt(s.placeName, 15, 700, white)
-                    Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white)
+                    Txt(s.placeName, 15, 700, white, shadow = true)
+                    Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true)
                 }
                 Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
             }
@@ -93,7 +92,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val left = Schedule.minutesLeft(now, m.nextAt)
-                Txt("${m.nextName} in", 20, 600, white)
+                Txt("${m.nextName} in", 20, 600, white, shadow = true)
                 val small = SpanStyle(fontSize = 28.sp, fontWeight = FontWeight(600))
                 Txt(
                     buildAnnotatedString {
@@ -104,7 +103,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                         append("${left % 60}")
                         withStyle(small) { append(" min") }
                     },
-                    76, 800, white,
+                    76, 800, white, shadow = true,
                 )
                 Spacer4()
                 val chip = when {

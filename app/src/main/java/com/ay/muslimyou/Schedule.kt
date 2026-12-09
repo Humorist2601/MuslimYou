@@ -77,6 +77,22 @@ object Schedule {
             
     }
 
+    /**
+     * The time of day on the mock-up's sky clock (Fajr 332, sunrise 420, Dhuhr 720, Asr 922, Maghrib 1020, Isha 1108),
+     * stretched so each part of the sky lands on the real prayer time.
+     */
+    fun skyMinute(day: Day, now: ZonedDateTime): Float {
+        val marks = listOf(
+            day.isha.minusDays(1) to -332f, day.fajr to 332f, day.sunrise to 420f, day.dhuhr to 720f,
+            day.asr to 922f, day.maghrib to 1020f, day.isha to 1108f, day.fajr.plusDays(1) to 1772f,
+        )
+        val i = marks.indexOfLast { !it.first.isAfter(now) }.coerceIn(0, marks.size - 2)
+        val (a, b) = marks[i] to marks[i + 1]
+        val span = Duration.between(a.first, b.first).seconds.toFloat()
+        val f = (Duration.between(a.first, now).seconds / span).coerceIn(0f, 1f)
+        return a.second + (b.second - a.second) * f
+    }
+
     /** Whole minutes left, counting a started minute as a full one. */
     fun minutesLeft(now: ZonedDateTime, at: ZonedDateTime): Long {
         val s = Duration.between(now, at).seconds
