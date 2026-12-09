@@ -113,11 +113,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = lightHeader }
     }
     var detail by remember { mutableStateOf<TimeDetail?>(null) }
-    val blurRadius by androidx.compose.animation.core.animateDpAsState(if (detail != null) 14.dp else 0.dp, label = "blur")
+    val detailProg = remember { androidx.compose.animation.core.Animatable(0f) }
+    val blurRadius = (14f * detailProg.value).dp
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
     // everything on the page; it blurs while a time's meaning is open
-    Box(Modifier.fillMaxSize().then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)) {
+    Box(Modifier.fillMaxSize().then(if (blurRadius > 0.1.dp) Modifier.blur(blurRadius) else Modifier)) {
     // The sky stays where it is; the cards below slide up over it.
     Sky(skyMin) {
             Row(
@@ -224,7 +225,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
     )
     }
-    TimeDetailOverlay(detail, p) { detail = null }
+    TimeDetailOverlay(detail, p, detailProg) { detail = null }
     }
 }
 

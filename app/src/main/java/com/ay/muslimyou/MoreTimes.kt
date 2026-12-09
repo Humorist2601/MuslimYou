@@ -94,7 +94,7 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
     var open by rememberSaveable { mutableStateOf(false) }
     val rects = remember { mutableMapOf<String, Rect>() }
     var grid by remember { mutableStateOf(Rect.Zero) }
-    Column(Modifier.fillMaxWidth().animateContentSize()) {
+    Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                 .semantics { contentDescription = if (open) "Hide other times" else "Show other times" }
@@ -109,7 +109,11 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
                 drawLine(c, Offset(w * .5f, w * .66f), Offset(w * .8f, w * .38f), 1.8f * density, StrokeCap.Round)
             }
         }
-        if (open) {
+        androidx.compose.animation.AnimatedVisibility(
+            open,
+            enter = androidx.compose.animation.expandVertically(tween(380, easing = FastOutSlowInEasing)) + androidx.compose.animation.fadeIn(tween(380)),
+            exit = androidx.compose.animation.shrinkVertically(tween(300, easing = FastOutSlowInEasing)) + androidx.compose.animation.fadeOut(tween(200)),
+        ) {
             Column(
                 Modifier.padding(horizontal = 2.dp, vertical = 4.dp).onGloballyPositioned { grid = it.boundsInRoot() },
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -136,9 +140,8 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
  * own size, and a box opens to its right saying what the time means. Tap anywhere or press back to close.
  */
 @Composable
-fun TimeDetailOverlay(d: TimeDetail?, p: Pal, onClose: () -> Unit) {
+fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>, onClose: () -> Unit) {
     var shown by remember { mutableStateOf<TimeDetail?>(null) }
-    val prog = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(d) {
         if (d != null) {
