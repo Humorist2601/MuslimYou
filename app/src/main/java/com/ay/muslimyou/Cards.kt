@@ -18,6 +18,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -137,9 +143,9 @@ fun HadithCard(h: Hadith, p: Pal) {
  */
 @Composable
 private fun SlowPattern(left: Boolean, color: Color, modifier: Modifier) {
-    val turn by androidx.compose.animation.core.rememberInfiniteTransition(label = "pattern").animateFloat(
+    val turn by rememberInfiniteTransition(label = "pattern").animateFloat(
         0f, 360f,
-        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(120_000, easing = androidx.compose.animation.core.LinearEasing)),
+        infiniteRepeatable(tween(120_000, easing = LinearEasing)),
         label = "turn",
     )
     Canvas(modifier) {
@@ -154,11 +160,95 @@ private fun SlowPattern(left: Boolean, color: Color, modifier: Modifier) {
             }
             close()
         }
-        androidx.compose.ui.graphics.drawscope.rotate(if (left) -turn else turn, c) {
+        rotate(if (left) -turn else turn, c) {
             drawPath(poly(4, r, 0f), color, style = st)
             drawPath(poly(4, r, 45f), color, style = st)
             drawPath(poly(8, r * 0.5f, 22.5f), color, style = st)
             drawCircle(color, r * 0.5f, c, style = st)
+        }
+    }
+}
+
+enum class Tab(val label: String) { Home("Home"), Quran("Quran"), Hadith("Hadith"), Qibla("Qibla") }
+
+@Composable
+private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
+    Canvas(Modifier.size(size)) {
+        val w = this.size.width
+        val s = Stroke(1.9.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (tab) {
+            Tab.Home -> drawPath(
+                Path().apply {
+                    moveTo(w * 0.15f, w * 0.48f); lineTo(w * 0.5f, w * 0.18f); lineTo(w * 0.85f, w * 0.48f)
+                    lineTo(w * 0.85f, w * 0.84f); lineTo(w * 0.62f, w * 0.84f); lineTo(w * 0.62f, w * 0.6f)
+                    lineTo(w * 0.38f, w * 0.6f); lineTo(w * 0.38f, w * 0.84f); lineTo(w * 0.15f, w * 0.84f); close()
+                },
+                color, style = s,
+            )
+            Tab.Quran -> {
+                drawPath(
+                    Path().apply {
+                        moveTo(w * 0.5f, w * 0.26f)
+                        cubicTo(w * 0.38f, w * 0.18f, w * 0.22f, w * 0.16f, w * 0.1f, w * 0.2f)
+                        lineTo(w * 0.1f, w * 0.8f)
+                        cubicTo(w * 0.22f, w * 0.76f, w * 0.38f, w * 0.78f, w * 0.5f, w * 0.86f)
+                        cubicTo(w * 0.62f, w * 0.78f, w * 0.78f, w * 0.76f, w * 0.9f, w * 0.8f)
+                        lineTo(w * 0.9f, w * 0.2f)
+                        cubicTo(w * 0.78f, w * 0.16f, w * 0.62f, w * 0.18f, w * 0.5f, w * 0.26f)
+                        close()
+                    },
+                    color, style = s,
+                )
+                drawLine(color, Offset(w * 0.5f, w * 0.26f), Offset(w * 0.5f, w * 0.86f), s.width)
+            }
+            Tab.Hadith -> {
+                listOf(0.2f, 0.56f).forEach { x ->
+                    drawPath(
+                        Path().apply {
+                            moveTo(w * (x + 0.24f), w * 0.22f)
+                            cubicTo(w * (x + 0.1f), w * 0.3f, w * x, w * 0.4f, w * x, w * 0.56f)
+                            lineTo(w * (x + 0.24f), w * 0.56f); lineTo(w * (x + 0.24f), w * 0.78f)
+                            lineTo(w * x, w * 0.78f)
+                        },
+                        color, style = s,
+                    )
+                }
+            }
+            Tab.Qibla -> {
+                drawCircle(color, w * 0.4f, Offset(w / 2, w / 2), style = s)
+                drawPath(
+                    Path().apply {
+                        moveTo(w * 0.66f, w * 0.34f); lineTo(w * 0.57f, w * 0.57f); lineTo(w * 0.34f, w * 0.66f); lineTo(w * 0.43f, w * 0.43f); close()
+                    },
+                    color, style = s,
+                )
+            }
+        }
+    }
+}
+
+/** The floating bar. Only Home exists so far; the others say so. */
+@Composable
+fun FloatingBar(p: Pal, current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(CircleShape).background(Color(p.card)).border(1.dp, Color(p.on).copy(alpha = 0.08f), CircleShape).padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Tab.entries.forEach { tab ->
+            val selected = tab == current
+            Row(
+                Modifier.height(48.dp).clip(CircleShape)
+                    .background(if (selected) Color(p.pri) else Color.Transparent)
+                    .semantics { contentDescription = tab.label }
+                    .clickable { onSelect(tab) }
+                    .padding(horizontal = if (selected) 18.dp else 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TabIcon(tab, Color(if (selected) p.onPri else p.on))
+                if (selected) Txt(tab.label, 15, 700, Color(p.onPri))
+            }
         }
     }
 }
