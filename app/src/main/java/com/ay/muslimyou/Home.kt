@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
@@ -111,8 +112,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     SideEffect {
         (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = lightHeader }
     }
+    var detail by remember { mutableStateOf<TimeDetail?>(null) }
+    val blurRadius by androidx.compose.animation.core.animateDpAsState(if (detail != null) 14.dp else 0.dp, label = "blur")
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
+    // everything on the page; it blurs while a time's meaning is open
+    Box(Modifier.fillMaxSize().then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)) {
     // The sky stays where it is; the cards below slide up over it.
     Sky(skyMin) {
             Row(
@@ -130,7 +135,18 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-        Box(Modifier.height(skyHeight - 24.dp))
+        Box(Modifier.fillMaxWidth().height(skyHeight - 24.dp), contentAlignment = Alignment.BottomCenter) {
+            // sunrise stays in view, just above the prayer card
+            Row(
+                Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.36f))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
+            ) {
+                SunriseIcon(Color(0xFFF1D9A8))
+                Txt("Sunrise", 13, 600, Color(0xFFF1D9A8))
+                Txt(m.day.sunrise.format(clock), 13, 800, Color.White)
+            }
+        }
         // Prayer card, over the sky's lower edge
         Column(
             Modifier.fillMaxWidth()
@@ -173,10 +189,10 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                         }
                     }
                 }
-                Txt(
-                    "Sunrise at ${m.day.sunrise.format(clock)}", 13, 400, Color(p.mut),
-                    Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp), TextAlign.Center,
-                )
+                MoreTimes(
+                    "More times",
+                    Schedule.extras(s, now).map { Triple(it.label, it.at.format(clock), it.red) }, p,
+                ) { detail = it }
             }
             Box(Modifier.height(12.dp))
             VerseCard(Daily.verse(LocalContext.current, now.toLocalDate()), p)
@@ -207,6 +223,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         { tab -> if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
     )
+    }
+    TimeDetailOverlay(detail, p) { detail = null }
     }
 }
 

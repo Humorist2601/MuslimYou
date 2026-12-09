@@ -25,8 +25,17 @@ private val paths: Map<Prayer, String> = mapOf(
 )
 
 @Composable
-fun PrayerIcon(prayer: Prayer, color: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) {
-    val path = remember(prayer) { PathParser().parsePathString(paths.getValue(prayer)).toPath() }
+fun PrayerIcon(prayer: Prayer, color: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) =
+    LineIcon(paths.getValue(prayer), color, size, modifier)
+
+/** The sun on the horizon, for sunrise. */
+@Composable
+fun SunriseIcon(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) =
+    LineIcon("M3 18h18M6 18a6 6 0 0 1 12 0M12 7V4M5 11l-2-1M19 11l2-1M7.5 8.5L6 7M16.5 8.5L18 7", color, size, modifier)
+
+@Composable
+private fun LineIcon(data: String, color: Color, size: Dp, modifier: Modifier) {
+    val path = remember(data) { PathParser().parsePathString(data).toPath() }
     Canvas(modifier.size(size)) {
         val k = this.size.width / 24f
         scale(k, k, pivot = androidx.compose.ui.geometry.Offset.Zero) {

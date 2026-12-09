@@ -28,3 +28,5 @@
 - Home: Dhuhr, Asr and Maghrib have a soft accent-tinted background; countdown label, number and chip have equal gaps
 - App colours fade smoothly from one part of the day to the next (about 50 sky minutes around each change) instead of switching; eight parts of the day: night, Fajr, sunrise, morning, midday, afternoon, sunset, dusk
 - Home: countdown shows just "Fajr in" and a big number (a pill appears only for Makruh time); each prayer cell has a sun/moon icon and a line saying Next, Now, Passed, or how long until it
+- Home: sunrise shows as a small pill just above the prayer card (the "Sunrise at" line inside the card is gone)
+- Home: More times lists Tahajjud, Ishraq, Duha, Zawal, Awwabin and Islamic midnight; each has an arrow that slides the tile to the middle of the list, blurs the page and opens a box saying what the time means (meanings need checking)

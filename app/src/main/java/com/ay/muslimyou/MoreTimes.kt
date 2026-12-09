@@ -1,0 +1,194 @@
+package com.ay.muslimyou
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+/** One of the other times, as tapped: where its tile and the whole grid are on screen. */
+class TimeDetail(val label: String, val time: String, val red: Boolean, val tile: Rect, val grid: Rect)
+
+/** What each time means, in a short line or two. */
+private fun meaning(label: String): Pair<String, String> = when {
+    label.startsWith("Tahajjud") -> "Tahajjud" to "Voluntary prayer in the last third of the night, before Fajr. A time many hope their prayers are answered. 2 to 12 rakats."
+    label.startsWith("Ishraq") -> "Ishraq" to "Voluntary prayer a little after the sun has fully risen. Two or four rakats."
+    label.startsWith("Duha") -> "Duha" to "Voluntary morning prayer, once the sun is well up and until shortly before Zawal. 2 to 8 rakats."
+    label.startsWith("Zawal") -> "Zawal" to "The sun is at its highest. Prayer is not offered until it passes. Ends when Dhuhr begins."
+    label.startsWith("Awwabin") -> "Awwabin" to "Voluntary prayer between Maghrib and Isha, usually six rakats."
+    else -> "Islamic midnight" to "The middle of the night between Maghrib and Fajr. Isha is best prayed before it."
+}
+
+private fun tileTint(red: Boolean, p: Pal) = if (red) Color(0xFF9C2F1F).copy(alpha = 0.40f) else Color(p.pri).copy(alpha = 0.12f)
+
+@Composable
+private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(12.dp)).background(Color(p.card)).background(tileTint(red, p))
+            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Txt(label, 12, 500, Color(p.mut))
+            Txt(time, 16, 800, Color(p.on))
+        }
+        Box(Modifier.size(22.dp).clip(RoundedCornerShape(50)).background(Color(p.pri).copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(12.dp)) {
+                val c = Color(p.on); val w = size.width
+                drawLine(c, Offset(w * .36f, w * .2f), Offset(w * .68f, w * .5f), 2f * density, StrokeCap.Round)
+                drawLine(c, Offset(w * .68f, w * .5f), Offset(w * .36f, w * .8f), 2f * density, StrokeCap.Round)
+            }
+        }
+    }
+}
+
+/**
+ * Under the five prayers: a button that opens the other times (Tahajjud, Ishraq, Duha, Zawal, Awwabin, Islamic midnight).
+ * [times] are label, clock time and whether prayer is not allowed. Tapping one hands its place on screen to [onOpen].
+ */
+@Composable
+fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pal, onOpen: (TimeDetail) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val rects = remember { mutableMapOf<String, Rect>() }
+    var grid by remember { mutableStateOf(Rect.Zero) }
+    Column(Modifier.fillMaxWidth().animateContentSize()) {
+        Row(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                .semantics { contentDescription = if (open) "Hide other times" else "Show other times" }
+                .clickable { open = !open }.padding(top = 8.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Txt(title, 13, 400, Color(p.mut))
+            Canvas(Modifier.padding(start = 6.dp).size(14.dp).rotate(if (open) 180f else 0f)) {
+                val c = Color(p.mut)
+                val w = size.width
+                drawLine(c, Offset(w * .2f, w * .38f), Offset(w * .5f, w * .66f), 1.8f * density, StrokeCap.Round)
+                drawLine(c, Offset(w * .5f, w * .66f), Offset(w * .8f, w * .38f), 1.8f * density, StrokeCap.Round)
+            }
+        }
+        if (open) {
+            Column(
+                Modifier.padding(horizontal = 2.dp, vertical = 4.dp).onGloballyPositioned { grid = it.boundsInRoot() },
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                times.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        pair.forEach { (label, time, red) ->
+                            TimeTile(
+                                label, time, red, p,
+                                Modifier.weight(1f).onGloballyPositioned { rects[label] = it.boundsInRoot() }
+                                    .clickable { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, grid)) },
+                            )
+                        }
+                        if (pair.size == 1) Box(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Over everything when a time is tapped: the page behind blurs and dims, the tile slides to the left of the grid's middle at its
+ * own size, and a box opens to its right saying what the time means. Tap anywhere or press back to close.
+ */
+@Composable
+fun TimeDetailOverlay(d: TimeDetail?, p: Pal, onClose: () -> Unit) {
+    var shown by remember { mutableStateOf<TimeDetail?>(null) }
+    val prog = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(d) {
+        if (d != null) {
+            shown = d
+            prog.animateTo(1f, tween(380, easing = FastOutSlowInEasing))
+        }
+    }
+    val sd = shown ?: return
+    fun close() {
+        scope.launch {
+            prog.animateTo(0f, tween(260, easing = FastOutSlowInEasing))
+            shown = null
+            onClose()
+        }
+    }
+    BackHandler { close() }
+    val e = prog.value
+    val density = LocalDensity.current
+    val gap = with(density) { 8.dp.toPx() }
+    val targetX = sd.grid.left
+    val targetY = sd.grid.center.y - sd.tile.height / 2f
+    val x = sd.tile.left + (targetX - sd.tile.left) * e
+    val y = sd.tile.top + (targetY - sd.tile.top) * e
+    val boxX = targetX + sd.tile.width + gap
+    val boxW = (sd.grid.right - boxX).coerceAtLeast(with(density) { 120.dp.toPx() })
+    val (title, text) = meaning(sd.label)
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.38f * e))
+            .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { close() },
+    ) {
+        Box(
+            Modifier.offset { IntOffset(boxX.roundToInt(), sd.grid.top.roundToInt()) }
+                .width(with(density) { boxW.toDp() }).heightIn(min = with(density) { sd.grid.height.toDp() }),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Column(
+                Modifier.fillMaxWidth()
+                    .graphicsLayer { alpha = e; scaleX = e; transformOrigin = TransformOrigin(0f, 0.5f) }
+                    .clip(RoundedCornerShape(22.dp)).background(Color(p.card)).padding(horizontal = 14.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Txt(title, 16, 700, Color(p.on))
+                Txt(text, 12, 400, Color(p.mut))
+                Txt("Tap anywhere to close", 11, 500, Color(p.mut).copy(alpha = 0.7f))
+            }
+        }
+        TimeTile(
+            sd.label, sd.time, sd.red, p,
+            Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                .width(with(density) { sd.tile.width.toDp() }).heightIn(min = with(density) { sd.tile.height.toDp() }),
+        )
+    }
+}

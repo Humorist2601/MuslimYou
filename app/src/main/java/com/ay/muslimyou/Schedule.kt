@@ -93,6 +93,32 @@ object Schedule {
         return a.second + (b.second - a.second) * f
     }
 
+    /** An extra time shown under the five prayers; [red] marks a time when prayer is not allowed. */
+    data class Extra(val label: String, val at: ZonedDateTime, val red: Boolean = false)
+
+    /**
+     * The other times of the day: Ishraq, Duha, Zawal and, for the night now in progress or coming, the last third (Tahajjud)
+     * and the middle of the night. Worked out from the same times as the prayers, so no internet is needed.
+     */
+    fun extras(s: Settings, now: ZonedDateTime): List<Extra> {
+        val zone = now.zone
+        val date = now.toLocalDate()
+        val today = dayFor(s, date, zone)
+        // the night that matters: last night until Fajr, then tonight
+        val (evening, dawn) = if (now.isBefore(today.fajr)) dayFor(s, date.minusDays(1), zone).maghrib to today.fajr
+        else today.maghrib to dayFor(s, date.plusDays(1), zone).fajr
+        val night = Duration.between(evening, dawn)
+        val dayLen = Duration.between(today.sunrise, today.maghrib)
+        return listOf(
+            Extra("Tahajjud, last third", dawn.minus(night.dividedBy(3))),
+            Extra("Ishraq", today.sunrise.plusMinutes(s.afterSunrise.toLong())),
+            Extra("Duha", today.sunrise.plus(dayLen.dividedBy(4))),
+            Extra("Zawal, no prayer", today.dhuhr.minusMinutes(s.beforeDhuhr.toLong()), red = true),
+            Extra("Awwabin", today.maghrib.plusMinutes(20)),
+            Extra("Islamic midnight", evening.plus(night.dividedBy(2))),
+        )
+    }
+
     /** Whole minutes left, counting a started minute as a full one. */
     fun minutesLeft(now: ZonedDateTime, at: ZonedDateTime): Long {
         val s = Duration.between(now, at).seconds
