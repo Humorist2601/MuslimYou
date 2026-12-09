@@ -29,12 +29,12 @@ private fun mix(a: Float, b: Float, t: Float) = a + (b - a) * t
  */
 @Composable
 fun CountdownMorph(
-    label: String, minutesLeft: Long, chip: String, chipRed: Boolean,
+    label: String, minutesLeft: Long, chip: String?,
     f: Float, color: Color, statusTop: Dp, modifier: Modifier = Modifier,
 ) {
     val e = FastOutSlowInEasing.transform(f.coerceIn(0f, 1f))
     val onSky = e < 0.5f
-    val small = SpanStyle(fontSize = mix(28f, 13f, e).sp, fontWeight = FontWeight(600))
+    val small = SpanStyle(fontSize = mix(32f, 13f, e).sp, fontWeight = FontWeight(600))
     Layout(
         content = {
             Txt(label, mix(20f, 15f, e).roundToInt(), 600, color, shadow = onSky)
@@ -47,13 +47,12 @@ fun CountdownMorph(
                     append("${minutesLeft % 60}")
                     withStyle(small) { append(" min") }
                 },
-                mix(68f, 17f, e).roundToInt(), 800, color, shadow = onSky,
+                mix(88f, 17f, e).roundToInt(), 800, color, shadow = onSky,
             )
-            Txt(
+            // only shown for Makruh time; "Now Isha" and the like are already marked in the prayer card
+            if (chip != null) Txt(
                 chip, 13, 600, Color.White,
-                Modifier.clip(RoundedCornerShape(50))
-                    .background(if (chipRed) Color(0xFF9C2F1F) else Color.Black.copy(alpha = 0.34f))
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
+                Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF9C2F1F)).padding(horizontal = 14.dp, vertical = 6.dp),
             )
         },
         modifier = modifier.fillMaxWidth(),
@@ -61,19 +60,19 @@ fun CountdownMorph(
         val none = Constraints()
         val l = measurables[0].measure(none)
         val n = measurables[1].measure(none)
-        val c = measurables[2].measure(none)
+        val c = measurables.getOrNull(2)?.measure(none)
         val w = constraints.maxWidth
         val topBig = (statusTop + 56.dp).toPx()
         val gap = 6.dp.toPx()
         // big: stacked in the middle
         // equal visible gaps: label baseline to the top of the digits, and the digits' baseline to the chip
-        val gapPx = 16.dp.toPx()
-        val digitH = 0.70f * 68.sp.toPx()
+        val gapPx = 18.dp.toPx()
+        val digitH = 0.70f * 88.sp.toPx()
         val lBase = l[FirstBaseline].toFloat(); val nBase = n[FirstBaseline].toFloat()
         val lyBig = topBig + l.height / 2f
         val numBase = topBig + lBase + gapPx + digitH
         val nyBig = numBase - nBase + n.height / 2f
-        val cyBig = numBase + gapPx + c.height / 2f
+        val cyBig = numBase + 12.dp.toPx() + (c?.height ?: 0) / 2f
         // small: one line, centred in the compact header
         val yy = (statusTop + 30.dp).toPx()
         val total = l.width + gap + n.width
@@ -82,12 +81,12 @@ fun CountdownMorph(
         val nxSmall = x0 + l.width + gap + n.width / 2f
         val lx = mix(w / 2f, lxSmall, e); val ly = mix(lyBig, yy, e)
         val nx = mix(w / 2f, nxSmall, e); val ny = mix(nyBig, yy, e)
-        val height = (cyBig + c.height / 2f).roundToInt()
+        val height = (if (c != null) cyBig + c.height / 2f else numBase + 12.dp.toPx()).roundToInt()
         layout(w, height) {
             l.place((lx - l.width / 2f).roundToInt(), (ly - l.height / 2f).roundToInt())
             n.place((nx - n.width / 2f).roundToInt(), (ny - n.height / 2f).roundToInt())
             val a = (1f - f * 1.6f).coerceIn(0f, 1f)
-            if (a > 0f) {
+            if (c != null && a > 0f) {
                 c.placeWithLayer((w / 2f - c.width / 2f).roundToInt(), (cyBig - c.height / 2f - f * 30.dp.toPx()).roundToInt()) { alpha = a }
             }
         }

@@ -27,3 +27,4 @@
 
 - Home: Dhuhr, Asr and Maghrib have a soft accent-tinted background; countdown label, number and chip have equal gaps
 - App colours fade smoothly from one part of the day to the next (about 50 sky minutes around each change) instead of switching; eight parts of the day: night, Fajr, sunrise, morning, midday, afternoon, sunset, dusk
+- Home: countdown shows just "Fajr in" and a big number (a pill appears only for Makruh time); each prayer cell has a sun/moon icon and a line saying Next, Now, Passed, or how long until it

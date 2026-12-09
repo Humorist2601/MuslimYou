@@ -155,9 +155,21 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
+                            PrayerIcon(pr, fg)
                             Txt(pr.label, 12, 600, fg)
                             Txt(m.at(pr).format(clock), 17, 800, fg)
-                            Txt(if (isNext) "Next" else if (isNow) "Now" else "", 11, 700, fg, Modifier.heightIn(min = 16.dp))
+                            val sub = when {
+                                isNext -> "Next"
+                                isNow -> "Now"
+                                past -> "Passed"
+                                else -> {
+                                    // the next time it comes round, which may be tomorrow
+                                    val t0 = m.at(pr)
+                                    val mins = Schedule.minutesLeft(now, if (t0.isBefore(now)) t0.plusDays(1) else t0)
+                                    if (mins >= 60) "${mins / 60} h ${mins % 60} m" else "$mins m"
+                                }
+                            }
+                            Txt(sub, 11, 700, fg, Modifier.heightIn(min = 16.dp))
                         }
                     }
                 }
@@ -178,14 +190,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         Box(Modifier.fillMaxWidth().height(statusTop + 60.dp).graphicsLayer { alpha = ff }.background(Color(p.bg)))
     }
     val left = Schedule.minutesLeft(now, m.nextAt)
-    val chip = when {
-        m.makruhUntil != null -> "Makruh time until ${m.makruhUntil.format(clock)}"
-        m.current == Prayer.Fajr -> "Now Fajr, until sunrise"
-        m.current == null -> "Good morning"
-        else -> "Now ${m.current.label}"
-    }
+    val chip = m.makruhUntil?.let { "Makruh time until ${it.format(clock)}" }
     CountdownMorph(
-        "${m.nextName} in", left, chip, m.makruhUntil != null,
+        "${m.nextName} in", left, chip,
         ff, lerp(white, Color(p.on), FastOutSlowInEasing.transform(ff)), statusTop,
     )
     Box(
