@@ -142,7 +142,7 @@ fun HadithCard(h: Hadith, p: Pal) {
  * (two squares) in circles. The verse card has it bottom right, the hadith card bottom left and turning the other way.
  */
 @Composable
-internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier) {
+internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier, top: Boolean = false) {
     val turn by rememberInfiniteTransition(label = "pattern").animateFloat(
         0f, 360f,
         infiniteRepeatable(tween(120_000, easing = LinearEasing)),
@@ -150,7 +150,7 @@ internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier) {
     )
     Canvas(modifier) {
         val r = 76.dp.toPx()
-        val c = Offset(if (left) 23.dp.toPx() else size.width - 23.dp.toPx(), size.height - 22.dp.toPx())
+        val c = Offset(if (left) 23.dp.toPx() else size.width - 23.dp.toPx(), if (top) 22.dp.toPx() else size.height - 22.dp.toPx())
         val st = Stroke(1.2.dp.toPx(), join = StrokeJoin.Round)
         fun poly(n: Int, rad: Float, startDeg: Float): Path = Path().apply {
             for (i in 0 until n) {

@@ -38,16 +38,16 @@ fun FridayCard(p: Pal) {
     val accent = if (light) Color(0xFF1B7A48) else Color(0xFF7FE0A8)
     val state = rememberPagerState { reminders.size }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg)) {
-        SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
+        SlowPattern(true, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Txt("Friday reminder", 12, 500, accent, Modifier.padding(horizontal = 20.dp))
-            HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 6.dp)) { i ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(78.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 4.dp)) { i ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(54.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Txt(reminders[i].first, 19, 700, Color(p.on))
                     Txt(reminders[i].second, 13, 400, Color(p.mut))
                 }
             }
-            Row(Modifier.padding(start = 20.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(start = 20.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 repeat(reminders.size) { i ->
                     val on = state.currentPage == i
                     val c by animateColorAsState(if (on) accent else accent.copy(alpha = 0.35f), label = "dot")

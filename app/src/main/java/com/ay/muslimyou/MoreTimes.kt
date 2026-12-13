@@ -106,6 +106,10 @@ private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier
 @Composable
 fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pal, onOpen: (TimeDetail) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val chev by androidx.compose.animation.core.animateFloatAsState(
+        if (open) 180f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow), label = "chev",
+    )
     val rects = remember { mutableMapOf<String, Rect>() }
     var grid by remember { mutableStateOf(Rect.Zero) }
     Column(Modifier.fillMaxWidth()) {
@@ -116,7 +120,7 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
             Txt(title, 13, 400, Color(p.mut))
-            Canvas(Modifier.padding(start = 6.dp).size(14.dp).rotate(if (open) 180f else 0f)) {
+            Canvas(Modifier.padding(start = 6.dp).size(14.dp).rotate(chev)) {
                 val c = Color(p.mut)
                 val w = size.width
                 drawLine(c, Offset(w * .2f, w * .38f), Offset(w * .5f, w * .66f), 1.8f * density, StrokeCap.Round)
