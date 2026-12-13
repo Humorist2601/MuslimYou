@@ -22,6 +22,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -105,7 +108,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     val statusTop = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
     // How far the page has scrolled, 0 to 1: the big countdown fades up and a compact header takes over.
     val collapsePx = with(LocalDensity.current) { 170.dp.toPx() }
-    val ff = (scroll.value / collapsePx).coerceIn(0f, 1f)
+    // The countdown holds still until the sunrise pill / prayer card rises up to touch it, then morphs as the page keeps scrolling.
+    var countdownBottom by remember { mutableStateOf(0f) }
+    var sheetTop by remember { mutableStateOf(0f) }
+    val gapPx = with(LocalDensity.current) { 6.dp.toPx() }
+    val startPx = (sheetTop - countdownBottom - gapPx).coerceAtLeast(0f)
+    val ff = ((scroll.value - startPx) / collapsePx).coerceIn(0f, 1f)
     // Dark status bar icons when the compact header is a light colour.
     val view = LocalView.current
     val lightHeader = Color(p.bg).luminance() > 0.5f && ff > 0.5f
@@ -139,7 +147,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         Box(Modifier.fillMaxWidth().height(skyHeight - 24.dp), contentAlignment = Alignment.BottomCenter) {
             // sunrise stays in view, just above the prayer card
             Row(
-                Modifier.padding(bottom = 8.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.36f))
+                Modifier.padding(bottom = 8.dp).onGloballyPositioned { sheetTop = it.boundsInRoot().top + scroll.value }
+                    .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.36f))
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
@@ -211,6 +220,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     CountdownMorph(
         "${m.nextName} in", left, chip,
         ff, lerp(white, Color(p.on), FastOutSlowInEasing.transform(ff)), statusTop,
+        Modifier.onSizeChanged { countdownBottom = it.height.toFloat() },
     )
     Box(
         Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)

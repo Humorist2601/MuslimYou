@@ -31,3 +31,6 @@
 - Home: sunrise shows as a small pill just above the prayer card (the "Sunrise at" line inside the card is gone)
 - Home: More times lists Tahajjud, Ishraq, Duha, Zawal, Awwabin and Islamic midnight; each has an arrow that slides the tile to the middle of the list, blurs the page and opens a box saying what the time means (meanings need checking)
 - Home: verse and hadith cards have a faint star pattern turning slowly in a bottom corner (verse right, hadith left)
+- Home: More times opens with a soft spring and its tiles pop in one after another
+- Home: the countdown now waits until the sunrise pill touches it before shrinking into the header; tapping a time slides it to the left of its own row
+- App colours are worked out from the sky itself at every minute (hue and richness), so they follow the real sky from Fajr rose to noon blue-green to sunset amber to ink-blue night, instead of eight fixed sets

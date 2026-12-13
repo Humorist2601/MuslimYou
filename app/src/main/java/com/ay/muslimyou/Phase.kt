@@ -50,50 +50,109 @@ class Pal(
     val pri: Long, val onPri: Long, val cont: Long, val onCont: Long,
 )
 
-private fun Phase.toPal() = Pal(skyTop, skyMid, skyLow, bg, card, on, mut, pri, onPri, cont, onCont)
+/** A moment on the sky clock with the real colours of the sky then: near the top, in the middle, and at the horizon. */
+private class SkyKey(val at: Float, val top: Int, val mid: Int, val low: Int)
+private fun k(at: Float, top: Int, mid: Int, low: Int) = SkyKey(at, top, mid, low)
 
-private fun mixC(a: Long, b: Long, f: Float): Long {
-    fun ch(s: Int) = (((a shr s) and 255) + (((b shr s) and 255) - ((a shr s) and 255)) * f).toInt().coerceIn(0, 255).toLong()
-    return 0xFF000000L or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+/** Sampled from the sky as it is drawn, so the app's colours can follow it through the whole day instead of eight steps. */
+private val skyKeys = listOf(
+    k(0f, 0x30365E, 0x685176, 0x87677B),
+    k(120f, 0x091035, 0x2F3057, 0x463C54),
+    k(240f, 0x1E1942, 0x592E63, 0x83506D),
+    k(300f, 0x412256, 0x913A7A, 0xB26080),
+    k(332f, 0x59356D, 0xC54A8F, 0xE76D96),
+    k(360f, 0x396A93, 0xAA98AE, 0xDBAAAB),
+    k(390f, 0x10719F, 0x89BCBA, 0xC2CFAF),
+    k(420f, 0x1A629B, 0x5E9CBA, 0x87B1BA),
+    k(450f, 0x1A5E9A, 0x63A0BF, 0x8CBAC2),
+    k(480f, 0x1B5D9A, 0x61A3C5, 0x88C0CE),
+    k(520f, 0x1C5B9A, 0x59A2CE, 0x79C1DF),
+    k(560f, 0x1C589B, 0x59A4D4, 0x62C1ED),
+    k(620f, 0x275998, 0x73A9C2, 0x72C2D6),
+    k(700f, 0x396599, 0x75A9BC, 0x7CC6CF),
+    k(780f, 0x406797, 0x81A9B3, 0x8BC8C3),
+    k(860f, 0x426392, 0x96A1A4, 0xADA694),
+    k(920f, 0x3F517F, 0x956F7D, 0xC17E68),
+    k(975f, 0x343F6B, 0x8B5668, 0xBA6553),
+    k(1020f, 0x2D345C, 0x6F4C65, 0x995E58),
+    k(1060f, 0x1B2043, 0x534664, 0x7B5C62),
+    k(1100f, 0x0D1437, 0x2A3057, 0x4F4C61),
+    k(1140f, 0x091035, 0x122347, 0x2A3F56),
+    k(1200f, 0x081036, 0x132346, 0x283F53),
+    k(1300f, 0x091036, 0x1E2B4E, 0x343F53),
+    k(1400f, 0x091035, 0x1F244C, 0x403E53),
+    k(1440f, 0x091035, 0x1F244C, 0x403E53),
+)
+
+private fun lerp(a: Float, b: Float, f: Float) = a + (b - a) * f
+private fun sstep(a: Float, b: Float, x: Float): Float { val t = ((x - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3 - 2 * t) }
+private fun chan(c: Int, s: Int) = ((c shr s) and 255) / 255f
+private fun mixRgb(a: Int, b: Int, f: Float): Int {
+    fun ch(s: Int) = (lerp(chan(a, s), chan(b, s), f) * 255f + .5f).toInt().coerceIn(0, 255)
+    return (255 shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+}
+private fun lum(c: Int) = .2126f * chan(c, 16) + .7152f * chan(c, 8) + .0722f * chan(c, 0)
+
+/** Hue (0 to 360) and saturation of a colour. */
+private fun hueSat(c: Int): Pair<Float, Float> {
+    val r = chan(c, 16); val g = chan(c, 8); val b = chan(c, 0)
+    val mx = maxOf(r, g, b); val mn = minOf(r, g, b); val d = mx - mn
+    if (d < 1e-4f) return 0f to 0f
+    val h = when (mx) { r -> ((g - b) / d) % 6f; g -> (b - r) / d + 2f; else -> (r - g) / d + 4f } * 60f
+    val l = (mx + mn) / 2f
+    return ((h + 360f) % 360f) to (d / (1f - Math.abs(2f * l - 1f)).coerceAtLeast(1e-3f))
 }
 
-private fun mixPal(a: Phase, b: Phase, f: Float) = Pal(
-    mixC(a.skyTop, b.skyTop, f), mixC(a.skyMid, b.skyMid, f), mixC(a.skyLow, b.skyLow, f),
-    mixC(a.bg, b.bg, f), mixC(a.card, b.card, f), mixC(a.on, b.on, f), mixC(a.mut, b.mut, f),
-    mixC(a.pri, b.pri, f), mixC(a.onPri, b.onPri, f), mixC(a.cont, b.cont, f), mixC(a.onCont, b.onCont, f),
-)
-
-private val turns = listOf(
-    Triple(332f, Phase.Night, Phase.Fajr), Triple(420f, Phase.Fajr, Phase.Sunrise),
-    Triple(500f, Phase.Sunrise, Phase.Morning), Triple(620f, Phase.Morning, Phase.Midday),
-    Triple(820f, Phase.Midday, Phase.Afternoon), Triple(975f, Phase.Afternoon, Phase.Sunset),
-    Triple(1060f, Phase.Sunset, Phase.Dusk), Triple(1140f, Phase.Dusk, Phase.Night),
-)
+private fun hsl(h: Float, s: Float, l: Float): Long {
+    val hh = ((h % 360f) + 360f) % 360f
+    val ss = s.coerceIn(0f, 1f); val ll = l.coerceIn(0f, 1f)
+    val c = (1f - Math.abs(2f * ll - 1f)) * ss
+    val x = c * (1f - Math.abs((hh / 60f) % 2f - 1f))
+    val m = ll - c / 2f
+    val (r, g, b) = when ((hh / 60f).toInt()) {
+        0 -> Triple(c, x, 0f); 1 -> Triple(x, c, 0f); 2 -> Triple(0f, c, x)
+        3 -> Triple(0f, x, c); 4 -> Triple(x, 0f, c); else -> Triple(c, 0f, x)
+    }
+    fun q(v: Float) = ((v + m) * 255f + .5f).toInt().coerceIn(0, 255).toLong()
+    return 0xFF000000L or (q(r) shl 16) or (q(g) shl 8) or q(b)
+}
 
 /**
- * The colours for a moment on the sky clock (Fajr 332, sunrise 420, Dhuhr 720, Asr 922, Maghrib 1020, Isha 1108). Eight parts
- * of the day; near each change they melt into the next over about 50 sky minutes, so nothing jumps. [dark] null follows the
- * sky; true or false keeps the phone's dark or light mode.
+ * The colours for a moment on the sky clock (Fajr 332, sunrise 420, Dhuhr 720, Asr 922, Maghrib 1020, Isha 1108). They are worked
+ * out from the sky's own colours at that moment (its hue and richness), so the app is rose at Fajr, blue-green at noon,
+ * amber-magenta at sunset and ink blue at night, and slides between them without steps. [dark] null follows the sky (dark when
+ * the sky is dim); true or false keeps the phone's dark or light mode.
  */
 fun palAt(minute: Float, dark: Boolean?): Pal {
     val t = ((minute % 1440f) + 1440f) % 1440f
-    val w = 25f
-    fun pick(p: Phase) = if (dark == null) p else p.forTheme(dark)
-    for ((at, from, to) in turns) {
-        if (t >= at - w && t <= at + w) {
-            val x = (t - (at - w)) / (2 * w)
-            return mixPal(pick(from), pick(to), x * x * (3 - 2 * x))
-        }
-    }
-    val now = when {
-        t < 332f || t >= 1140f -> Phase.Night
-        t < 420f -> Phase.Fajr
-        t < 500f -> Phase.Sunrise
-        t < 620f -> Phase.Morning
-        t < 820f -> Phase.Midday
-        t < 975f -> Phase.Afternoon
-        t < 1060f -> Phase.Sunset
-        else -> Phase.Dusk
-    }
-    return pick(now).toPal()
+    val i = skyKeys.indexOfLast { it.at <= t }.coerceIn(0, skyKeys.size - 2)
+    val a = skyKeys[i]; val b = skyKeys[i + 1]
+    val f = ((t - a.at) / (b.at - a.at)).coerceIn(0f, 1f)
+    val top = mixRgb(0xFF000000.toInt() or a.top, 0xFF000000.toInt() or b.top, f)
+    val mid = mixRgb(0xFF000000.toInt() or a.mid, 0xFF000000.toInt() or b.mid, f)
+    val low = mixRgb(0xFF000000.toInt() or a.low, 0xFF000000.toInt() or b.low, f)
+
+    // the hue of the sky: top, middle and horizon, the richer ones counting more
+    val parts = listOf(top to .25f, mid to .45f, low to .30f).map { (c, w) -> val (hh, ss) = hueSat(c); Triple(hh, ss, w * (.25f + ss)) }
+    val wsum = parts.sumOf { it.third.toDouble() }.toFloat()
+    val x = parts.sumOf { (Math.cos(Math.toRadians(it.first.toDouble())) * it.third) }
+    val y = parts.sumOf { (Math.sin(Math.toRadians(it.first.toDouble())) * it.third) }
+    val h = ((Math.toDegrees(Math.atan2(y, x)).toFloat() + 360f) % 360f)
+    val s = (parts.sumOf { (it.second * it.third).toDouble() }.toFloat() / wsum * 1.5f).coerceIn(.5f, .9f)
+
+    val dim = (lum(top) + lum(mid) + lum(low)) / 3f
+    val darkW = when (dark) { true -> 1f; false -> 0f; null -> 1f - sstep(.42f, .52f, dim) }
+
+    fun mixL(dk: Long, lt: Long) = mixRgb(dk.toInt(), lt.toInt(), 1f - darkW).toLong() and 0xFFFFFFFFL
+    return Pal(
+        skyTop = top.toLong() and 0xFFFFFFFFL, skyMid = mid.toLong() and 0xFFFFFFFFL, skyLow = low.toLong() and 0xFFFFFFFFL,
+        bg = mixL(hsl(h, s * .8f, .075f), hsl(h, s, .965f)),
+        card = mixL(hsl(h, s * .8f, .12f), hsl(h, s * .95f, .925f)),
+        on = mixL(hsl(h, s * .8f, .93f), hsl(h, s * .75f, .11f)),
+        mut = mixL(hsl(h, s * .5f, .76f), hsl(h, s * .4f, .36f)),
+        pri = mixL(hsl(h, s * .95f, .80f), hsl(h, s * .85f, .33f)),
+        onPri = mixL(hsl(h, s * .8f, .14f), 0xFFFFFFFFL),
+        cont = mixL(hsl(h, s * .85f, .22f), hsl(h, s, .87f)),
+        onCont = mixL(hsl(h, s * .9f, .90f), hsl(h, s * .9f, .14f)),
+    )
 }

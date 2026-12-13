@@ -64,6 +64,20 @@ private fun meaning(label: String): Pair<String, String> = when {
 
 private fun tileTint(red: Boolean, p: Pal) = if (red) Color(0xFF9C2F1F).copy(alpha = 0.40f) else Color(p.pri).copy(alpha = 0.12f)
 
+/** Each tile pops in a beat after the one before: scales up from 80% with a small springy overshoot while fading in. */
+@Composable
+private fun Modifier.popIn(delayMs: Long): Modifier {
+    val a = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(60L + delayMs)
+        a.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 420f))
+    }
+    return graphicsLayer {
+        val v = a.value
+        scaleX = 0.8f + 0.2f * v; scaleY = 0.8f + 0.2f * v; alpha = v.coerceIn(0f, 1f)
+    }
+}
+
 @Composable
 private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier) {
     Row(
@@ -111,19 +125,21 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
         }
         androidx.compose.animation.AnimatedVisibility(
             open,
-            enter = androidx.compose.animation.expandVertically(tween(380, easing = FastOutSlowInEasing)) + androidx.compose.animation.fadeIn(tween(380)),
-            exit = androidx.compose.animation.shrinkVertically(tween(300, easing = FastOutSlowInEasing)) + androidx.compose.animation.fadeOut(tween(200)),
+            enter = androidx.compose.animation.expandVertically(
+                androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow),
+            ) + androidx.compose.animation.fadeIn(tween(160)),
+            exit = androidx.compose.animation.shrinkVertically(tween(260, easing = FastOutSlowInEasing)) + androidx.compose.animation.fadeOut(tween(160)),
         ) {
             Column(
                 Modifier.padding(horizontal = 2.dp, vertical = 4.dp).onGloballyPositioned { grid = it.boundsInRoot() },
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                times.chunked(2).forEach { pair ->
+                times.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        pair.forEach { (label, time, red) ->
+                        pair.forEachIndexed { col, (label, time, red) ->
                             TimeTile(
                                 label, time, red, p,
-                                Modifier.weight(1f).onGloballyPositioned { rects[label] = it.boundsInRoot() }
+                                Modifier.weight(1f).popIn(row * 140L + col * 40L).onGloballyPositioned { rects[label] = it.boundsInRoot() }
                                     .clickable { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, grid)) },
                             )
                         }
@@ -162,7 +178,7 @@ fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.c
     val density = LocalDensity.current
     val gap = with(density) { 8.dp.toPx() }
     val targetX = sd.grid.left
-    val targetY = sd.grid.center.y - sd.tile.height / 2f
+    val targetY = sd.tile.top // stays in its own row
     val x = sd.tile.left + (targetX - sd.tile.left) * e
     val y = sd.tile.top + (targetY - sd.tile.top) * e
     val boxX = targetX + sd.tile.width + gap
@@ -173,9 +189,9 @@ fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.c
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { close() },
     ) {
         Box(
-            Modifier.offset { IntOffset(boxX.roundToInt(), sd.grid.top.roundToInt()) }
-                .width(with(density) { boxW.toDp() }).heightIn(min = with(density) { sd.grid.height.toDp() }),
-            contentAlignment = Alignment.CenterStart,
+            Modifier.offset { IntOffset(boxX.roundToInt(), sd.tile.top.roundToInt()) }
+                .width(with(density) { boxW.toDp() }).heightIn(min = with(density) { sd.tile.height.toDp() }),
+            contentAlignment = Alignment.TopStart,
         ) {
             Column(
                 Modifier.fillMaxWidth()
