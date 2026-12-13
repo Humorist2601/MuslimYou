@@ -56,14 +56,8 @@ class MainActivity : ComponentActivity() {
 
             val nowZ = java.time.ZonedDateTime.now()
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
-            val qiblaProg = remember { androidx.compose.animation.core.Animatable(0f) }
-            val blur = (14f * qiblaProg.value.coerceIn(0f, 1f)).dp
-            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
-                androidx.compose.foundation.layout.Box(
-                    androidx.compose.ui.Modifier.fillMaxSize().then(if (blur > 0.1.dp) androidx.compose.ui.Modifier.blur(blur) else androidx.compose.ui.Modifier),
-                ) { HomeScreen(settings, dark, { showQibla = true }) { showSettings = true } }
-                if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark), qiblaProg) { showQibla = false }
-            }
+            HomeScreen(settings, dark, { showQibla = true }) { showSettings = true }
+            if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
             if (showSettings) {
                 SettingsSheet(
                     s = settings,

@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -139,14 +138,12 @@ private fun rememberHeading(lat: Double, lng: Double, enabled: Boolean = true): 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QiblaSheet(s: Settings, p: Pal, prog: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>, onClose: () -> Unit) {
+fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     val light = Color(p.bg).luminance() > 0.5f
     val bearing = remember(s.lat, s.lng) { Qibla.bearing(s.lat, s.lng) }
     val km = remember(s.lat, s.lng) { Qibla.distanceKm(s.lat, s.lng) }
-    // the compass starts once the sheet has nearly settled, so opening the sheet is not competing with it
-    val settled by remember { androidx.compose.runtime.derivedStateOf { prog.value > 0.9f } }
-    val hr = rememberHeading(s.lat, s.lng, settled)
+    val hr = rememberHeading(s.lat, s.lng)
     val heading = hr?.first ?: 0f
     val off = ((bearing - heading + 540.0) % 360.0) - 180.0 // how far to turn: negative is left, positive is right
     // enters at 4 degrees, leaves at 7, so it does not flicker at the edge
@@ -175,9 +172,13 @@ fun QiblaSheet(s: Settings, p: Pal, prog: androidx.compose.animation.core.Animat
     val sheetBg = lerp(Color(p.bg), flood, go)
     val wobble by animateFloatAsState(if (aligned) 0f else if (near) 0.012f else 0.034f, tween(600), label = "wobble")
 
-    SpringSheet(prog, sheetBg, onClose) {
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = sheetBg, contentColor = on,
+    ) {
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding(),
+            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
