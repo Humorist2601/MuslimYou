@@ -16,6 +16,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,8 +56,14 @@ class MainActivity : ComponentActivity() {
 
             val nowZ = java.time.ZonedDateTime.now()
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
-            HomeScreen(settings, dark, { showQibla = true }) { showSettings = true }
-            if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
+            val qiblaProg = remember { androidx.compose.animation.core.Animatable(0f) }
+            val blur = (14f * qiblaProg.value.coerceIn(0f, 1f)).dp
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.fillMaxSize().then(if (blur > 0.1.dp) androidx.compose.ui.Modifier.blur(blur) else androidx.compose.ui.Modifier),
+                ) { HomeScreen(settings, dark, { showQibla = true }) { showSettings = true } }
+                if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark), qiblaProg) { showQibla = false }
+            }
             if (showSettings) {
                 SettingsSheet(
                     s = settings,

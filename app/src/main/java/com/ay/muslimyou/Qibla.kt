@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +138,7 @@ private fun rememberHeading(lat: Double, lng: Double): Pair<Float, Boolean>? {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
+fun QiblaSheet(s: Settings, p: Pal, prog: androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.AnimationVector1D>, onClose: () -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     val light = Color(p.bg).luminance() > 0.5f
     val bearing = remember(s.lat, s.lng) { Qibla.bearing(s.lat, s.lng) }
@@ -171,13 +172,9 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
     val sheetBg = lerp(Color(p.bg), flood, go)
     val wobble by animateFloatAsState(if (aligned) 0f else if (near) 0.012f else 0.034f, tween(600), label = "wobble")
 
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = sheetBg, contentColor = on,
-    ) {
+    SpringSheet(prog, sheetBg, onClose) {
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding(),
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +197,7 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
                         Txt("Stay as you are to pray", 16, 600, accent)
                     }
                     else -> {
-                        RollingNumber(abs(off).roundToInt(), 64, on)
+                        GlideNumber(abs(off).toFloat(), 64, on)
                         Txt(if (near) "a little more" else if (off < 0) "turn left" else "turn right", 17, 600, accent)
                     }
                 }
@@ -291,25 +288,17 @@ private fun Dial(heading: Float, bearing: Float, accent: Color, go: Float, wobbl
     }
 }
 
-/** A number whose digits roll: a digit that goes up slides up and out, one that goes down slides down. */
+/**
+ * The degrees left to turn. The number glides to each new reading on a soft spring instead of jumping, and swells a little
+ * as you close in, so it settles into place as you reach the Qibla. Digits are the same width, so nothing wobbles sideways.
+ */
 @Composable
-private fun RollingNumber(value: Int, size: Int, color: Color) {
-    val text = value.toString()
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        text.forEachIndexed { i, ch ->
-            key(text.length - i) { // digits keep their place from the right, so the last digit rolls most
-                AnimatedContent(
-                    targetState = ch,
-                    transitionSpec = {
-                        val up = targetState > initialState
-                        val spring = spring<IntOffset>(dampingRatio = 0.75f, stiffness = 380f)
-                        (slideInVertically(spring) { if (up) it else -it } + fadeIn(tween(160))) togetherWith
-                            (slideOutVertically(spring) { if (up) -it else it } + fadeOut(tween(120))) using SizeTransform(clip = false)
-                    },
-                    label = "digit",
-                ) { d -> Txt(d.toString(), size, 800, color) }
-            }
-        }
-        Txt("°", size, 800, color)
-    }
+private fun GlideNumber(degrees: Float, size: Int, color: Color) {
+    val shown by animateFloatAsState(degrees, spring(dampingRatio = 1f, stiffness = 170f), label = "glide")
+    val swell by animateFloatAsState(1f + 0.10f * (1f - (degrees / 30f).coerceIn(0f, 1f)), spring(dampingRatio = 0.6f, stiffness = 200f), label = "swell")
+    androidx.compose.material3.Text(
+        "${shown.roundToInt()}°",
+        Modifier.graphicsLayer { scaleX = swell; scaleY = swell },
+        style = TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight(800), fontFamily = Sans, fontFeatureSettings = "tnum"),
+    )
 }
