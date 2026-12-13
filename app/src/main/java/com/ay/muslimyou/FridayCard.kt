@@ -41,7 +41,8 @@ private val items = listOf(
 /** On Fridays, a separate card under the prayer times with a few things to remember. Ticks are kept on the phone and start over each Friday. */
 @Composable
 fun FridayCard(p: Pal, date: LocalDate) {
-    val prefs = remember { LocalContext.current.getSharedPreferences("friday", Context.MODE_PRIVATE) }
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("friday", Context.MODE_PRIVATE) }
     var done by remember(date) {
         mutableStateOf(if (prefs.getString("date", null) == date.toString()) prefs.getStringSet("done", emptySet()).orEmpty().toSet() else emptySet())
     }
