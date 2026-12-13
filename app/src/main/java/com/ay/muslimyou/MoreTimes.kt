@@ -117,14 +117,17 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
     val rects = remember { mutableMapOf<String, Rect>() }
     var grid by remember { mutableStateOf(Rect.Zero) }
     Column(Modifier.fillMaxWidth()) {
+        // Same corner sizes as the prayer cells: 22dp where it meets the card's rounded bottom, 6dp towards its neighbours.
+        val foot by androidx.compose.animation.core.animateDpAsState(if (open) 6.dp else 22.dp, tween(260), label = "foot")
         val src = remember { MutableInteractionSource() }
         val pressed by src.collectIsPressedAsState()
         val hold by androidx.compose.animation.animateColorAsState(
-            if (pressed) Color(p.pri).copy(alpha = 0.14f) else Color(p.pri).copy(alpha = 0f),
+            if (pressed) Color.Black.copy(alpha = 0.28f) else Color.Black.copy(alpha = 0f),
             androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 120f), label = "hold",
         )
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().padding(top = 3.dp)
+                .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = foot, bottomEnd = foot))
                 .semantics { contentDescription = if (open) "Hide other times" else "Show other times" }
                 .background(hold)
                 .clickable(src, null) { open = !open }.padding(top = 8.dp, bottom = 6.dp),
