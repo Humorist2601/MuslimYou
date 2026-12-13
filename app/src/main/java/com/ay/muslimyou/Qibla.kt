@@ -106,7 +106,7 @@ object Qibla {
 
 /** The phone's heading from true north, in degrees, smoothed. Null when the phone has no compass sensor. */
 @Composable
-private fun rememberHeading(lat: Double, lng: Double): Pair<Float, Boolean>? {
+private fun rememberHeading(lat: Double, lng: Double, enabled: Boolean = true): Pair<Float, Boolean>? {
     val ctx = LocalContext.current
     val sm = remember { ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
     val sensor = remember { sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) } ?: return null
@@ -115,7 +115,8 @@ private fun rememberHeading(lat: Double, lng: Double): Pair<Float, Boolean>? {
     val declination = remember(lat, lng) {
         GeomagneticField(lat.toFloat(), lng.toFloat(), 0f, System.currentTimeMillis()).declination
     }
-    DisposableEffect(sensor, declination) {
+    DisposableEffect(sensor, declination, enabled) {
+        if (!enabled) return@DisposableEffect onDispose { }
         var sx = 0.0; var sy = 0.0; var first = true
         val matrix = FloatArray(9); val orient = FloatArray(3)
         val l = object : SensorEventListener {
@@ -143,7 +144,9 @@ fun QiblaSheet(s: Settings, p: Pal, prog: androidx.compose.animation.core.Animat
     val light = Color(p.bg).luminance() > 0.5f
     val bearing = remember(s.lat, s.lng) { Qibla.bearing(s.lat, s.lng) }
     val km = remember(s.lat, s.lng) { Qibla.distanceKm(s.lat, s.lng) }
-    val hr = rememberHeading(s.lat, s.lng)
+    // the compass starts once the sheet has nearly settled, so opening the sheet is not competing with it
+    val settled by remember { androidx.compose.runtime.derivedStateOf { prog.value > 0.9f } }
+    val hr = rememberHeading(s.lat, s.lng, settled)
     val heading = hr?.first ?: 0f
     val off = ((bearing - heading + 540.0) % 360.0) - 180.0 // how far to turn: negative is left, positive is right
     // enters at 4 degrees, leaves at 7, so it does not flicker at the edge
