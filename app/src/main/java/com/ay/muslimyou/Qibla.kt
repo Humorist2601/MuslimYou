@@ -1,6 +1,19 @@
 package com.ay.muslimyou
 
 import android.content.Context
+import android.os.Build
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -136,8 +149,18 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
     var aligned by remember { mutableStateOf(false) }
     LaunchedEffect(off, hr == null) { aligned = hr != null && (if (aligned) abs(off) < 7.0 else abs(off) < 4.0) }
     val near = hr != null && !aligned && abs(off) < 12.0
-    val haptic = LocalHapticFeedback.current
-    LaunchedEffect(aligned) { if (aligned) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
+    val view = LocalView.current
+    // a firm confirm when you arrive, a soft one when you drift off
+    LaunchedEffect(aligned) {
+        if (aligned) view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
+    }
+    // a tick each time the number of degrees crosses a step; the steps get finer as you close in, so it quickens
+    val deg = abs(off)
+    val step = when { deg < 8 -> 1.0; deg < 20 -> 2.0; deg < 45 -> 5.0; else -> 15.0 }
+    val bucket = if (hr == null || aligned) -1 else (deg / step).toInt() * 1000 + step.toInt()
+    LaunchedEffect(bucket) {
+        if (bucket >= 0) view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 34) HapticFeedbackConstants.SEGMENT_FREQUENT_TICK else HapticFeedbackConstants.CLOCK_TICK)
+    }
 
     val go by animateFloatAsState(if (aligned) 1f else 0f, tween(500), label = "go")
     val warm by animateFloatAsState(if (near) 1f else 0f, tween(400), label = "warm")
@@ -166,7 +189,7 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
                 MosqueIcon(accent, 28.dp)
             }
             // one fixed-height block so the sheet never changes size as the state changes
-            Column(Modifier.fillMaxWidth().height(136.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Column(Modifier.fillMaxWidth().height(124.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 when {
                     hr == null -> {
                         Txt("${bearing.roundToInt()}° ${Qibla.name(bearing)}", 44, 800, on)
@@ -177,7 +200,7 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
                         Txt("Stay as you are to pray", 16, 600, accent)
                     }
                     else -> {
-                        Txt("${abs(off).roundToInt()}°", 64, 800, on)
+                        RollingNumber(abs(off).roundToInt(), 64, on)
                         Txt(if (near) "a little more" else if (off < 0) "turn left" else "turn right", 17, 600, accent)
                     }
                 }
@@ -265,5 +288,28 @@ private fun Dial(heading: Float, bearing: Float, accent: Color, go: Float, wobbl
         // centre disc, the mosque icon is drawn over it
         drawCircle(Color(p.bg), 46 * u, c)
         drawCircle(accent.copy(alpha = 0.5f), 46 * u, c, style = Stroke(1.5f * u))
+    }
+}
+
+/** A number whose digits roll: a digit that goes up slides up and out, one that goes down slides down. */
+@Composable
+private fun RollingNumber(value: Int, size: Int, color: Color) {
+    val text = value.toString()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        text.forEachIndexed { i, ch ->
+            key(text.length - i) { // digits keep their place from the right, so the last digit rolls most
+                AnimatedContent(
+                    targetState = ch,
+                    transitionSpec = {
+                        val up = targetState > initialState
+                        val spring = spring<IntOffset>(dampingRatio = 0.75f, stiffness = 380f)
+                        (slideInVertically(spring) { if (up) it else -it } + fadeIn(tween(160))) togetherWith
+                            (slideOutVertically(spring) { if (up) -it else it } + fadeOut(tween(120))) using SizeTransform(clip = false)
+                    },
+                    label = "digit",
+                ) { d -> Txt(d.toString(), size, 800, color) }
+            }
+        }
+        Txt("°", size, 800, color)
     }
 }
