@@ -142,7 +142,7 @@ fun HadithCard(h: Hadith, p: Pal) {
  * (two squares) in circles. The verse card has it bottom right, the hadith card bottom left and turning the other way.
  */
 @Composable
-private fun SlowPattern(left: Boolean, color: Color, modifier: Modifier) {
+internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier) {
     val turn by rememberInfiniteTransition(label = "pattern").animateFloat(
         0f, 360f,
         infiniteRepeatable(tween(120_000, easing = LinearEasing)),

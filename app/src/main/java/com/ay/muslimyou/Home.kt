@@ -152,14 +152,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         Box(Modifier.fillMaxWidth().height(skyHeight - 24.dp), contentAlignment = Alignment.BottomCenter) {
             // sunrise stays in view, just above the prayer card
             Chips(
-                buildList {
-                    add(TimeChip(0, "Sunrise", m.day.sunrise.format(clock), Color(0xFFF1D9A8), m.day.sunrise.toInstant().toEpochMilli()))
-                    if (ramadan) {
-                        add(TimeChip(1, "Sehri", m.day.fajr.format(clock), Color(0xFFC9B8FF), m.day.fajr.toInstant().toEpochMilli()))
-                        add(TimeChip(2, "Iftar", m.day.maghrib.format(clock), Color(0xFFFFB48A), m.day.maghrib.toInstant().toEpochMilli()))
-                    }
-                    if (friday) add(TimeChip(3, "Jumu'ah", m.day.dhuhr.format(clock), Color(0xFF7FE0A8), m.day.dhuhr.toInstant().toEpochMilli()))
-                }.sortedBy { it.at },
+                listOf(
+                    TimeChip(0, "Sunrise", m.day.sunrise.format(clock), Color(0xFFF1D9A8), m.day.sunrise.toInstant().toEpochMilli()),
+                ),
                 Modifier.padding(bottom = 8.dp).onGloballyPositioned { sheetTop = it.boundsInRoot().top + scroll.value },
             )
         }
@@ -180,7 +175,15 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                             topEnd = if (i == 4) 22.dp else 6.dp, bottomEnd = if (i == 4) 22.dp else 6.dp,
                         )
                         val fg = Color(if (isNext) p.onPri else if (isNow) p.onCont else if (past) p.mut else p.on)
-                        val cellColor = if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color(p.pri).copy(alpha = if (past) 0.07f else 0.16f).compositeOver(Color(p.card))
+                        // Ramadan and Friday rename and tint the cells they concern: Sehri (Fajr), Jumu'ah (Dhuhr), Iftar (Maghrib)
+                        val special: Triple<String, Color, Int>? = when {
+                            ramadan && pr == Prayer.Fajr -> Triple("Sehri", Color(0xFFC9B8FF), 0)
+                            friday && pr == Prayer.Dhuhr -> Triple("Jumu'ah", Color(0xFF7FE0A8), 1)
+                            ramadan && pr == Prayer.Maghrib -> Triple("Iftar", Color(0xFFFFB48A), 2)
+                            else -> null
+                        }
+                        val tint = special?.second ?: Color(p.pri)
+                        val cellColor = if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else tint.copy(alpha = if (past) 0.07f else if (special != null) 0.24f else 0.16f).compositeOver(Color(p.card))
                         Column(
                             Modifier.weight(1f).clip(shape)
                                 .background(cellColor)
@@ -188,8 +191,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            PrayerIcon(pr, fg)
-                            Txt(pr.label, 12, 600, fg)
+                            if (special?.third == 1) MosqueIcon(fg, 20.dp) else PrayerIcon(pr, fg)
+                            Txt(special?.first ?: pr.label, 12, 600, fg)
                             Txt(m.at(pr).format(clock), 17, 800, fg)
                             val sub = when {
                                 isNext -> "Next"
@@ -213,7 +216,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
             }
             if (friday) {
                 Box(Modifier.height(12.dp))
-                FridayCard(p, now.toLocalDate())
+                FridayCard(p)
             }
             Box(Modifier.height(12.dp))
             VerseCard(Daily.verse(LocalContext.current, now.toLocalDate()), p)

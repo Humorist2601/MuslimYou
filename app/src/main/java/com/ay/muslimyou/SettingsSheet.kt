@@ -88,7 +88,7 @@ fun SettingsSheet(
             Txt("Verses: Arabic from Tanzil (Uthmani), English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty, Hadith Qudsi and Riyad as-Salihin. Arabic font: Scheherazade New (SIL Open Font Licence).", 13, 400, Color(p.mut))
 
             Heading("Test Ramadan and Friday", accent)
-            Txt("Pretend it is Ramadan to see the Sehri ends and Iftar tags, or Friday to see the Jumu'ah tag. Off again when the app restarts.", 13, 400, Color(p.mut))
+            Txt("Pretend it is Ramadan to see Fajr and Maghrib renamed Sehri and Iftar, or Friday to see Dhuhr renamed Jumu'ah and the Friday card. Off again when the app restarts.", 13, 400, Color(p.mut))
             Choice("Pretend it is Ramadan", FastTest.ramadan, on, accent) { FastTest.ramadan = !FastTest.ramadan }
             Choice("Pretend it is Friday", FastTest.friday, on, accent) { FastTest.friday = !FastTest.friday }
 
