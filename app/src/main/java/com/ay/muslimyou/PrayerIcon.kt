@@ -33,6 +33,19 @@ fun PrayerIcon(prayer: Prayer, color: Color, size: Dp = 20.dp, modifier: Modifie
 fun SunriseIcon(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) =
     LineIcon("M3 18h18M6 18a6 6 0 0 1 12 0M12 7V4M5 11l-2-1M19 11l2-1M7.5 8.5L6 7M16.5 8.5L18 7", color, size, modifier)
 
+/** Moon and star, for Sehri. */
+@Composable
+fun SehriIcon(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) = PrayerIcon(Prayer.Isha, color, size, modifier)
+
+/** The sun going down, for Iftar. */
+@Composable
+fun IftarIcon(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) = PrayerIcon(Prayer.Maghrib, color, size, modifier)
+
+/** A mosque, for Jumu'ah. */
+@Composable
+fun MosqueIcon(color: Color, size: Dp = 18.dp, modifier: Modifier = Modifier) =
+    LineIcon("M5 20V13a7 7 0 0 1 14 0v7M3 20h18M12 3v3M10 12v8M14 12v8", color, size, modifier)
+
 @Composable
 private fun LineIcon(data: String, color: Color, size: Dp, modifier: Modifier) {
     val path = remember(data) { PathParser().parsePathString(data).toPath() }

@@ -34,10 +34,10 @@ fun CountdownMorph(
 ) {
     val e = FastOutSlowInEasing.transform(f.coerceIn(0f, 1f))
     val onSky = e < 0.5f
-    val small = SpanStyle(fontSize = mix(32f, 13f, e).sp, fontWeight = FontWeight(600))
+    val small = SpanStyle(fontSize = mix(26f, 12f, e).sp, fontWeight = FontWeight(600))
     Layout(
         content = {
-            Txt(label, mix(20f, 15f, e).roundToInt(), 600, color, shadow = onSky)
+            Txt(label, mix(18f, 14f, e).roundToInt(), 600, color, shadow = onSky, wide = true)
             Txt(
                 buildAnnotatedString {
                     if (minutesLeft >= 60) {
@@ -47,7 +47,7 @@ fun CountdownMorph(
                     append("${minutesLeft % 60}")
                     withStyle(small) { append(" m") }
                 },
-                mix(88f, 17f, e).roundToInt(), 800, color, shadow = onSky,
+                mix(72f, 16f, e).roundToInt(), 800, color, shadow = onSky, wide = true,
             )
             // only shown for Makruh time; "Now Isha" and the like are already marked in the prayer card
             if (chip != null) Txt(
@@ -67,7 +67,7 @@ fun CountdownMorph(
         // big: stacked in the middle
         // equal visible gaps: label baseline to the top of the digits, and the digits' baseline to the chip
         val gapPx = 18.dp.toPx()
-        val digitH = 0.70f * 88.sp.toPx()
+        val digitH = 0.70f * 72.sp.toPx()
         val lBase = l[FirstBaseline].toFloat(); val nBase = n[FirstBaseline].toFloat()
         val lyBig = topBig + l.height / 2f
         val numBase = topBig + lBase + gapPx + digitH

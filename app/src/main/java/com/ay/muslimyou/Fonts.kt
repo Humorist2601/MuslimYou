@@ -15,3 +15,14 @@ val Sans = FontFamily(
         )
     },
 )
+
+/** The widest Google Sans Flex, half rounded, as the big headings in Brief You: used for the countdown. */
+val SansWide = FontFamily(
+    Font(
+        R.font.google_sans_flex,
+        weight = FontWeight(636),
+        variationSettings = FontVariation.Settings(
+            FontVariation.Setting("wdth", 151f), FontVariation.Setting("ROND", 50f), FontVariation.weight(636),
+        ),
+    ),
+)

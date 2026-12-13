@@ -38,11 +38,12 @@ fun Txt(
     modifier: Modifier = Modifier,
     align: TextAlign? = null,
     shadow: Boolean = false,
+    wide: Boolean = false,
 ) = Text(
     text,
     modifier,
     style = TextStyle(
-        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = if (wide) SansWide else Sans,
         textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
         shadow = if (shadow) SkyShadow else null,
     ),
@@ -51,11 +52,11 @@ fun Txt(
 private val SkyShadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 3f), 14f)
 
 @Composable
-fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null, shadow: Boolean = false) = Text(
+fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null, shadow: Boolean = false, wide: Boolean = false) = Text(
     text,
     modifier,
     style = TextStyle(
-        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = if (wide) SansWide else Sans,
         textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
         shadow = if (shadow) SkyShadow else null,
     ),

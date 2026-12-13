@@ -92,13 +92,6 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     // Ramadan (Hijri month 9) and Fridays get tags on their cells; the switches in Settings pretend for testing
     val ramadan = FastTest.ramadan || HijrahDate.from(now.toLocalDate().plusDays(s.hijriShift.toLong())).get(ChronoField.MONTH_OF_YEAR) == 9
     val friday = FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY
-    fun tagFor(pr: Prayer): String? = when {
-        ramadan && pr == Prayer.Fajr -> "Sehri ends"
-        ramadan && pr == Prayer.Maghrib -> "Iftar"
-        friday && pr == Prayer.Dhuhr -> "Jumu'ah"
-        else -> null
-    }
-    val anyTag = Prayer.entries.any { tagFor(it) != null }
     // Colours follow the time of day; with "phone's light or dark" they keep the phone's mode but still change with the day.
     val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)
     val p = palAt(skyMin, if (s.followSky) null else phoneIsDark)
@@ -158,16 +151,17 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
         Box(Modifier.fillMaxWidth().height(skyHeight - 24.dp), contentAlignment = Alignment.BottomCenter) {
             // sunrise stays in view, just above the prayer card
-            Row(
-                Modifier.padding(bottom = 8.dp).onGloballyPositioned { sheetTop = it.boundsInRoot().top + scroll.value }
-                    .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.36f))
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp),
-            ) {
-                SunriseIcon(Color(0xFFF1D9A8))
-                Txt("Sunrise", 13, 600, Color(0xFFF1D9A8))
-                Txt(m.day.sunrise.format(clock), 13, 800, Color.White)
-            }
+            Chips(
+                buildList {
+                    add(TimeChip(0, "Sunrise", m.day.sunrise.format(clock), Color(0xFFF1D9A8), m.day.sunrise.toInstant().toEpochMilli()))
+                    if (ramadan) {
+                        add(TimeChip(1, "Sehri", m.day.fajr.format(clock), Color(0xFFC9B8FF), m.day.fajr.toInstant().toEpochMilli()))
+                        add(TimeChip(2, "Iftar", m.day.maghrib.format(clock), Color(0xFFFFB48A), m.day.maghrib.toInstant().toEpochMilli()))
+                    }
+                    if (friday) add(TimeChip(3, "Jumu'ah", m.day.dhuhr.format(clock), Color(0xFF7FE0A8), m.day.dhuhr.toInstant().toEpochMilli()))
+                }.sortedBy { it.at },
+                Modifier.padding(bottom = 8.dp).onGloballyPositioned { sheetTop = it.boundsInRoot().top + scroll.value },
+            )
         }
         // Prayer card, over the sky's lower edge
         Column(
@@ -187,18 +181,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                         )
                         val fg = Color(if (isNext) p.onPri else if (isNow) p.onCont else if (past) p.mut else p.on)
                         val cellColor = if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color(p.pri).copy(alpha = if (past) 0.07f else 0.16f).compositeOver(Color(p.card))
-                        val tag = tagFor(pr)
-                        Column(Modifier.weight(1f)) {
-                        // a small tab on top of the cell, the same colour as the cell
-                        if (anyTag) Box(Modifier.fillMaxWidth().height(18.dp), contentAlignment = Alignment.BottomCenter) {
-                            if (tag != null) Txt(
-                                tag, 10, 700, fg,
-                                Modifier.clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)).background(cellColor)
-                                    .padding(horizontal = 8.dp, vertical = 2.dp),
-                            )
-                        }
                         Column(
-                            Modifier.fillMaxWidth().clip(shape)
+                            Modifier.weight(1f).clip(shape)
                                 .background(cellColor)
                                 .padding(top = 12.dp, bottom = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -220,13 +204,16 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                             }
                             Txt(sub, 11, 700, fg, Modifier.heightIn(min = 16.dp))
                         }
-                        }
                     }
                 }
                 MoreTimes(
                     "More times",
                     Schedule.extras(s, now).map { Triple(it.label, it.at.format(clock), it.red) }, p,
                 ) { detail = it }
+            }
+            if (friday) {
+                Box(Modifier.height(12.dp))
+                FridayCard(p, now.toLocalDate())
             }
             Box(Modifier.height(12.dp))
             VerseCard(Daily.verse(LocalContext.current, now.toLocalDate()), p)
