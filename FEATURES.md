@@ -36,3 +36,4 @@
 - App colours are worked out from the sky itself at every minute (hue and richness), so they follow the real sky from Fajr rose to noon blue-green to sunset amber to ink-blue night, instead of eight fixed sets
 - Home: in Ramadan the Fajr and Maghrib cells are renamed Sehri and Iftar, and on Fridays Dhuhr becomes Jumu'ah (with a mosque icon); each renamed cell has its own soft tint, and the countdown says Sehri ends in, Iftar in or Jumu'ah in. Settings has switches to pretend it is Ramadan or Friday
 - Home: on Fridays a green card under the prayer times shows one reminder at a time (swipe for the next) with the slow star pattern; the countdown uses the wide font (reminder wording needs checking)
+- Qibla button at top right opens a bottom sheet with a live compass dial, bearing and distance to the Kaaba (Qibla.kt); the Qibla tab opens it too

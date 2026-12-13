@@ -80,7 +80,7 @@ fun hijriDate(date: LocalDate, shift: Int): String {
 }
 
 @Composable
-fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
+fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, onOpenSettings: () -> Unit) {
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -247,10 +247,16 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
             .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
         contentAlignment = Alignment.Center,
     ) { SettingsIcon(lerp(white, Color(p.on), ff)) }
+    Box(
+        Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp).size(44.dp)
+            .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
+            .semantics { contentDescription = "Qibla" }.clickable(onClick = onOpenQibla),
+        contentAlignment = Alignment.Center,
+    ) { QiblaIcon(lerp(white, Color(p.on), ff), 22.dp) }
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     FloatingBar(
         p, Tab.Home,
-        { tab -> if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
+        { tab -> if (tab == Tab.Qibla) onOpenQibla() else if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
     )
     }

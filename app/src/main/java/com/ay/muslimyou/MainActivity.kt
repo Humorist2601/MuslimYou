@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
             val dark = isSystemInDarkTheme()
             var settings by remember { mutableStateOf(SettingsStore.load(this)) }
             var showSettings by remember { mutableStateOf(false) }
+            var showQibla by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
 
             fun change(s: Settings) {
@@ -52,7 +53,8 @@ class MainActivity : ComponentActivity() {
 
             val nowZ = java.time.ZonedDateTime.now()
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
-            HomeScreen(settings, dark) { showSettings = true }
+            HomeScreen(settings, dark, { showQibla = true }) { showSettings = true }
+            if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
             if (showSettings) {
                 SettingsSheet(
                     s = settings,

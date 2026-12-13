@@ -56,3 +56,8 @@ private fun LineIcon(data: String, color: Color, size: Dp, modifier: Modifier) {
         }
     }
 }
+
+/** The Qibla button: a compass. */
+@Composable
+fun QiblaIcon(color: Color, size: Dp = 20.dp, modifier: Modifier = Modifier) =
+    LineIcon("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M15.5 8.5l-2 5-5 2 2-5z", color, size, modifier)
