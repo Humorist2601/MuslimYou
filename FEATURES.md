@@ -38,3 +38,5 @@
 - Home: on Fridays a green card under the prayer times shows one reminder at a time (swipe for the next) with the slow star pattern; the countdown uses the wide font (reminder wording needs checking)
 - Qibla button at top right opens a bottom sheet with a live compass dial, bearing and distance to the Kaaba (Qibla.kt); the Qibla tab opens it too
 - Qibla sheet redesigned: star-pattern cookie dial that calms and turns green when facing the Qibla, big degrees-to-turn, fixed height (no jump)
+- Quran tab opens a full-page reader: the 16-line IndoPak mushaf (548 pages), swiped like a book (page 1 on the right), with surah banners, a Go to sheet (surahs and paras) and the last page remembered. Needs checking against a printed mushaf
+- All Arabic in the app (reader, daily verse, daily hadith) now uses the IndoPak font; the daily verse takes its Arabic from the reader's text

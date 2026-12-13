@@ -26,3 +26,6 @@ val SansWide = FontFamily(
         ),
     ),
 )
+
+/** The IndoPak script font (Digital Khatt IndoPak): all Arabic in the app, as in the printed 16-line mushaf. */
+val IndoPak = FontFamily(Font(R.font.digital_khatt_indopak))

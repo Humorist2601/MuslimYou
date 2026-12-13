@@ -1,0 +1,4 @@
+The IndoPak font (DigitalKhattIndoPak.otf), the IndoPak Quran text and the 16-line page layout come from the
+Quran Revision Companion app by Waqar Ahmed (https://github.com/Waqar144/quran_memorization_helper, MIT licence for the code).
+The font itself shows no separate licence in that repository, and the licence has not yet been confirmed.
+Used privately for Muslim You; settle this before any sharing or release.

@@ -80,7 +80,7 @@ fun hijriDate(date: LocalDate, shift: Int): String {
 }
 
 @Composable
-fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, onOpenSettings: () -> Unit) {
+fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, onOpenQuran: () -> Unit = {}, onOpenSettings: () -> Unit) {
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -256,7 +256,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     FloatingBar(
         p, Tab.Home,
-        { tab -> if (tab == Tab.Qibla) onOpenQibla() else if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
+        { tab -> if (tab == Tab.Qibla) onOpenQibla() else if (tab == Tab.Quran) onOpenQuran() else if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
         Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
     )
     }

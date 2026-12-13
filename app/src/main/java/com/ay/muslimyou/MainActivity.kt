@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
             var settings by remember { mutableStateOf(SettingsStore.load(this)) }
             var showSettings by remember { mutableStateOf(false) }
             var showQibla by remember { mutableStateOf(false) }
+            var showQuran by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
 
             fun change(s: Settings) {
@@ -59,7 +60,12 @@ class MainActivity : ComponentActivity() {
 
             val nowZ = java.time.ZonedDateTime.now()
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
-            HomeScreen(settings, dark, { showQibla = true }) { showSettings = true }
+            HomeScreen(settings, dark, { showQibla = true }, { showQuran = true }) { showSettings = true }
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showQuran,
+                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(320)) { it / 10 },
+                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
+            ) { QuranReader(palAt(skyMin, if (settings.followSky) null else dark)) { showQuran = false } }
             if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
             if (showSettings) {
                 SettingsSheet(
