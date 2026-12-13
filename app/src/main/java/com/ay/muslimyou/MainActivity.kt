@@ -25,6 +25,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         setContent {
+          // The same motion as Brief You: Material 3 Expressive springs for sheets, menus and anything that animates by the theme
+          @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+          androidx.compose.material3.MaterialTheme(motionScheme = androidx.compose.material3.MotionScheme.expressive()) {
             val dark = isSystemInDarkTheme()
             var settings by remember { mutableStateOf(SettingsStore.load(this)) }
             var showSettings by remember { mutableStateOf(false) }
@@ -68,6 +71,7 @@ class MainActivity : ComponentActivity() {
                     onClose = { showSettings = false },
                 )
             }
+          }
         }
     }
 }
