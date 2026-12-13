@@ -38,7 +38,7 @@ fun FridayCard(p: Pal) {
     val accent = if (light) Color(0xFF1B7A48) else Color(0xFF7FE0A8)
     val state = rememberPagerState { reminders.size }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg)) {
-        SlowPattern(true, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
+        SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Txt("Friday reminder", 12, 500, accent, Modifier.padding(horizontal = 20.dp))
             HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 4.dp)) { i ->

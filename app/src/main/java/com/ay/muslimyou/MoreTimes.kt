@@ -80,8 +80,9 @@ private fun Modifier.popIn(delayMs: Long): Modifier {
 
 @Composable
 private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier) {
+    val tint by androidx.compose.animation.animateColorAsState(tileTint(red, p), tween(600), label = "tint")
     Row(
-        modifier.clip(RoundedCornerShape(12.dp)).background(Color(p.card)).background(tileTint(red, p))
+        modifier.clip(RoundedCornerShape(12.dp)).background(Color(p.card)).background(tint)
             .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -113,10 +114,17 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
     val rects = remember { mutableMapOf<String, Rect>() }
     var grid by remember { mutableStateOf(Rect.Zero) }
     Column(Modifier.fillMaxWidth()) {
+        val src = remember { MutableInteractionSource() }
+        val pressed by androidx.compose.foundation.interaction.collectIsPressedAsState(src)
+        val hold by androidx.compose.animation.animateColorAsState(
+            if (pressed) Color(p.pri).copy(alpha = 0.14f) else Color(p.pri).copy(alpha = 0f),
+            androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 120f), label = "hold",
+        )
         Row(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                 .semantics { contentDescription = if (open) "Hide other times" else "Show other times" }
-                .clickable { open = !open }.padding(top = 8.dp, bottom = 6.dp),
+                .background(hold)
+                .clickable(src, null) { open = !open }.padding(top = 8.dp, bottom = 6.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
             Txt(title, 13, 400, Color(p.mut))
