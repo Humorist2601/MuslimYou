@@ -37,7 +37,7 @@ fun CountdownMorph(
     val small = SpanStyle(fontSize = mix(26f, 12f, e).sp, fontWeight = FontWeight(600))
     Layout(
         content = {
-            Txt(label, mix(18f, 14f, e).roundToInt(), 600, color, shadow = onSky, wide = true)
+            Txt(label, mix(18f, 14f, e).roundToInt(), 600, color, shadow = onSky)
             Txt(
                 buildAnnotatedString {
                     if (minutesLeft >= 60) {

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -201,14 +202,20 @@ fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.c
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.38f * e))
             .clickable(indication = null, interactionSource = remember { MutableInteractionSource() }) { close() },
     ) {
+        // Top row: box hangs down from the tile. Middle row: centred on the tile. Bottom row: sits up from the tile's bottom edge.
+        val edge = with(density) { 12.dp.toPx() }
+        val vAlign = when {
+            sd.tile.top - sd.grid.top < edge -> Alignment.Top
+            sd.grid.bottom - sd.tile.bottom < edge -> Alignment.Bottom
+            else -> Alignment.CenterVertically
+        }
         Box(
             Modifier.offset { IntOffset(boxX.roundToInt(), sd.tile.top.roundToInt()) }
-                .width(with(density) { boxW.toDp() }).heightIn(min = with(density) { sd.tile.height.toDp() }),
-            contentAlignment = Alignment.TopStart,
+                .width(with(density) { boxW.toDp() }).height(with(density) { sd.tile.height.toDp() }),
         ) {
             Column(
-                Modifier.fillMaxWidth()
-                    .graphicsLayer { alpha = e; scaleX = e; transformOrigin = TransformOrigin(0f, 0.5f) }
+                Modifier.fillMaxWidth().wrapContentHeight(vAlign, unbounded = true)
+                    .graphicsLayer { alpha = e; scaleX = e; transformOrigin = TransformOrigin(0f, if (vAlign == Alignment.Top) 0f else if (vAlign == Alignment.Bottom) 1f else 0.5f) }
                     .clip(RoundedCornerShape(22.dp)).background(Color(p.card)).padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
