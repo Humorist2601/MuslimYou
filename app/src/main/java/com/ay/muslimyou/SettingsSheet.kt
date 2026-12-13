@@ -87,6 +87,11 @@ fun SettingsSheet(
             Box(Modifier.height(6.dp))
             Txt("Verses: Arabic from Tanzil (Uthmani), English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty, Hadith Qudsi and Riyad as-Salihin. Arabic font: Scheherazade New (SIL Open Font Licence).", 13, 400, Color(p.mut))
 
+            Heading("Test Ramadan and Friday", accent)
+            Txt("Pretend it is Ramadan to see the Sehri ends and Iftar tags, or Friday to see the Jumu'ah tag. Off again when the app restarts.", 13, 400, Color(p.mut))
+            Choice("Pretend it is Ramadan", FastTest.ramadan, on, accent) { FastTest.ramadan = !FastTest.ramadan }
+            Choice("Pretend it is Friday", FastTest.friday, on, accent) { FastTest.friday = !FastTest.friday }
+
             Heading("Test the sky", accent)
             Txt("Shows a small bar on Home to set the time of day, play a whole day in seconds, and pick the moon. Off again when the app restarts.", 13, 400, Color(p.mut))
             Choice("Show the sky test bar", SkyTest.on, on, accent) { SkyTest.on = !SkyTest.on; if (SkyTest.on) onClose() }

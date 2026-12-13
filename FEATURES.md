@@ -34,3 +34,4 @@
 - Home: More times opens with a soft spring and its tiles pop in one after another
 - Home: the countdown now waits until the sunrise pill touches it before shrinking into the header; tapping a time slides it to the left of its own row
 - App colours are worked out from the sky itself at every minute (hue and richness), so they follow the real sky from Fajr rose to noon blue-green to sunset amber to ink-blue night, instead of eight fixed sets
+- Home: during Ramadan the Fajr and Maghrib cells get "Sehri ends" and "Iftar" tabs, and on Fridays the Dhuhr cell gets a "Jumu'ah" tab, each the same colour as its cell; the countdown then says "Sehri ends in", "Iftar in" or "Jumu'ah in"; Settings has switches to pretend it is Ramadan or Friday for testing

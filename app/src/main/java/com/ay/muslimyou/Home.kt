@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import java.time.DayOfWeek
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -45,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
@@ -87,6 +89,16 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
         }
     }
     val m = Schedule.moment(s, now)
+    // Ramadan (Hijri month 9) and Fridays get tags on their cells; the switches in Settings pretend for testing
+    val ramadan = FastTest.ramadan || HijrahDate.from(now.toLocalDate().plusDays(s.hijriShift.toLong())).get(ChronoField.MONTH_OF_YEAR) == 9
+    val friday = FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY
+    fun tagFor(pr: Prayer): String? = when {
+        ramadan && pr == Prayer.Fajr -> "Sehri ends"
+        ramadan && pr == Prayer.Maghrib -> "Iftar"
+        friday && pr == Prayer.Dhuhr -> "Jumu'ah"
+        else -> null
+    }
+    val anyTag = Prayer.entries.any { tagFor(it) != null }
     // Colours follow the time of day; with "phone's light or dark" they keep the phone's mode but still change with the day.
     val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)
     val p = palAt(skyMin, if (s.followSky) null else phoneIsDark)
@@ -174,9 +186,20 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                             topEnd = if (i == 4) 22.dp else 6.dp, bottomEnd = if (i == 4) 22.dp else 6.dp,
                         )
                         val fg = Color(if (isNext) p.onPri else if (isNow) p.onCont else if (past) p.mut else p.on)
+                        val cellColor = if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color(p.pri).copy(alpha = if (past) 0.07f else 0.16f).compositeOver(Color(p.card))
+                        val tag = tagFor(pr)
+                        Column(Modifier.weight(1f)) {
+                        // a small tab on top of the cell, the same colour as the cell
+                        if (anyTag) Box(Modifier.fillMaxWidth().height(18.dp), contentAlignment = Alignment.BottomCenter) {
+                            if (tag != null) Txt(
+                                tag, 10, 700, fg,
+                                Modifier.clip(RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)).background(cellColor)
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                            )
+                        }
                         Column(
-                            Modifier.weight(1f).clip(shape)
-                                .background(if (isNext) Color(p.pri) else if (isNow) Color(p.cont) else Color(p.pri).copy(alpha = if (past) 0.07f else 0.16f))
+                            Modifier.fillMaxWidth().clip(shape)
+                                .background(cellColor)
                                 .padding(top = 12.dp, bottom = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -196,6 +219,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
                                 }
                             }
                             Txt(sub, 11, 700, fg, Modifier.heightIn(min = 16.dp))
+                        }
                         }
                     }
                 }
@@ -218,7 +242,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenSettings: () -> Unit) {
     val left = Schedule.minutesLeft(now, m.nextAt)
     val chip = m.makruhUntil?.let { "Makruh time until ${it.format(clock)}" }
     CountdownMorph(
-        "${m.nextName} in", left, chip,
+        "${when {
+            ramadan && m.nextPrayer == Prayer.Fajr -> "Sehri ends"
+            ramadan && m.nextPrayer == Prayer.Maghrib -> "Iftar"
+            friday && m.nextPrayer == Prayer.Dhuhr -> "Jumu'ah"
+            else -> m.nextName
+        }} in", left, chip,
         ff, lerp(white, Color(p.on), FastOutSlowInEasing.transform(ff)), statusTop,
         Modifier.onSizeChanged { countdownBottom = it.height.toFloat() },
     )
