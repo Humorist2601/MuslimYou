@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -115,7 +116,7 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
     var grid by remember { mutableStateOf(Rect.Zero) }
     Column(Modifier.fillMaxWidth()) {
         val src = remember { MutableInteractionSource() }
-        val pressed by androidx.compose.foundation.interaction.collectIsPressedAsState(src)
+        val pressed by src.collectIsPressedAsState()
         val hold by androidx.compose.animation.animateColorAsState(
             if (pressed) Color(p.pri).copy(alpha = 0.14f) else Color(p.pri).copy(alpha = 0f),
             androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 120f), label = "hold",
