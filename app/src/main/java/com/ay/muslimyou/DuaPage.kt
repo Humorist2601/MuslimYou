@@ -178,9 +178,9 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onOpen: (
                             Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
                                 .background(on.copy(alpha = 0.07f)).clickable { openDua(d) }.padding(horizontal = 18.dp, vertical = 14.dp),
                         ) {
-                            Txt(d.chapter, 15, 600, on)
+                            Txt(d.title, 15, 600, on)
                             Text(
-                                d.english, Modifier.padding(top = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                d.english.ifBlank { d.chapter }, Modifier.padding(top = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(color = mut, fontSize = 13.sp, fontFamily = Sans),
                             )
                             Txt(d.group, 12, 500, Color(p.pri), Modifier.padding(top = 6.dp))
@@ -379,7 +379,7 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boole
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp)) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(on.copy(alpha = 0.07f)).padding(22.dp)) {
             Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Color(p.pri)).padding(horizontal = 14.dp, vertical = 7.dp)) {
-                Txt(d.chapter, 13, 700, Color(p.onPri))
+                Txt(d.title, 13, 700, Color(p.onPri))
             }
             Text(
                 d.arabic, Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp),

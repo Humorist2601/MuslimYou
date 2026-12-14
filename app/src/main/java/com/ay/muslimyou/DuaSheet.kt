@@ -90,7 +90,7 @@ private fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, onJum
                         Txt("${i + 1}", 13, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
                     }
                     Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Txt(d.chapter, 15, 600, on)
+                        Txt(d.title, 15, 600, on)
                         Txt(d.english.ifBlank { "Hisn al-Muslim ${d.number}" }, 12, 500, mut)
                     }
                 }
@@ -142,7 +142,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
             ) {
                 Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Txt(d.chapter, 16, 700, on)
+                    Txt(d.title, 16, 700, on)
                     Txt(d.group, 12, 500, mut)
                 }
                 Txt("Remove", 13, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onToggle(d.number) }.padding(horizontal = 12.dp, vertical = 8.dp))

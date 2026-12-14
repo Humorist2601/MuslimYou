@@ -111,3 +111,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 
 ## 0.1.62 notes
 - Dua reader: bar now hides correctly (ReaderHost read `readerOpen` once inside `derivedStateOf`; now read directly). Settings moved out of the header into `DuaSheet.kt`, a bottom sheet like the Quran's (tabs: Duas list of the category, Categories, Saved, Settings), opened by the round list button bottom right. Switching category or opening a saved dua rebuilds the reader (`key(open)`), so the counters reset. Not compiled locally, not seen on a device.
+
+## 0.1.63 notes
+- Dua names: `DuaData.NAMES` maps Hisn numbers to the names people search by (Ayatul Kursi, Dua-e-Istikhara, Teen Qul, Sayyid-ul-Istighfar, Durood-e-Ibrahim, Iftar ki dua, Safar ki dua...). The first name replaces the chapter title as a dua's heading; search matches names ignoring spaces and dashes. The dua text is untouched. Some Pakistani versions differ from the Hisn one (Qunoot is "Allahumma ihdini", not the Hanafi "Allahumma inna nasta'inuka"; Iftar is the Hisn one, not "Allahumma inni laka sumtu"; Janaza is the Hisn adult dua): the name points to the nearest dua in this book. Names are my mapping, not checked by a person.
