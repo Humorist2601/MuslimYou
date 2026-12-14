@@ -100,3 +100,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 
 - Hero chevron: the lean was sideways in the turned cookie's frame (it drifted down-right while pressed); now compensated so it moves straight right. Not seen on a device.
 - Makruh chip: it now rises exactly with the page once the Sunrise chip touches it (was 30 dp over the morph, so the Sunrise chip rode over it) and fades a little sooner. Not seen on a device.
+- Hero chevron stays centred in the cookie (no lean, glyph centred); the cookie still turns while pressed. Supersedes the lean in 0.1.56-0.1.59.
