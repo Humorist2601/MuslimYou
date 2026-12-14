@@ -17,6 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import kotlinx.coroutines.launch
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 
@@ -32,7 +38,7 @@ class MainActivity : ComponentActivity() {
             var settings by remember { mutableStateOf(SettingsStore.load(this)) }
             var showSettings by remember { mutableStateOf(false) }
             var showQibla by remember { mutableStateOf(false) }
-            var showQuran by remember { mutableStateOf(false) }
+            var readerOpen by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
 
             fun change(s: Settings) {
@@ -60,14 +66,32 @@ class MainActivity : ComponentActivity() {
 
             val nowZ = java.time.ZonedDateTime.now()
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
-            HomeScreen(settings, dark, { showQibla = true }, { showQuran = true }) { showSettings = true }
-            // the Quran slides in from the right; leaving is drawn by the Quran itself, so it follows the back gesture
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showQuran,
-                enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
-                exit = androidx.compose.animation.ExitTransition.None,
-            ) { QuranSection(palAt(skyMin, if (settings.followSky) null else dark)) { showQuran = false } }
-            if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
+            val pal = palAt(skyMin, if (settings.followSky) null else dark)
+            // Namaz, Quran and Hadith sit side by side on one rail; the bar's pill follows the swipe
+            val pager = androidx.compose.foundation.pager.rememberPagerState { BAR_TABS.size }
+            val scope = androidx.compose.runtime.rememberCoroutineScope()
+            val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+            val near = (pager.currentPage + pager.currentPageOffsetFraction).let { Math.round(it) }.coerceIn(0, BAR_TABS.size - 1)
+            androidx.compose.runtime.LaunchedEffect(near) { if (near != 0 || pager.currentPage != 0) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick) }
+            androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
+            Box(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !readerOpen) { page ->
+                    when (page) {
+                        0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
+                        1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
+                        else -> HadithPage(pal)
+                    }
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = !readerOpen,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
+                    exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it },
+                ) {
+                    FloatingBar(pal, near, { i -> scope.launch { pager.animateScrollToPage(i) } }, Modifier.navigationBarsPadding().padding(bottom = 12.dp))
+                }
+            }
+            if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
             if (showSettings) {
                 SettingsSheet(
                     s = settings,

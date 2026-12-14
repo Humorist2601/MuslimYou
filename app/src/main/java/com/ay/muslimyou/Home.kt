@@ -254,11 +254,6 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
         contentAlignment = Alignment.Center,
     ) { QiblaIcon(lerp(white, Color(p.on), ff), 22.dp) }
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
-    FloatingBar(
-        p, Tab.Home,
-        { tab -> if (tab == Tab.Qibla) onOpenQibla() else if (tab == Tab.Quran) onOpenQuran() else if (tab != Tab.Home) Toast.makeText(context, "${tab.label} is coming soon", Toast.LENGTH_SHORT).show() },
-        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp),
-    )
     }
     TimeDetailOverlay(detail, p, detailProg) { detail = null }
     }

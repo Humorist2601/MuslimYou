@@ -58,3 +58,8 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Icons are Material Symbols paths in MIcons.kt (no icon library). Sheet uses the local ModalBottomSheet (PageBlur.kt) so the page blurs; do not import the material3 one.
 - Long-press Share (ayah sheet, verse and hadith of the day) shares a picture made by ShareCard.kt (cache/share, FileProvider `${applicationId}.files`).
 - Quran slides in from the right and uses the progressive back gesture (PredictiveBackHandler in QuranSection; manifest has enableOnBackInvokedCallback). Search on the home page folds sections and animates results.
+
+## Home rail (Brief You style)
+- MainActivity holds one HorizontalPager with three pages: Namaz (HomeScreen), Quran (QuranSection with embedded = true) and Hadith (HadithPage.kt). The floating bar (FloatingBar in Cards.kt, tabs in BAR_TABS) lives above the pager; its pill follows the swipe (nearest page), ticks on a change, and tapping a tab scrolls to it. Qibla is only the button at the top right of Namaz (the Qibla tab is no longer in the bar).
+- While the Quran reader is open the bar slides away and the rail will not scroll (`onReader`). Back on Quran or Hadith goes to Namaz first. The reader still slides in from the right with the progressive back gesture; the Quran page's own leave animation is only used when `embedded` is false.
+- Quran rows scale only by width (a tall word used to shrink its whole row). Pages 1 and 2 (Al-Fatihah, the start of Al-Baqarah) keep natural word gaps and centred rows, as in the reference app. The circle that ends an ayah is glued (2 dp) to the word after it and takes no part in the spreading; Al-Fatihah's banner also carries the Bismillah calligraphy.

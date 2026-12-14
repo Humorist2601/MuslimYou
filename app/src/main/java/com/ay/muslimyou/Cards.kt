@@ -3,6 +3,8 @@ package com.ay.muslimyou
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -177,7 +179,7 @@ internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier, top: B
     }
 }
 
-enum class Tab(val label: String) { Home("Home"), Quran("Quran"), Hadith("Hadith"), Qibla("Qibla") }
+enum class Tab(val label: String) { Home("Namaz"), Quran("Quran"), Hadith("Hadith"), Qibla("Qibla") }
 
 @Composable
 private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
@@ -235,22 +237,27 @@ private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
     }
 }
 
-/** The floating bar. Only Home exists so far; the others say so. */
+/** The floating bar: Namaz, Quran and Hadith. The chosen one is an accent pill with its name and follows the swipe between the pages. */
+val BAR_TABS = listOf(Tab.Home, Tab.Quran, Tab.Hadith)
+
 @Composable
-fun FloatingBar(p: Pal, current: Tab, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
+fun FloatingBar(p: Pal, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     Row(
-        modifier.clip(CircleShape).background(Color(p.card)).border(1.dp, Color(p.on).copy(alpha = 0.08f), CircleShape).padding(6.dp),
+        modifier.clip(CircleShape).background(Color(p.card)).border(1.dp, Color(p.on).copy(alpha = 0.08f), CircleShape).padding(6.dp)
+            .animateContentSize(),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Tab.entries.forEach { tab ->
-            val selected = tab == current
+        BAR_TABS.forEachIndexed { i, tab ->
+            val selected = i == selectedIndex
+            val fill by animateColorAsState(if (selected) Color(p.pri) else Color.Transparent, label = "tabFill")
             Row(
                 Modifier.height(48.dp).clip(CircleShape)
-                    .background(if (selected) Color(p.pri) else Color.Transparent)
+                    .background(fill)
                     .semantics { contentDescription = tab.label }
-                    .clickable { onSelect(tab) }
-                    .padding(horizontal = if (selected) 18.dp else 16.dp),
+                    .clickable { onSelect(i) }
+                    .padding(horizontal = if (selected) 18.dp else 16.dp)
+                    .animateContentSize(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {

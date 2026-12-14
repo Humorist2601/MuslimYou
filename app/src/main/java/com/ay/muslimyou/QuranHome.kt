@@ -115,7 +115,7 @@ fun quranPal(base: Pal, theme: Int): Pal = when (theme) {
  * going back follows the finger (the progressive back gesture): the reader shrinks away over the home page, the home page over the app.
  */
 @Composable
-fun QuranSection(base: Pal, onClose: () -> Unit) {
+fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}, onClose: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reader by remember { mutableStateOf<Int?>(null) }
@@ -136,7 +136,8 @@ fun QuranSection(base: Pal, onClose: () -> Unit) {
             scope.launch { back.animateTo(0f, tween(200)) }
         }
     }
-    PredictiveBackHandler(enabled = reader == null) { events ->
+    LaunchedEffect(reader != null) { onReader(reader != null) }
+    PredictiveBackHandler(enabled = reader == null && !embedded) { events ->
         try {
             events.collect { leave.snapTo(it.progress) }
             leave.animateTo(1f, tween(160))
@@ -154,7 +155,7 @@ fun QuranSection(base: Pal, onClose: () -> Unit) {
         },
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { translationX = -size.width * 0.2f * open * (1f - back.value) }) {
-            QuranHome(p, { scope.launch { leave.animateTo(1f, tween(220)); onClose() } }, { reader = it }, reader)
+            QuranHome(p, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader)
         }
         AnimatedVisibility(
             visible = reader != null,
@@ -201,7 +202,7 @@ private fun gotoFor(q: String): List<Goto> {
 private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
 @Composable
-private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, readerOpen: Int?) {
+private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, readerOpen: Int?) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(QuranData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -212,7 +213,7 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
+                if (onClose == null) Spacer(Modifier.width(12.dp)) else Box(
                     Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f))
                         .semantics { contentDescription = "Back" }.clickable(onClick = onClose),
                     contentAlignment = Alignment.Center,
@@ -256,7 +257,7 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
             var focused by remember { mutableStateOf(false) }
             val fieldFill by animateColorAsState(on.copy(alpha = if (focused) 0.14f else 0.08f), tween(200), label = "fieldFill")
             val fieldRing by animateColorAsState(if (focused) Color(p.pri) else Color.Transparent, tween(200), label = "fieldRing")
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = (28 + bottomPad).dp)) {
                 item(key = "search") {
                     Row(
                         Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))

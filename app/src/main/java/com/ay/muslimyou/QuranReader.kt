@@ -190,7 +190,11 @@ private fun MushafPage(
     BoxWithConstraints(modifier.padding(horizontal = 4.dp)) {
         val avail = max(maxHeight.value, 200f)
         // sixteen rows share what is left after the top strip, the sixteen rule lines and a little spare
-        val rowH = max((avail - 22f - 16f - 2f) / 16f, 10f).dp
+        // pages 1 and 2 (Al-Fatihah, the start of Al-Baqarah) have only seven rows: they share the page between them, with larger text
+        val big = page <= 2
+        val n = if (big) lines.size else 16
+        val rowH = max((avail - 22f - n - 2f) / n, 10f).dp
+        val textDp = if (big) fontDp * 1.45f else fontDp
         Column(Modifier.fillMaxWidth()) {
             TopStrip(page, on, bookmarked, onToggleBookmark)
             lines.forEachIndexed { idx, l ->
@@ -203,7 +207,7 @@ private fun MushafPage(
                                 drawLine(rule, Offset(size.width - 0.5f, 0f), Offset(size.width - 0.5f, size.height), 1.dp.toPx())
                             }.padding(horizontal = 4.dp),
                         ) {
-                            MushafRow(l.words, l.surahLast, page, fontDp, on, dark, highlight, Color(p.pri).copy(alpha = if (dark) 0.34f else 0.22f), opts.marks, onTapAyah, Modifier.fillMaxSize())
+                            MushafRow(l.words, l.surahLast || page <= 2, page, fontDp, on, dark, highlight, Color(p.pri).copy(alpha = if (dark) 0.34f else 0.22f), opts.marks, onTapAyah, Modifier.fillMaxSize())
                         }
                     }
                     is QHeader -> Banner(l.surah, l.bismillah, rowH, p)
@@ -339,22 +343,26 @@ private fun MushafRow(
         val d = density
         val ps = ms.take(n).map { it.measure(Constraints()) }
         val spW = ms[n].measure(Constraints()).width.toFloat()
-        val h = ps.maxOfOrNull { it.height } ?: 0
         val sumW = ps.sumOf { it.width }.toFloat()
-        val spaces = (n - 1).coerceAtLeast(0)
-        // the reference app measures with a word spacing of 1, then works out the spacing that fills the page
+        // as in the reference, the circle that ends an ayah sits against the word after it: that gap is a small fixed one and takes no
+        // part in the spreading; every other gap is a space plus the spreading
+        val glue = 2f * d
+        val glued = BooleanArray(n) { i -> i + 1 < n && words[i].marker }
+        val nGlued = glued.count { it }
+        val spaces = (n - 1 - nGlued).coerceAtLeast(0)
         val widthDp = min(c.maxWidth / d, 700f)
         // the reference widens the gaps by a rounded number of pixels and so leaves every row a few pixels short of the page;
-        // here the gap is worked out exactly, so a row runs from edge to edge. The last row of a surah is left short, as printed.
-        val plain = sumW + spaces * spW
+        // here the gap is worked out exactly, so a row runs from edge to edge. The last row of a surah and pages 1 and 2 keep their own width.
+        val plain = sumW + nGlued * glue + spaces * spW
         val wsDp = when {
             last || spaces == 0 -> 2f
             plain >= widthDp * d -> 0f
             else -> min(((widthDp * d - plain) / spaces) / d, 40f)
         }
         val gap = spW + wsDp * d
-        val total = sumW + spaces * gap
-        val s = min(1f, min(c.maxWidth / max(total, 1f), if (h > 0) c.maxHeight.toFloat() / h else 1f))
+        val total = sumW + nGlued * glue + spaces * gap
+        // only the width shrinks a row: a word with tall stacked marks must not make its whole row smaller
+        val s = min(1f, c.maxWidth / max(total, 1f))
         val blockRight = (c.maxWidth + total * s) / 2f
         layout(c.maxWidth, c.maxHeight) {
             var acc = 0f
@@ -364,7 +372,7 @@ private fun MushafRow(
                     scaleX = s; scaleY = s; transformOrigin = TransformOrigin(1f, 0.5f)
                 }
                 rects[2 * i] = right - pl.width * s; rects[2 * i + 1] = right
-                acc += pl.width + gap
+                acc += pl.width + (if (glued[i]) glue else gap)
             }
         }
     }

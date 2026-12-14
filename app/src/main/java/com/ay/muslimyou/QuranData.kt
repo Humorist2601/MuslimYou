@@ -151,8 +151,8 @@ object QuranData {
             if (a < 0) {
                 if (w == -999) { out += QBism; continue }
                 val surah = -w
-                // a Bismillah drawn inside the banner when text follows; Al-Fatihah has it as its first ayah, At-Tawbah has none
-                val drawBism = surah != 0 && surah != 8 && i + 1 < n && r[2 * (i + 1)] >= 0
+                // a Bismillah drawn inside the banner when text follows; Al-Fatihah has it in its banner as well as its first ayah, At-Tawbah has none
+                val drawBism = surah != 8 && i + 1 < n && r[2 * (i + 1)] >= 0
                 out += QHeader(surah, drawBism)
                 continue
             }

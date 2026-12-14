@@ -51,3 +51,5 @@
 - Hold Share on an ayah, the verse of the day or the hadith of the day to share a picture card
 - Quran slides in from the right with the progressive back gesture; animated search
 - Where a ruku end is also a quarter, the quarter sign replaces the ruku ع
+- Home is now a rail of three pages (Namaz, Quran, Hadith) you swipe between; the floating bar follows your finger
+- Quran rows no longer stop short when a word has tall marks; pages 1 and 2 are centred at natural width like the reference; ayah circles sit against the next word; Al-Fatihah's banner has the Bismillah
