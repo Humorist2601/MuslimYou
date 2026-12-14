@@ -93,7 +93,7 @@ private fun spOf(dp: Float): TextUnit = with(LocalDensity.current) { dp.dp.toSp(
 private fun arabicNumber(n: Int): String = n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
 
 /** The reader's settings, kept in the "quran" preferences. [trans] is the translation text size in the sheet: 0 small, 1 medium, 2 large; [lang] is 0 Urdu, 1 English, 2 both. */
-data class QOpts(val marks: Boolean, val lines: Boolean, val keepOn: Boolean, val trans: Int, val lang: Int)
+data class QOpts(val marks: Boolean, val lines: Boolean, val keepOn: Boolean, val trans: Int, val lang: Int, val theme: Int = 0)
 
 /** What the touch sheet was opened for: which tab, and which ayah (if one was touched). */
 private class SheetReq(val tab: Int, val ayah: Int?)
@@ -101,7 +101,7 @@ private class SheetReq(val tab: Int, val ayah: Int?)
 /** The reader: the 16-line IndoPak mushaf, swiped like a book (page 1 on the right). Touch an ayah for its sheet. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun QuranReader(p: Pal, startPage: Int = 0, onClose: () -> Unit) {
+fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(QuranData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -126,17 +126,17 @@ fun QuranReader(p: Pal, startPage: Int = 0, onClose: () -> Unit) {
         }
         val scope = rememberCoroutineScope()
         val shown = pager.currentPage + 1
-        val close = { pushRecentPage(context, shown); onClose() }
-        BackHandler(onBack = close)
         val info = remember(shown) { QuranData.pageInfo(shown) }
         val fontDp = if (LocalConfiguration.current.smallestScreenWidthDp > 550) 34f else 25f
 
         var opts by remember {
-            mutableStateOf(QOpts(prefs.getBoolean("marks", true), prefs.getBoolean("lines", true), prefs.getBoolean("keepon", false), prefs.getInt("trans", 1), prefs.getInt("lang", 2)))
+            mutableStateOf(QOpts(prefs.getBoolean("marks", true), prefs.getBoolean("lines", true), prefs.getBoolean("keepon", false), prefs.getInt("trans", 1), prefs.getInt("lang", 2), prefs.getInt("theme", 0)))
         }
         fun setOpts(o: QOpts) {
+            val old = opts
             opts = o
-            prefs.edit().putBoolean("marks", o.marks).putBoolean("lines", o.lines).putBoolean("keepon", o.keepOn).putInt("trans", o.trans).putInt("lang", o.lang).apply()
+            prefs.edit().putBoolean("marks", o.marks).putBoolean("lines", o.lines).putBoolean("keepon", o.keepOn).putInt("trans", o.trans).putInt("lang", o.lang).putInt("theme", o.theme).apply()
+            if (o.theme != old.theme) onTheme(o.theme)
         }
         val view = LocalView.current
         DisposableEffect(opts.keepOn) {
@@ -190,7 +190,7 @@ private fun MushafPage(
     BoxWithConstraints(modifier.padding(horizontal = 4.dp)) {
         val avail = max(maxHeight.value, 200f)
         // sixteen rows share what is left after the top strip, the sixteen rule lines and a little spare
-        val rowH = max((avail - 16f - 16f - 2f) / 16f, 10f).dp
+        val rowH = max((avail - 22f - 16f - 2f) / 16f, 10f).dp
         Column(Modifier.fillMaxWidth()) {
             TopStrip(page, on, bookmarked, onToggleBookmark)
             lines.forEachIndexed { idx, l ->
@@ -203,7 +203,7 @@ private fun MushafPage(
                                 drawLine(rule, Offset(size.width - 0.5f, 0f), Offset(size.width - 0.5f, size.height), 1.dp.toPx())
                             }.padding(horizontal = 4.dp),
                         ) {
-                            MushafRow(l.words, l.surahLast, page, fontDp, on, dark, highlight, opts.marks, onTapAyah, Modifier.fillMaxSize())
+                            MushafRow(l.words, l.surahLast, page, fontDp, on, dark, highlight, Color(p.pri).copy(alpha = if (dark) 0.34f else 0.22f), opts.marks, onTapAyah, Modifier.fillMaxSize())
                         }
                     }
                     is QHeader -> Banner(l.surah, l.bismillah, rowH, p)
@@ -211,7 +211,7 @@ private fun MushafPage(
                         Modifier.fillMaxWidth().height(rowH).background(Color(p.pri).copy(alpha = 0.3f)).border(1.dp, rule),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("﷽", style = TextStyle(color = on, fontSize = spOf(32f), fontFamily = BismillahFont, textDirection = TextDirection.Rtl), maxLines = 1)
+                        Text("﷽", style = TextStyle(color = on, fontSize = spOf(32f), lineHeight = spOf(44f), fontFamily = BismillahFont, textDirection = TextDirection.Rtl), maxLines = 1)
                     }
                 }
             }
@@ -223,8 +223,12 @@ private fun MushafPage(
 /** The strip above a page: the surah of its last ayah, the page number (touch to bookmark), and the para. */
 @Composable
 private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> Unit) {
-    val small = TextStyle(color = on, fontSize = spOf(12f), fontFamily = IndoPak, textDirection = TextDirection.Rtl)
-    Row(Modifier.fillMaxWidth().height(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    // the font is tall: give the line a box of its own and the strip room for it, or the names are cut in half
+    val small = TextStyle(
+        color = on, fontSize = spOf(13f), fontFamily = IndoPak, textDirection = TextDirection.Rtl,
+        lineHeight = spOf(20f), lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+    Row(Modifier.fillMaxWidth().height(22.dp), verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.width(4.dp))
         Text(QuranData.surahs[QuranData.lastSurahOfPage(page)].ar, style = small, maxLines = 1)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
@@ -239,7 +243,7 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
         Text(
             page.toString(),
             Modifier.clickable(onClick = onToggle).padding(horizontal = 6.dp),
-            style = TextStyle(color = on, fontSize = spOf(12f)),
+            style = TextStyle(color = on, fontSize = spOf(13f), lineHeight = spOf(20f)),
         )
         Spacer(Modifier.weight(1f))
         Text(QuranData.paras[QuranData.paraOfPage(page) - 1].name, style = small, maxLines = 1)
@@ -252,7 +256,10 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
 private fun Banner(surah: Int, bismillah: Boolean, rowH: Dp, p: Pal) {
     val s = QuranData.surahs[surah]
     val on = Color(p.on)
-    val calligraphy = TextStyle(color = on, textDirection = TextDirection.Rtl)
+    val calligraphy = TextStyle(
+        color = on, textDirection = TextDirection.Rtl, lineHeight = spOf(36f),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
     Row(
         Modifier.fillMaxWidth().height(rowH).background(Color(p.pri).copy(alpha = 0.3f)).border(1.dp, on.copy(alpha = 0.28f)).padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -261,19 +268,16 @@ private fun Banner(surah: Int, bismillah: Boolean, rowH: Dp, p: Pal) {
         Text("آياتها", style = calligraphy.copy(fontSize = spOf(22f), fontFamily = IndoPak), maxLines = 1)
         Spacer(Modifier.weight(1f))
         if (bismillah) {
-            Text("﷽", style = calligraphy.copy(fontSize = spOf(32f), fontFamily = BismillahFont), maxLines = 1)
+            Text("﷽", style = calligraphy.copy(fontSize = spOf(32f), lineHeight = spOf(44f), fontFamily = BismillahFont), maxLines = 1)
             Spacer(Modifier.weight(1f))
         }
         Text(String(intArrayOf(s.glyph, 0xE903), 0, 2), style = calligraphy.copy(fontSize = spOf(22f), fontFamily = SurahNames), maxLines = 1)
     }
 }
 
-private fun wordText(w: QWord, dark: Boolean, highlighted: Boolean, marks: Boolean): AnnotatedString = buildAnnotatedString {
-    if (!marks) {
-        if (highlighted) withStyle(SpanStyle(background = if (dark) Color(0x50FFEB3B) else Color(0x66FFEB3B))) { append(w.text) } else append(w.text)
-        return@buildAnnotatedString
-    }
-    val hi = if (highlighted) SpanStyle(background = if (dark) Color(0x50FFEB3B) else Color(0x66FFEB3B)) else SpanStyle()
+private fun wordText(w: QWord, dark: Boolean, marks: Boolean): AnnotatedString = buildAnnotatedString {
+    if (!marks) { append(w.text); return@buildAnnotatedString }
+    val hi = SpanStyle()
     when {
         // only the ayah circle is coloured: amber at the end of a ruku, green at a quarter of the para (the quarter wins if both)
         w.marker && w.portion != null -> withStyle(hi.merge(SpanStyle(color = if (dark) Color(0xFF9CCC65) else Color(0xFF2E7D32)))) { append(w.text) }
@@ -292,7 +296,7 @@ private fun wordText(w: QWord, dark: Boolean, highlighted: Boolean, marks: Boole
 @Composable
 private fun MushafRow(
     words: List<QWord>, last: Boolean, page: Int, fontDp: Float, color: Color, dark: Boolean,
-    highlight: Int, marks: Boolean, onTap: (Int) -> Unit, modifier: Modifier,
+    highlight: Int, hiColor: Color, marks: Boolean, onTap: (Int) -> Unit, modifier: Modifier,
 ) {
     // the font is very tall (2.2 em); like the reference app, count the line as 1.4 em high and centre the letters in it,
     // so the height of the page never shrinks the text: only the width does
@@ -304,10 +308,22 @@ private fun MushafRow(
     val rects = remember(words) { FloatArray(words.size * 2) }
     Layout(
         content = {
-            words.forEach { Text(wordText(it, dark, it.ayah == highlight, marks), style = style, maxLines = 1, softWrap = false) }
+            words.forEach { Text(wordText(it, dark, marks), style = style, maxLines = 1, softWrap = false) }
             Text(" ", style = style, maxLines = 1, softWrap = false) // measures the width of a space
         },
-        modifier = modifier.pointerInput(words) {
+        modifier = modifier.drawBehind {
+            // one rounded band behind each run of the touched ayah in this row, so the highlight is a whole, not a mark on each word
+            if (highlight < 0) return@drawBehind
+            var i = 0
+            while (i < words.size) {
+                if (words[i].ayah != highlight) { i++; continue }
+                var j = i
+                while (j + 1 < words.size && words[j + 1].ayah == highlight) j++
+                val l = rects[2 * j]; val rt = rects[2 * i + 1]
+                if (rt > l) drawRoundRect(hiColor, Offset(l - 3.dp.toPx(), 2.dp.toPx()), androidx.compose.ui.geometry.Size(rt - l + 6.dp.toPx(), size.height - 4.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()))
+                i = j + 1
+            }
+        }.pointerInput(words) {
             detectTapGestures { off ->
                 var best = -1; var bd = Float.MAX_VALUE
                 for (i in words.indices) {
@@ -327,12 +343,14 @@ private fun MushafRow(
         val sumW = ps.sumOf { it.width }.toFloat()
         val spaces = (n - 1).coerceAtLeast(0)
         // the reference app measures with a word spacing of 1, then works out the spacing that fills the page
-        val natural = sumW + spaces * (spW + d)
-        val diffDp = min(c.maxWidth / d, 700f) - natural / d
+        val widthDp = min(c.maxWidth / d, 700f)
+        // the reference widens the gaps by a rounded number of pixels and so leaves every row a few pixels short of the page;
+        // here the gap is worked out exactly, so a row runs from edge to edge. The last row of a surah is left short, as printed.
+        val plain = sumW + spaces * spW
         val wsDp = when {
-            page <= 3 -> 1f
-            diffDp > 10f -> if (last) 2f else if (spaces > 0) (diffDp / spaces).roundToInt().toFloat() else 1f
-            else -> { val a = abs(diffDp); if (a < 10f) 2f else if (a < 20f) 1f else 0f }
+            last || spaces == 0 -> 2f
+            plain >= widthDp * d -> 0f
+            else -> min(((widthDp * d - plain) / spaces) / d, 40f)
         }
         val gap = spW + wsDp * d
         val total = sumW + spaces * gap

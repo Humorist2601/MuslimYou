@@ -11,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +41,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,13 +54,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -127,30 +132,16 @@ private fun TabBar(p: Pal, tab: Int, onTab: (Int) -> Unit) {
                     .semantics { contentDescription = label }.clickable { onTab(i) },
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
             ) {
-                Canvas(Modifier.size(22.dp)) { tabIcon(i, fg) }
+                Canvas(Modifier.size(24.dp)) { tabIcon(i, fg, sel) }
                 if (sel) Txt(label, 13, 700, fg, Modifier.padding(start = 7.dp))
             }
         }
     }
 }
 
-private fun DrawScope.tabIcon(i: Int, c: Color) {
-    val s = size.width; val w = 1.8.dp.toPx(); val st = Stroke(w, cap = StrokeCap.Round)
-    when (i) {
-        0 -> { drawCircle(c, s * 0.42f, style = st); drawCircle(c, s * 0.12f) }
-        1 -> for (k in 0..2) {
-            val y = s * (0.2f + 0.3f * k)
-            drawCircle(c, 1.5.dp.toPx(), Offset(s * 0.1f, y))
-            drawLine(c, Offset(s * 0.3f, y), Offset(s * 0.92f, y), w, StrokeCap.Round)
-        }
-        2 -> for (r in 0..1) for (k in 0..1) drawRoundRect(c, Offset(s * (0.08f + 0.48f * k), s * (0.08f + 0.48f * r)), Size(s * 0.36f, s * 0.36f), CornerRadius(3.dp.toPx()), style = st)
-        3 -> drawBookmark(c, false)
-        else -> for (k in 0..1) {
-            val y = s * (0.3f + 0.4f * k)
-            drawLine(c, Offset(s * 0.08f, y), Offset(s * 0.92f, y), w, StrokeCap.Round)
-            drawCircle(c, 3.3.dp.toPx(), Offset(s * (if (k == 0) 0.65f else 0.35f), y))
-        }
-    }
+private fun DrawScope.tabIcon(i: Int, c: Color, filled: Boolean) {
+    val icon = when (i) { 0 -> MIcon.MENU_BOOK; 1 -> MIcon.FORMAT_LIST_NUMBERED; 2 -> MIcon.GRID_VIEW; 3 -> MIcon.BOOKMARK; else -> MIcon.TUNE }
+    drawMIcon(icon, c, filled)
 }
 
 @Composable
@@ -180,11 +171,11 @@ private fun SurahsTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
             )
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-            itemsIndexed(shown) { _, i ->
+            itemsIndexed(shown, key = { _, i -> i }) { _, i ->
                 val s = QuranData.surahs[i]
                 val cur = i == here
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
+                    Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
                         .clickable { onGo(s.page) }.padding(horizontal = 10.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -262,6 +253,28 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
     val on = Color(p.on); val mut = Color(p.mut)
     val context = LocalContext.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Group("Page colour", p) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp)) {
+                QURAN_THEMES.forEachIndexed { i, name ->
+                    val sel = o.theme == i
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable { onOpts(o.copy(theme = i)) }.padding(vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier.size(44.dp).clip(CircleShape).background(Color(quranSwatch(i)))
+                                .border(if (sel) 3.dp else 1.dp, if (sel) Color(p.pri) else on.copy(alpha = 0.25f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (i == 0) Box(Modifier.size(44.dp).clip(CircleShape).background(Brush.horizontalGradient(0f to Color(0xFF0A2A22), 0.5f to Color(0xFF0A2A22), 0.5f to Color(0xFFF7F0DC), 1f to Color(0xFFF7F0DC))))
+                            if (sel) Canvas(Modifier.size(20.dp)) {
+                                val ink = if (quranSwatch(i) == 0xFF000000L || i == 4 || i == 0) Color.White else Color(0xFF1B1B1B)
+                                drawLine(ink, Offset(size.width * 0.2f, size.height * 0.55f), Offset(size.width * 0.42f, size.height * 0.78f), 2.5.dp.toPx(), StrokeCap.Round)
+                                drawLine(ink, Offset(size.width * 0.42f, size.height * 0.78f), Offset(size.width * 0.82f, size.height * 0.28f), 2.5.dp.toPx(), StrokeCap.Round)
+                            }
+                        }
+                        Txt(name, 11, if (sel) 700 else 500, if (sel) on else Color(p.mut), Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
+        }
         Group("On the page", p) {
             SwitchRow("Colour the marks", "Amber circle at the end of a ruku, green at a quarter of a para, blue first word of a para", o.marks, p) { onOpts(o.copy(marks = it)) }
             Box(Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 18.dp).background(on.copy(alpha = 0.07f)))
@@ -333,21 +346,24 @@ private fun SwitchRow(title: String, sub: String?, checked: Boolean, p: Pal, onC
     }
 }
 
-private fun DrawScope.drawBookmark(c: Color, filled: Boolean) {
-    val w = size.width; val h = size.height
-    val path = Path().apply { moveTo(w * 0.2f, h * 0.05f); lineTo(w * 0.8f, h * 0.05f); lineTo(w * 0.8f, h * 0.95f); lineTo(w * 0.5f, h * 0.7f); lineTo(w * 0.2f, h * 0.95f); close() }
-    if (filled) drawPath(path, c) else drawPath(path, c, style = Stroke(2.dp.toPx()))
-}
+private fun DrawScope.drawBookmark(c: Color, filled: Boolean) = drawMIcon(MIcon.BOOKMARK, c, filled)
 
 @Composable
-private fun ActionTile(label: String, active: Boolean, p: Pal, modifier: Modifier, onClick: () -> Unit, icon: DrawScope.(Color) -> Unit) {
+private fun ActionTile(label: String, active: Boolean, p: Pal, modifier: Modifier, onClick: () -> Unit, onHold: (() -> Unit)? = null, icon: DrawScope.(Color) -> Unit) {
     val on = Color(p.on)
     val fg = if (active) Color(p.onPri) else on
+    val haptic = LocalHapticFeedback.current
     Column(
-        modifier.clip(RoundedCornerShape(22.dp)).background(if (active) Color(p.pri) else on.copy(alpha = 0.07f)).clickable(onClick = onClick).padding(vertical = 14.dp),
+        modifier.clip(RoundedCornerShape(22.dp)).background(if (active) Color(p.pri) else on.copy(alpha = 0.07f))
+            .pointerInput(onHold != null) {
+                detectTapGestures(
+                    onTap = { onClick() },
+                    onLongPress = { if (onHold != null) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onHold() } },
+                )
+            }.padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(Modifier.size(22.dp)) { icon(this, fg) }
+        Canvas(Modifier.size(24.dp)) { icon(this, fg) }
         Txt(label, 12, 600, fg, Modifier.padding(top = 6.dp))
     }
 }
@@ -402,21 +418,19 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
             ActionTile("Copy", false, p, Modifier.weight(1f), {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Ayah", text))
                 Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-            }) { c ->
-                val s = size.width; val st = Stroke(1.8.dp.toPx())
-                drawRoundRect(c, Offset(s * 0.34f, s * 0.3f), Size(s * 0.54f, s * 0.64f), CornerRadius(3.dp.toPx()), style = st)
-                drawRoundRect(c, Offset(s * 0.12f, s * 0.06f), Size(s * 0.54f, s * 0.64f), CornerRadius(3.dp.toPx()), style = st)
-            }
+            }) { c -> drawMIcon(MIcon.CONTENT_COPY, c) }
             ActionTile("Share", false, p, Modifier.weight(1f), {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                 context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }) { c ->
-                val s = size.width; val w = 1.8.dp.toPx(); val r = 2.8.dp.toPx()
-                val a = Offset(s * 0.8f, s * 0.2f); val b = Offset(s * 0.2f, s * 0.5f); val d = Offset(s * 0.8f, s * 0.8f)
-                drawLine(c, b, a, w, StrokeCap.Round); drawLine(c, b, d, w, StrokeCap.Round)
-                drawCircle(c, r, a); drawCircle(c, r, b); drawCircle(c, r, d)
-            }
-            ActionTile(if (pageBookmarked) "Saved" else "Save page", pageBookmarked, p, Modifier.weight(1f), onToggleBookmark) { c -> drawBookmark(c, pageBookmarked) }
+            }, {
+                // hold: the ayah as a picture
+                val parts = buildList {
+                    if (lang != 1 && !urdu.isNullOrBlank()) add(ShareCard.Part(urdu!!, true))
+                    if (lang != 0 && !english.isNullOrBlank()) add(ShareCard.Part(english!!, false))
+                }
+                ShareCard.share(context, arabic, parts, "${QuranData.surahs[surah].en} · ${surah + 1}:$number", QuranData.surahs[surah].glyph)
+            }) { c -> drawMIcon(MIcon.SHARE, c) }
+            ActionTile(if (pageBookmarked) "Saved" else "Save page", pageBookmarked, p, Modifier.weight(1f), onToggleBookmark) { c -> drawMIcon(MIcon.BOOKMARK, c, pageBookmarked) }
         }
         Spacer(Modifier.height(14.dp))
     }

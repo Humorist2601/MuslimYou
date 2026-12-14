@@ -2,7 +2,25 @@ package com.ay.muslimyou
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.border
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -75,17 +93,84 @@ internal fun pushRecentPage(c: Context, page: Int) {
     quranPrefs(c).edit().putString("recent", list.joinToString(",")).apply()
 }
 
-/** The Quran tab: its home page first; the reader opens from it (page 0 means "where you stopped"). */
+val QURAN_THEMES = listOf("App", "Cream", "Paper", "Sepia", "Forest", "AMOLED")
+
+/** The colour of each swatch in the settings. */
+fun quranSwatch(theme: Int): Long = when (theme) {
+    1 -> 0xFFF7F0DC; 2 -> 0xFFFFFFFF; 3 -> 0xFFEAD9B5; 4 -> 0xFF0A2A22; 5 -> 0xFF000000; else -> 0xFF0A2A22
+}
+
+/** The page colours of the Quran: the app's own, or a fixed set for reading (cream, paper, sepia, forest, AMOLED). */
+fun quranPal(base: Pal, theme: Int): Pal = when (theme) {
+    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF7F0DC, 0xFFEFE6CC, 0xFF2B2418, 0xFF7A6F58, 0xFF2F6F54, 0xFFFFFFFF, 0xFFE6DDC0, 0xFF2B2418)
+    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFFFFFFF, 0xFFF3F3F3, 0xFF1B1B1B, 0xFF6B6B6B, 0xFF1F6F54, 0xFFFFFFFF, 0xFFEAF2EE, 0xFF16352A)
+    3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, 0xFF8A5A2B, 0xFFFFFFFF, 0xFFDCC79B, 0xFF3B2A14)
+    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF0A2A22, 0xFF12382E, 0xFFDDF1E6, 0xFF8FB5A3, 0xFF5BA68C, 0xFF04241A, 0xFF1E4A3C, 0xFFCDEFDF)
+    5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, 0xFF5BA68C, 0xFF04241A, 0xFF14211C, 0xFFCDEFDF)
+    else -> base
+}
+
+/**
+ * The Quran tab: its home page first; the reader opens from it (page 0 means "where you stopped"). Both slide in from the right, and
+ * going back follows the finger (the progressive back gesture): the reader shrinks away over the home page, the home page over the app.
+ */
 @Composable
-fun QuranSection(p: Pal, onClose: () -> Unit) {
+fun QuranSection(base: Pal, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var reader by remember { mutableStateOf<Int?>(null) }
-    Box(Modifier.fillMaxSize()) {
-        QuranHome(p, onClose, { reader = it }, reader)
+    var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
+    val p = remember(base, theme) { quranPal(base, theme) }
+    val back = remember { Animatable(0f) }
+    val leave = remember { Animatable(0f) }
+    val open by animateFloatAsState(if (reader != null) 1f else 0f, tween(380, easing = FastOutSlowInEasing), label = "open")
+
+    PredictiveBackHandler(enabled = reader != null) { events ->
+        try {
+            events.collect { back.snapTo(it.progress) }
+            back.animateTo(1f, tween(160))
+            pushRecentPage(context, quranPrefs(context).getInt("page", 1))
+            reader = null
+            back.snapTo(0f)
+        } catch (e: CancellationException) {
+            scope.launch { back.animateTo(0f, tween(200)) }
+        }
+    }
+    PredictiveBackHandler(enabled = reader == null) { events ->
+        try {
+            events.collect { leave.snapTo(it.progress) }
+            leave.animateTo(1f, tween(160))
+            onClose()
+        } catch (e: CancellationException) {
+            scope.launch { leave.animateTo(0f, tween(200)) }
+        }
+    }
+    Box(
+        Modifier.fillMaxSize().graphicsLayer {
+            val l = leave.value
+            scaleX = 1f - 0.1f * l; scaleY = scaleX
+            alpha = 1f - l * l
+            shape = RoundedCornerShape((32f * l).dp); clip = l > 0f
+        },
+    ) {
+        Box(Modifier.fillMaxSize().graphicsLayer { translationX = -size.width * 0.2f * open * (1f - back.value) }) {
+            QuranHome(p, { scope.launch { leave.animateTo(1f, tween(220)); onClose() } }, { reader = it }, reader)
+        }
         AnimatedVisibility(
             visible = reader != null,
-            enter = fadeIn(tween(200)) + slideInVertically(tween(320)) { it / 10 },
-            exit = fadeOut(tween(180)),
-        ) { QuranReader(p, startPage = reader ?: 0) { reader = null } }
+            enter = slideInHorizontally(tween(380, easing = FastOutSlowInEasing)) { it },
+            exit = ExitTransition.None,
+        ) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer {
+                    val b = back.value
+                    scaleX = 1f - 0.1f * b; scaleY = scaleX
+                    translationX = size.width * 0.06f * b
+                    alpha = 1f - b * b
+                    shape = RoundedCornerShape((32f * b).dp); clip = b > 0f
+                },
+            ) { QuranReader(p, startPage = reader ?: 0, onTheme = { theme = it }) }
+        }
     }
 }
 
@@ -122,7 +207,6 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
     LaunchedEffect(Unit) {
         if (!ready) { withContext(Dispatchers.Default) { QuranData.load(context) }; ready = true }
     }
-    BackHandler(onBack = onClose)
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     LightStatusBar(bg.luminance() > 0.5f)
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
@@ -168,29 +252,46 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
                 if (now.hour >= 20 || now.hour < 4) add("Al-Mulk" to 66)
             }
 
+            val showHome = q.isEmpty()
+            var focused by remember { mutableStateOf(false) }
+            val fieldFill by animateColorAsState(on.copy(alpha = if (focused) 0.14f else 0.08f), tween(200), label = "fieldFill")
+            val fieldRing by animateColorAsState(if (focused) Color(p.pri) else Color.Transparent, tween(200), label = "fieldRing")
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 28.dp)) {
-                item {
-                    Box(
+                item(key = "search") {
+                    Row(
                         Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                            .background(on.copy(alpha = 0.08f)).padding(horizontal = 20.dp, vertical = 15.dp),
+                            .background(fieldFill).border(2.dp, fieldRing, RoundedCornerShape(28.dp)).padding(start = 18.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (query.isEmpty()) Txt("Go to a surah, a page, or 2:255", 15, 500, mut)
-                        BasicTextField(
-                            value = query, onValueChange = { query = it }, singleLine = true,
-                            textStyle = TextStyle(color = on, fontSize = 15.sp, fontFamily = Sans),
-                            cursorBrush = SolidColor(on),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                            keyboardActions = KeyboardActions(onGo = {
-                                (goto.firstOrNull()?.page ?: found.singleOrNull()?.let { QuranData.surahs[it].page })?.let(onOpen)
-                            }),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SEARCH, if (focused) Color(p.pri) else mut) }
+                        Box(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 11.dp)) {
+                            androidx.compose.animation.AnimatedVisibility(query.isEmpty(), enter = fadeIn(tween(150)), exit = fadeOut(tween(100))) {
+                                Txt("Go to a surah, a page, or 2:255", 15, 500, mut)
+                            }
+                            BasicTextField(
+                                value = query, onValueChange = { query = it }, singleLine = true,
+                                textStyle = TextStyle(color = on, fontSize = 15.sp, fontFamily = Sans),
+                                cursorBrush = SolidColor(on),
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                                keyboardActions = KeyboardActions(onGo = {
+                                    (goto.firstOrNull()?.page ?: found.singleOrNull()?.let { QuranData.surahs[it].page })?.let(onOpen)
+                                }),
+                                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                            )
+                        }
+                        androidx.compose.animation.AnimatedVisibility(query.isNotEmpty(), enter = fadeIn(tween(150)) + scaleIn(tween(200)), exit = fadeOut(tween(100)) + scaleOut(tween(150))) {
+                            Box(
+                                Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Clear" }.clickable { query = "" },
+                                contentAlignment = Alignment.Center,
+                            ) { Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.CLOSE, on) } }
+                        }
                     }
                 }
-                if (q.isEmpty()) {
-                    item { HeroCard(p, last, info.first, info.second, onOpen) }
-                    item { ParaMap(p, on, info.second, onOpen) }
-                    if (suggestions.isNotEmpty()) item {
+                // the home sections fold away while you type, and unfold when the box is empty again
+                item(key = "hero") { Reveal(showHome) { HeroCard(p, last, info.first, info.second, onOpen) } }
+                item(key = "paramap") { Reveal(showHome) { ParaMap(p, on, info.second, onOpen) } }
+                item(key = "suggest") {
+                    Reveal(showHome && suggestions.isNotEmpty()) {
                         Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             suggestions.forEach { (name, idx) ->
                                 val day = if (name == "Al-Kahf") "Friday" else "Tonight"
@@ -211,44 +312,51 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
                             }
                         }
                     }
-                    if (recents.isNotEmpty()) {
-                        item { Txt("Recent", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp)) }
-                        item {
+                }
+                item(key = "recent") {
+                    Reveal(showHome && recents.isNotEmpty()) {
+                        Column {
+                            Txt("Recent", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(recents) { pg -> PageChip(pg, on, onOpen) }
                             }
                         }
                     }
-                    if (bookmarks.isNotEmpty()) {
-                        item { Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp)) }
-                        item {
+                }
+                item(key = "bookmarks") {
+                    Reveal(showHome && bookmarks.isNotEmpty()) {
+                        Column {
+                            Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(bookmarks) { pg -> PageChip(pg, on, onOpen) }
                             }
                         }
                     }
-                    item {
+                }
+                item(key = "tabs") {
+                    Reveal(showHome) {
                         Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
                             listOf("Surahs", "Paras").forEachIndexed { i, label ->
                                 val sel = tab == i
+                                val fill by animateColorAsState(if (sel) Color(p.pri) else on.copy(alpha = 0.08f), tween(220), label = "tabFill")
                                 Box(
-                                    Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(if (sel) Color(p.pri) else on.copy(alpha = 0.08f))
+                                    Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(fill)
                                         .clickable { tab = i }.padding(horizontal = 18.dp, vertical = 9.dp),
                                 ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
                             }
                         }
                     }
                 }
-                items(goto) { g ->
-                    Row(Modifier.fillMaxWidth().clickable { onOpen(g.page) }.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                items(goto, key = { "go" + it.title }) { g ->
+                    Row(Modifier.animateItem().fillMaxWidth().clickable { onOpen(g.page) }.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Txt(g.title, 16, 700, Color(p.pri)); Txt(g.sub, 12, 500, mut) }
                         Txt("Go", 13, 700, Color(p.pri))
                     }
                 }
                 if (q.isNotEmpty() || tab == 0) {
-                    itemsIndexed(found) { _, i ->
+                    itemsIndexed(found, key = { _, i -> "s$i" }) { _, i ->
                         val s = QuranData.surahs[i]
-                        Row(Modifier.fillMaxWidth().clickable { onOpen(s.page) }.padding(horizontal = 24.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.animateItem().fillMaxWidth().clickable { onOpen(s.page) }.padding(horizontal = 24.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                             Txt("${i + 1}", 14, 600, mut, Modifier.width(36.dp))
                             Column(Modifier.weight(1f)) {
                                 Txt(s.en, 16, 600, on)
@@ -258,8 +366,8 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
                         }
                     }
                 } else {
-                    itemsIndexed(QuranData.paras) { i, para ->
-                        Row(Modifier.fillMaxWidth().clickable { onOpen(para.page) }.padding(horizontal = 24.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                    itemsIndexed(QuranData.paras, key = { i, _ -> "p$i" }) { i, para ->
+                        Row(Modifier.animateItem().fillMaxWidth().clickable { onOpen(para.page) }.padding(horizontal = 24.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                             Txt("${i + 1}", 14, 600, mut, Modifier.width(36.dp))
                             Column(Modifier.weight(1f)) {
                                 Txt("Para ${i + 1}", 16, 600, on)
@@ -272,6 +380,16 @@ private fun QuranHome(p: Pal, onClose: () -> Unit, onOpen: (Int) -> Unit, reader
             }
         }
     }
+}
+
+/** A part of the home page that folds in and out. */
+@Composable
+private fun Reveal(visible: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible,
+        enter = fadeIn(tween(260)) + expandVertically(tween(320)),
+        exit = fadeOut(tween(140)) + shrinkVertically(tween(260)),
+    ) { content() }
 }
 
 @Composable

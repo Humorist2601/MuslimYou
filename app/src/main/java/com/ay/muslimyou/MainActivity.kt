@@ -61,10 +61,11 @@ class MainActivity : ComponentActivity() {
             val nowZ = java.time.ZonedDateTime.now()
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
             HomeScreen(settings, dark, { showQibla = true }, { showQuran = true }) { showSettings = true }
+            // the Quran slides in from the right; leaving is drawn by the Quran itself, so it follows the back gesture
             androidx.compose.animation.AnimatedVisibility(
                 visible = showQuran,
-                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(320)) { it / 10 },
-                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
+                enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
+                exit = androidx.compose.animation.ExitTransition.None,
             ) { QuranSection(palAt(skyMin, if (settings.followSky) null else dark)) { showQuran = false } }
             if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
             if (showSettings) {

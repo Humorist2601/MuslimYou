@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
+import androidx.compose.ui.input.pointer.pointerInput
 
 private val arabicDigits = "٠١٢٣٤٥٦٧٨٩"
 private fun arabicNumber(n: Int) = n.toString().map { arabicDigits[it - '0'] }.joinToString("")
@@ -65,23 +66,22 @@ private fun share(context: Context, text: String) {
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
+/** Touch to share the words; hold to share the verse as a picture. */
 @Composable
-private fun ShareButton(color: Color, text: String) {
+private fun ShareButton(color: Color, text: String, onHold: () -> Unit) {
     val context = LocalContext.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     Box(
-        Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Share" }.clickable { share(context, text) },
+        Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Share. Hold for a picture." }
+            .pointerInput(text) {
+                androidx.compose.foundation.gestures.detectTapGestures(
+                    onTap = { share(context, text) },
+                    onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onHold() },
+                )
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(18.dp)) {
-            val w = size.width
-            val a = Offset(w * 0.22f, w * 0.5f)
-            val b = Offset(w * 0.78f, w * 0.2f)
-            val c = Offset(w * 0.78f, w * 0.8f)
-            val stroke = 1.6.dp.toPx()
-            drawLine(color, a, b, stroke, StrokeCap.Round)
-            drawLine(color, a, c, stroke, StrokeCap.Round)
-            listOf(a, b, c).forEach { drawCircle(color, 2.6.dp.toPx(), it) }
-        }
+        Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SHARE, color) }
     }
 }
 
@@ -96,7 +96,13 @@ fun VerseCard(v: Verse, p: Pal) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt("Verse of the day", 15, 700, on, Modifier.weight(1f))
-            ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.surah}:${v.ayah}")
+            val context = LocalContext.current
+            ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.surah}:${v.ayah}") {
+                ShareCard.share(
+                    context, v.arabic, listOf(ShareCard.Part(v.english, false)), "Surah ${v.surahName} · ${v.surah}:${v.ayah}",
+                    if (QuranData.isLoaded) QuranData.surahs.getOrNull(v.surah - 1)?.glyph else null,
+                )
+            }
         }
         Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(8.dp))
@@ -121,7 +127,10 @@ fun HadithCard(h: Hadith, p: Pal) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt("Hadith of the day", 15, 700, Color(p.pri), Modifier.weight(1f))
-            ShareButton(Color(p.pri), "${h.arabic}\n\n${h.english}\n\n${h.source}")
+            val context = LocalContext.current
+            ShareButton(Color(p.pri), "${h.arabic}\n\n${h.english}\n\n${h.source}") {
+                ShareCard.share(context, h.arabic, listOf(ShareCard.Part(h.english, false)), h.source, null)
+            }
         }
         Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(8.dp))

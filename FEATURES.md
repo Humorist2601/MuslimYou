@@ -47,3 +47,7 @@
 - Quran reader settings: colour the marks, ruled lines, keep screen on, Urdu translation size, clear recent pages
 - English translation (Saheeh International) in the ayah sheet; Settings chooses Urdu, English or Both
 - Sheet bar redesigned: round icons, the chosen place grows into a pill with its name
+- Quran: rows fill the page width; one highlight band for the touched ayah; page colours (cream, paper, sepia, forest, AMOLED); Material icons; blur behind the sheet
+- Hold Share on an ayah, the verse of the day or the hadith of the day to share a picture card
+- Quran slides in from the right with the progressive back gesture; animated search
+- Where a ruku end is also a quarter, the quarter sign replaces the ruku ع
