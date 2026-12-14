@@ -110,7 +110,7 @@ internal fun QuranSheet(
                 }
             }
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                PillBar(p, SHEET_ITEMS, tab, null) { tab = it }
+                PillBar(p, SHEET_ITEMS, tab, null, onSelect = { tab = it })
             }
         }
     }
