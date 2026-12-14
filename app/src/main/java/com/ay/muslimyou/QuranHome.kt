@@ -155,7 +155,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
         },
     ) {
         Box(Modifier.fillMaxSize().graphicsLayer { translationX = -size.width * 0.2f * open * (1f - back.value) }) {
-            QuranHome(p, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader)
+            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader)
         }
         AnimatedVisibility(
             visible = reader != null,

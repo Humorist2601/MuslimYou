@@ -168,9 +168,9 @@ object QuranData {
                 val end = if (ca == na) nw else ws.size
                 if (from < end) for (k in from until minOf(end, ws.size)) {
                     val marker = ws[k].contains('۝')
-                    // where the end of a ruku is also a quarter of the para, the quarter's sign (¼ ½ ¾) takes the place of the ruku's ع on the circle
+                    // at a quarter of the para the sign (¼ ½ ¾) is drawn above the circle in place of its small mark (ruku ع or stop sign)
                     val q = if (marker) portions[ca] else null
-                    val shown = if (marker && q != null && ca in rukus) q + ws[k].replace("\u08D6", "") else ws[k]
+                    val shown = if (marker && q != null) ws[k].replace("\u08D6", "").replace("\u06D9", "") else ws[k]
                     list += QWord(shown, ca, marker, marker && ca in rukus, q, k == 0 && ca in paraStarts)
                 }
                 if (ca >= na) break

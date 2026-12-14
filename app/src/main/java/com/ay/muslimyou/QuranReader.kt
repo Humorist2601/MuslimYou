@@ -17,6 +17,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -190,11 +192,7 @@ private fun MushafPage(
     BoxWithConstraints(modifier.padding(horizontal = 4.dp)) {
         val avail = max(maxHeight.value, 200f)
         // sixteen rows share what is left after the top strip, the sixteen rule lines and a little spare
-        // pages 1 and 2 (Al-Fatihah, the start of Al-Baqarah) have only seven rows: they share the page between them, with larger text
-        val big = page <= 2
-        val n = if (big) lines.size else 16
-        val rowH = max((avail - 22f - n - 2f) / n, 10f).dp
-        val textDp = if (big) fontDp * 1.45f else fontDp
+        val rowH = max((avail - 22f - 16f - 2f) / 16f, 10f).dp
         Column(Modifier.fillMaxWidth()) {
             TopStrip(page, on, bookmarked, onToggleBookmark)
             lines.forEachIndexed { idx, l ->
@@ -312,7 +310,22 @@ private fun MushafRow(
     val rects = remember(words) { FloatArray(words.size * 2) }
     Layout(
         content = {
-            words.forEach { Text(wordText(it, dark, marks), style = style, maxLines = 1, softWrap = false) }
+            words.forEach { w ->
+                if (w.marker && w.portion != null) {
+                    // the quarter's sign stands above the ayah number, where the ruku's ع would
+                    Box {
+                        Text(wordText(w, dark, marks), style = style, maxLines = 1, softWrap = false)
+                        Text(
+                            w.portion, Modifier.align(Alignment.Center).offset(y = (-fontDp * 0.46f).dp),
+                            style = TextStyle(
+                                color = if (!marks) color else if (dark) Color(0xFF9CCC65) else Color(0xFF2E7D32),
+                                fontSize = spOf(fontDp * 0.5f), fontWeight = FontWeight.Bold, lineHeight = spOf(fontDp * 0.6f),
+                            ),
+                            maxLines = 1, softWrap = false,
+                        )
+                    }
+                } else Text(wordText(w, dark, marks), style = style, maxLines = 1, softWrap = false)
+            }
             Text(" ", style = style, maxLines = 1, softWrap = false) // measures the width of a space
         },
         modifier = modifier.drawBehind {
