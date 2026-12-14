@@ -120,7 +120,7 @@ fun DuaSection(p: Pal, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}) {
     ReaderHost(
         base = p, readerOpen = open != null, onBarHidden = onReader, onBackStart = { tick++ }, onClosed = { open = null },
         home = { DuaHome(p, ready, bottomPad, tick) { list, title, start -> open = DuaOpen(list, title, start) } },
-        reader = { open?.let { o -> DuaReader(p, o.list, o.title, o.start) } },
+        reader = { open?.let { o -> androidx.compose.runtime.key(o) { DuaReader(p, o.list, o.title, o.start) { l, t, i -> open = DuaOpen(l, t, i) } } } },
     )
 }
 
@@ -261,13 +261,13 @@ private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Bool
 
 /** One category (or the saved ones) read a dua a page: swipe, or use Previous and Next; a counter for repeating. */
 @Composable
-private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int) {
+private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwitch: (List<Dua>, String, Int) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { duaPrefs(context) }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     var translit by remember { mutableStateOf(prefs.getBoolean("translit", true)) }
     var arSize by remember { mutableIntStateOf(prefs.getInt("size", 28)) }
-    var tuning by remember { mutableStateOf(false) }
+    var sheet by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(savedNumbers(context)) }
     val pager = rememberPagerState(initialPage = start.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { list.size }
     val scope = rememberCoroutineScope()
@@ -285,18 +285,6 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int) {
                 Txt(title, 17, 700, on)
                 Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(if (tuning) on.copy(alpha = 0.1f) else Color.Transparent)
-                    .semantics { contentDescription = "Text options" }.clickable { tuning = !tuning },
-                contentAlignment = Alignment.Center,
-            ) { Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.TUNE, on) } }
-        }
-        AnimatedVisibility(tuning, enter = fadeIn(tween(160)) + expandVertically(tween(220)), exit = fadeOut(tween(100)) + shrinkVertically(tween(180))) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DuaChip(p, "Transliteration", translit) { translit = !translit; prefs.edit().putBoolean("translit", translit).apply() }
-                DuaChip(p, "A−", false) { arSize = (arSize - 2).coerceAtLeast(22); prefs.edit().putInt("size", arSize).apply() }
-                DuaChip(p, "A+", false) { arSize = (arSize + 2).coerceAtMost(44); prefs.edit().putInt("size", arSize).apply() }
-            }
         }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 12.dp) { i ->
             val d = list[i]
@@ -304,6 +292,14 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int) {
                 p, d, translit, arSize, d.number in saved,
                 onSave = { saved = toggleSaved(context, d.number) },
             )
+        }
+        // the sheet opens from bottom right, as in the Quran: the duas of this category, the categories, saved, settings
+        Row(Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.End) {
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f))
+                    .semantics { contentDescription = "Duas, categories, saved and settings" }.clickable { sheet = true },
+                contentAlignment = Alignment.Center,
+            ) { Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.FORMAT_LIST_NUMBERED, on) } }
         }
         // the counter for a dua said several times, between Previous and Next
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
@@ -316,7 +312,17 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int) {
             DuaStep(p, "Next", true, pager.currentPage < list.size - 1) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
         }
     }
+    if (sheet) DuaSheet(
+        p, list, title, pager.currentPage, saved, translit, arSize,
+        onTranslit = { translit = it; prefs.edit().putBoolean("translit", it).apply() },
+        onSize = { arSize = it; prefs.edit().putInt("size", it).apply() },
+        onToggleSaved = { saved = toggleSaved(context, it) },
+        onJump = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } },
+        onSwitch = { l, t, i -> sheet = false; onSwitch(l, t, i) },
+        onClose = { sheet = false },
+    )
 }
+
 
 @Composable
 private fun DuaChip(p: Pal, label: String, selected: Boolean, onClick: () -> Unit) {

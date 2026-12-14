@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -87,7 +86,7 @@ fun ReaderHost(
             scope.launch { raw.animateTo(0f, tween(BACK_CANCEL_MS, easing = FastOutSlowInEasing)); dy = 0f; phase = BACK_IDLE }
         }
     }
-    val barHidden by remember { derivedStateOf { readerOpen && !(phase == BACK_COMMIT && settle.value >= 0.6f) } }
+    val barHidden = readerOpen && !(phase == BACK_COMMIT && settle.value >= 0.6f)
     LaunchedEffect(barHidden) { onBarHidden(barHidden) }
     LaunchedEffect(readerOpen) {
         if (readerOpen) { open.snapTo(0f); open.animateTo(1f, tween(BACK_COMMIT_MS, easing = BackEmphasizedEasing)) } else open.snapTo(0f)

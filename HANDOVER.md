@@ -108,3 +108,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Home: search (chapter, English, category), time-of-day card (morning before 12:00, evening from 15:00, simple hour windows), Saved duas row (prefs `dua`/`bm`), connected category rows. Reader: one dua per page, transliteration toggle and Arabic size (tune button), Save/Copy/Share, Previous/Next.
 - The counter is a free tap counter (hold to reset), not a target like 3/33: the dataset has no structured repeat counts. Counts reset when the reader closes.
 - Not compiled locally, not seen on a device.
+
+## 0.1.62 notes
+- Dua reader: bar now hides correctly (ReaderHost read `readerOpen` once inside `derivedStateOf`; now read directly). Settings moved out of the header into `DuaSheet.kt`, a bottom sheet like the Quran's (tabs: Duas list of the category, Categories, Saved, Settings), opened by the round list button bottom right. Switching category or opening a saved dua rebuilds the reader (`key(open)`), so the counters reset. Not compiled locally, not seen on a device.
