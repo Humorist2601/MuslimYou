@@ -123,3 +123,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Dua reader bar is 290 dp wide, centred (was full width); counter shows just the count and "tap" at zero.
 - Haptics in the Dua page: list button, Save/Copy/Share, category rows, and one tick each time a dua settles (swipe or Previous/Next); counter ticks as before, hold = stronger.
 - Dua Share works as in the Quran: tap shares the text, hold shares a picture made with ShareCard (no surah calligraphy; English as the translation; footer "name · Hisn al-Muslim N"). Long Arabic (e.g. Istikhara with its narration) shrinks to fit down to a minimum size and may still overflow: not seen. Not compiled locally.
+
+## 0.1.67 notes
+- Dua counter haptics: a crisp click (ContextClick) the moment the finger lands, a Confirm buzz on every 33rd count, LongPress on reset. Previously only a faint TextHandleMove on release. Not felt on a device yet.

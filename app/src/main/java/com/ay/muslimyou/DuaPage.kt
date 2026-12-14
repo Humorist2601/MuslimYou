@@ -305,7 +305,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                 DuaRound(p, null, "Previous dua", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 val n = current?.number ?: ""
                 Box(Modifier.weight(1f)) {
-                    DuaCounter(p, counts[n] ?: 0, onTap = { counts[n] = (counts[n] ?: 0) + 1; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
+                    DuaCounter(p, counts[n] ?: 0, onTap = { counts[n] = (counts[n] ?: 0) + 1 },
                         onReset = { counts[n] = 0 })
                 }
                 DuaRound(p, null, "Next dua", pager.currentPage < list.size - 1, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
@@ -352,10 +352,10 @@ private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Uni
         Modifier.fillMaxWidth().height(52.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(26.dp))
             .background(on.copy(alpha = 0.1f))
             .semantics { contentDescription = "Counter, $count. Tap to count, hold to reset" }
-            .pointerInput(Unit) {
+            .pointerInput(count) {
                 detectTapGestures(
-                    onPress = { pressed = true; tryAwaitRelease(); pressed = false },
-                    onTap = { onTap() },
+                    onPress = { pressed = true; haptic.performHapticFeedback(HapticFeedbackType.ContextClick); tryAwaitRelease(); pressed = false },
+                    onTap = { onTap(); if ((count + 1) % 33 == 0) haptic.performHapticFeedback(HapticFeedbackType.Confirm) },
                     onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onReset() },
                 )
             },
