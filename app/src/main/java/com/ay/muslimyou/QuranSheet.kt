@@ -57,6 +57,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -139,15 +140,9 @@ private fun SurahsTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
         else QuranData.surahs.indices.filter { qnorm(QuranData.surahs[it].en).contains(qnorm(q)) || QuranData.surahs[it].ar.contains(q) || "${it + 1}" == q }
     }
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp)) {
-            if (query.isEmpty()) Txt("Search the 114 surahs", 14, 500, mut)
-            BasicTextField(
-                value = query, onValueChange = { query = it }, singleLine = true,
-                textStyle = TextStyle(color = on, fontSize = 14.sp, fontFamily = Sans), cursorBrush = SolidColor(on),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+        // the same search box as the Quran page, compressed
+        ChipSearch(query, { query = it }, "Search the 114 surahs", p, compact = true) { shown.singleOrNull()?.let { onGo(QuranData.surahs[it].page) } }
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 20.dp)) {
             itemsIndexed(shown, key = { _, i -> i }) { _, i ->
                 val s = QuranData.surahs[i]
                 val cur = i == here
@@ -172,12 +167,15 @@ private fun SurahsTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
 private fun ParasTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     val here = remember(page) { QuranData.paraOfPage(page) }
+    // the paras run right to left (para 1 at the top right), as the Quran is read; each card keeps its own left-to-right text
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
     LazyVerticalGrid(
-        GridCells.Fixed(2), Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+        GridCells.Fixed(2), Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         gridItemsIndexed(QuranData.paras) { i, para ->
             val cur = i + 1 == here
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
             Column(
                 Modifier.clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri) else on.copy(alpha = 0.07f))
                     .clickable { onGo(para.page) }.padding(16.dp),
@@ -191,7 +189,9 @@ private fun ParasTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
                     style = TextStyle(color = if (cur) Color(p.onPri) else on, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.End),
                 )
             }
+            }
         }
+    }
     }
 }
 
@@ -207,7 +207,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(list) { _, pg ->
             val info = QuranData.pageInfo(pg)
             Row(
@@ -229,7 +229,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
 private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent: () -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Group("Page colour", p) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp)) {
                 QURAN_THEMES.forEachIndexed { i, name ->
@@ -363,7 +363,7 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
     val number = QuranData.ayahInSurah(ayah)
     val arabic = remember(ayah) { QuranData.ayahFull(ayah) }
     val tSize = listOf(16, 19, 23)[trans.coerceIn(0, 2)]
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt(QuranData.surahs[surah].en, 22, 700, on)
@@ -410,5 +410,15 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
             ActionTile(if (pageBookmarked) "Saved" else "Save page", pageBookmarked, p, Modifier.weight(1f), onToggleBookmark) { c -> drawMIcon(MIcon.BOOKMARK, c, pageBookmarked) }
         }
         Spacer(Modifier.height(14.dp))
+    }
+}
+
+/** The list fades into the sheet's own colour at its top and bottom (Brief You's S-curve, as on the home screen), so nothing is cut sharply. */
+internal fun Modifier.sheetFade(color: Color): Modifier = this.drawWithContent {
+    drawContent()
+    val fade = 18.dp.toPx()
+    drawRect(edgeFadeBrush(color, solidAtBottom = false, height = fade), size = androidx.compose.ui.geometry.Size(size.width, fade))
+    androidx.compose.ui.graphics.drawscope.translate(top = size.height - fade) {
+        drawRect(edgeFadeBrush(color, solidAtBottom = true, height = fade), size = androidx.compose.ui.geometry.Size(size.width, fade))
     }
 }

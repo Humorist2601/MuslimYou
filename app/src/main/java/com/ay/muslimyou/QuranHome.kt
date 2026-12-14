@@ -318,8 +318,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                         drawLine(on, Offset(size.width * 0.3f, size.height * 0.5f), Offset(size.width * 0.62f, size.height * 0.8f), 2.dp.toPx(), StrokeCap.Round)
                     }
                 }
-                Txt("Quran", 26, 700, on, Modifier.padding(start = 14.dp).weight(1f))
-                Text("القرآن الكريم", Modifier.padding(end = 8.dp), style = TextStyle(color = mut, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
+                Txt("Quran", 26, 700, on, Modifier.padding(start = if (onClose == null) 0.dp else 14.dp).weight(1f))
+                Text("القرآن الكريم", Modifier.padding(end = if (onClose == null) 12.dp else 8.dp), style = TextStyle(color = mut, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
             }
             if (!ready) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Txt("Opening the Quran…", 15, 500, mut) }
@@ -501,11 +501,17 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
     }
     // the press feel of Brief You's hero card: squeezes, corners tighten, the cookie turns one bump, the arrow leans forward
     val press = rememberPressFeel(rest = 36.dp, held = 20.dp, bumps = 9, squeezeTo = 0.98f)
+    // the chevron leans forward while the card is held (8 dp) and goes a little further when it opens
+    val go = remember { Animatable(0f) }
+    val goScope = rememberCoroutineScope()
     Box(
         with(press) { Modifier.padding(horizontal = 20.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
             .clip(RoundedCornerShape(press.corner))
             .background(Color(p.pri))
-            .clickable(interactionSource = press.interaction, indication = null) { onOpen(0) },
+            .clickable(interactionSource = press.interaction, indication = null) {
+                goScope.launch { go.animateTo(1f, tween(140)); go.animateTo(0f, tween(320)) }
+                onOpen(0)
+            },
     ) {
         // the surah's own calligraphy, large and faint, as the card's watermark
         Text(
@@ -532,7 +538,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
                         .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn; translationX = press.progress * 4.dp.toPx() }) {
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn; translationX = (press.progress * 8f + go.value * 8f) * density }) {
                         val c = Color(p.pri)
                         drawLine(c, Offset(size.width * 0.38f, size.height * 0.2f), Offset(size.width * 0.7f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.7f, size.height * 0.5f), Offset(size.width * 0.38f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
@@ -573,8 +579,10 @@ private fun ParaMap(p: Pal, on: Color, current: Int, onOpen: (Int) -> Unit) {
  * all with springs. A close button appears at the end once there is text.
  */
 @Composable
-private fun ChipSearch(value: String, onValue: (String) -> Unit, label: String, p: Pal, onGo: () -> Unit) {
+internal fun ChipSearch(value: String, onValue: (String) -> Unit, label: String, p: Pal, compact: Boolean = false, onGo: () -> Unit) {
     val on = Color(p.on)
+    // compact: the same search box, smaller, for the reader's sheet
+    val minH = if (compact) 46.dp else 60.dp
     var focused by remember { mutableStateOf(false) }
     val rise by animateFloatAsState(if (focused || value.isNotEmpty()) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f), label = "chipRise")
     val ring by animateColorAsState(if (focused) Color(p.pri) else on.copy(alpha = 0.38f), label = "chipRing")
@@ -585,16 +593,16 @@ private fun ChipSearch(value: String, onValue: (String) -> Unit, label: String, 
     var labelH by remember { mutableIntStateOf(0) }
     val shape = RoundedCornerShape(20.dp)
     Box(
-        Modifier.padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 8.dp).fillMaxWidth().heightIn(min = 60.dp)
+        Modifier.padding(horizontal = if (compact) 16.dp else 20.dp).padding(top = if (compact) 12.dp else 14.dp, bottom = if (compact) 6.dp else 8.dp).fillMaxWidth().heightIn(min = minH)
             .onSizeChanged { boxH = it.height }.background(on.copy(alpha = 0.07f), shape),
     ) {
         // the outline first, so the chip covers it
         Box(Modifier.matchParentSize().border(ringW, ring, shape))
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).padding(vertical = 18.dp)) {
+            Box(Modifier.weight(1f).padding(vertical = if (compact) 12.dp else 18.dp)) {
                 BasicTextField(
                     value = value, onValueChange = onValue, singleLine = true,
-                    textStyle = TextStyle(color = on, fontSize = 16.sp, fontFamily = Sans),
+                    textStyle = TextStyle(color = on, fontSize = if (compact) 14.sp else 16.sp, fontFamily = Sans),
                     cursorBrush = SolidColor(Color(p.pri)),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
                     keyboardActions = KeyboardActions(onGo = { onGo() }),
@@ -612,7 +620,7 @@ private fun ChipSearch(value: String, onValue: (String) -> Unit, label: String, 
         Box(
             Modifier.align(Alignment.TopStart)
                 .graphicsLayer {
-                    val restY = (boxH.coerceAtMost(60.dp.roundToPx()) - labelH) / 2f
+                    val restY = (boxH.coerceAtMost(minH.roundToPx()) - labelH) / 2f
                     val upY = -labelH * 0.75f / 2f
                     translationX = androidx.compose.ui.util.lerp(6.dp.toPx(), 14.dp.toPx(), rise)
                     translationY = androidx.compose.ui.util.lerp(restY, upY, rise)
@@ -626,7 +634,7 @@ private fun ChipSearch(value: String, onValue: (String) -> Unit, label: String, 
                 }
                 .padding(horizontal = 10.dp, vertical = 2.dp),
         ) {
-            Text(label, style = TextStyle(fontSize = 16.sp, fontFamily = Sans), color = androidx.compose.ui.graphics.lerp(Color(p.mut), chipFg, rise), maxLines = 1)
+            Text(label, style = TextStyle(fontSize = if (compact) 14.sp else 16.sp, fontFamily = Sans), color = androidx.compose.ui.graphics.lerp(Color(p.mut), chipFg, rise), maxLines = 1)
         }
     }
 }
