@@ -104,7 +104,7 @@ private class SheetReq(val tab: Int, val ayah: Int?)
 /** The reader: the 16-line IndoPak mushaf, swiped like a book (page 1 on the right). Touch an ayah for its sheet. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}) {
+fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage: (Int) -> Unit = {}) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(QuranData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -120,7 +120,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}) {
         }
         val prefs = remember { context.getSharedPreferences("quran", Context.MODE_PRIVATE) }
         val pager = rememberPagerState(initialPage = (if (startPage > 0) startPage else prefs.getInt("page", 1)).minus(1).coerceIn(0, QuranData.PAGES - 1)) { QuranData.PAGES }
-        LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { prefs.edit().putInt("page", it + 1).apply() } }
+        LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { prefs.edit().putInt("page", it + 1).apply(); onPage(it + 1) } }
         var sheet by remember { mutableStateOf<SheetReq?>(null) }
         var bookmarks by remember { mutableStateOf((prefs.getStringSet("bm", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()) }
         fun toggleBookmark(page: Int) {
@@ -178,11 +178,9 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}) {
                     )
                 }
             }
-            Box(
-                Modifier.fillMaxWidth().height(26.dp).semantics { contentDescription = "Open surahs, paras, bookmarks and settings" }
-                    .clickable { sheet = SheetReq(1, null) },
-                contentAlignment = Alignment.Center,
-            ) { Box(Modifier.width(44.dp).height(5.dp).clip(CircleShape).background(on.copy(alpha = 0.35f))) }
+            // a very slight progress line: one segment per para (as long as the para), filling from the right as the pages go, the para you are in a little thicker.
+            // It is also the way into the sheet (tap it, or swipe up anywhere), so there is no separate pill
+            ProgressStrip(shown, Color(p.pri), on, onClick = { sheet = SheetReq(1, null) })
         }
         sheet?.let { req ->
             QuranSheet(
@@ -425,5 +423,32 @@ internal fun LightStatusBar(light: Boolean) {
         val c = w?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
         c?.isAppearanceLightStatusBars = light
         onDispose { c?.isAppearanceLightStatusBars = false }
+    }
+}
+
+/** The Quran's progress as a slight line under the page: 30 segments, page 1 at the right (as the mushaf is read). */
+@Composable
+private fun ProgressStrip(page: Int, accent: Color, on: Color, onClick: () -> Unit) {
+    val paras = QuranData.paras
+    Canvas(
+        Modifier.fillMaxWidth().height(30.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 11.dp)
+            .semantics { contentDescription = "Quran progress. Open surahs, paras, bookmarks and settings" },
+    ) {
+        val total = QuranData.PAGES
+        val gap = 2.dp.toPx()
+        val w = size.width
+        for (i in paras.indices) {
+            val start = paras[i].page
+            val next = paras.getOrNull(i + 1)?.page ?: (total + 1)
+            val right = w - w * (start - 1) / total - gap / 2f
+            val left = w - w * (next - 1) / total + gap / 2f
+            val current = page in start until next
+            val th = (if (current) 4.dp else 2.dp).toPx()
+            val top = (size.height - th) / 2f
+            val r = androidx.compose.ui.geometry.CornerRadius(th / 2f)
+            drawRoundRect(on.copy(alpha = 0.12f), androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Size(right - left, th), r)
+            val done = when { page >= next -> 1f; current -> ((page - start + 1).toFloat() / (next - start)).coerceIn(0f, 1f); else -> 0f }
+            if (done > 0f) drawRoundRect(accent.copy(alpha = if (current) 0.95f else 0.55f), androidx.compose.ui.geometry.Offset(right - (right - left) * done, top), androidx.compose.ui.geometry.Size((right - left) * done, th), r)
+        }
     }
 }

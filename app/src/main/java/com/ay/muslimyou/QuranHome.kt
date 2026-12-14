@@ -139,6 +139,10 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     var reader by remember { mutableStateOf<Int?>(null) }
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
     val p = remember(base, theme) { quranPal(base, theme) }
+    // where you stopped, kept live: the reader reports each page as it settles, so the home's hero card is already right while the reader is
+    // still closing (read from the saved page only after the reader had gone, the old verse showed for a moment)
+    var lastPage by remember { mutableIntStateOf(quranPrefs(context).getInt("page", 1)) }
+    var recentTick by remember { mutableIntStateOf(0) }
     val leave = remember { Animatable(0f) }
     // the reader's back gesture, built from Brief You's BackPreview.kt (see BackPreview.kt)
     var phase by remember { mutableIntStateOf(BACK_IDLE) }
@@ -172,9 +176,10 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
             }
             releasedAt = raw.value
             settle.snapTo(0f)
+            // the recent list is brought up to date as you let go, not after the home has grown back
+            pushRecentPage(context, quranPrefs(context).getInt("page", 1)); recentTick++
             phase = BACK_COMMIT
             settle.animateTo(1f, tween(BACK_COMMIT_MS, easing = LinearEasing))
-            pushRecentPage(context, quranPrefs(context).getInt("page", 1))
             // the opening's state is cleared in the same step as the reader goes: left for the next frame, the home showed for one frame
             // shifted left and dimmed (seen in a recording)
             open.snapTo(0f)
@@ -238,7 +243,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                     if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
-            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader)
+            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader, lastPage, recentTick)
         }
         if (reader != null) {
             // the screen you leave: shrinks to 90%, slides right from the left edge, follows the finger; after you let go it grows back
@@ -256,7 +261,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                         shape = RoundedCornerShape(cornerDp); clip = true
                     }
                 },
-            ) { QuranReader(p, startPage = reader ?: 0, onTheme = { theme = it }) }
+            ) { QuranReader(p, startPage = reader ?: 0, onTheme = { theme = it }, onPage = { lastPage = it }) }
         }
     }
 }
@@ -288,7 +293,7 @@ private fun gotoFor(q: String): List<Goto> {
 private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
 @Composable
-private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, readerOpen: Int?) {
+private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, readerOpen: Int?, lastPage: Int, recentTick: Int) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(QuranData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -326,8 +331,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 return@Column
             }
             val prefs = remember(readerOpen) { quranPrefs(context) }
-            val last = remember(readerOpen) { prefs.getInt("page", 1).coerceIn(1, QuranData.PAGES) }
-            val recents = remember(readerOpen) { recentPages(context).filter { it != last }.take(6) }
+            val last = lastPage.coerceIn(1, QuranData.PAGES)
+            val recents = remember(readerOpen, recentTick) { recentPages(context).filter { it != last }.take(6) }
             val bookmarks = remember(readerOpen) { (prefs.getStringSet("bm", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.sorted() }
             var query by remember { mutableStateOf("") }
             var tab by remember { mutableStateOf(0) }

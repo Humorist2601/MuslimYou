@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -118,9 +119,17 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     // The countdown holds still until the sunrise pill / prayer card rises up to touch it, then morphs as the page keeps scrolling.
     var countdownBottom by remember { mutableStateOf(0f) }
     var sheetTop by remember { mutableStateOf(0f) }
+    // where the card's top edge is on screen: its rounded corners flatten as it meets the compact header, so no sky shows in the corners under it
+    var cardTop by remember { mutableStateOf(Float.MAX_VALUE / 4) }
     val gapPx = with(LocalDensity.current) { 6.dp.toPx() }
     val startPx = (sheetTop - countdownBottom - gapPx).coerceAtLeast(0f)
     val ff = ((scroll.value - startPx) / collapsePx).coerceIn(0f, 1f)
+    val barBottomPx = with(LocalDensity.current) { (statusTop + 60.dp).toPx() }
+    val cornerPx = with(LocalDensity.current) { 28.dp.toPx() }
+    val gapToBar = (cardTop - barBottomPx).coerceAtLeast(0f)
+    val cardCorner = with(LocalDensity.current) { gapToBar.coerceAtMost(cornerPx).toDp() }
+    // the sunrise chip fades before it reaches the header, so it never shows through behind the countdown
+    val chipFade = (gapToBar / with(LocalDensity.current) { 44.dp.toPx() }).coerceIn(0f, 1f)
     // Dark status bar icons when the compact header is a light colour.
     val view = LocalView.current
     val lightHeader = Color(p.bg).luminance() > 0.5f && ff > 0.5f
@@ -157,13 +166,14 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 listOf(
                     TimeChip(0, "Sunrise", m.day.sunrise.format(clock), Color(0xFFF1D9A8), m.day.sunrise.toInstant().toEpochMilli()),
                 ),
-                Modifier.padding(bottom = 8.dp).onGloballyPositioned { sheetTop = it.boundsInRoot().top + scroll.value },
+                Modifier.padding(bottom = 8.dp).graphicsLayer { alpha = chipFade }.onGloballyPositioned { sheetTop = it.boundsInRoot().top + scroll.value },
             )
         }
         // Prayer card, over the sky's lower edge
         Column(
             Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(Color(p.bg))
+                .onGloballyPositioned { cardTop = it.boundsInRoot().top }
+                .clip(RoundedCornerShape(topStart = cardCorner, topEnd = cardCorner)).background(Color(p.bg))
                 .padding(12.dp).navigationBarsPadding(),
         ) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(p.card)).padding(6.dp)) {
@@ -248,13 +258,13 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
             .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
         contentAlignment = Alignment.Center,
-    ) { SettingsIcon(lerp(white, Color(p.on), ff)) }
+    ) { val c = lerp(white, Color(p.on), ff); Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.TUNE, c) } }
     Box(
         Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp).size(44.dp)
             .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
             .semantics { contentDescription = "Qibla" }.clickable(onClick = onOpenQibla),
         contentAlignment = Alignment.Center,
-    ) { QiblaIcon(lerp(white, Color(p.on), ff), 22.dp) }
+    ) { val c = lerp(white, Color(p.on), ff); Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.EXPLORE, c) } }
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }
     TimeDetailOverlay(detail, p, detailProg) { detail = null }
