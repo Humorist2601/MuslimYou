@@ -60,6 +60,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +73,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.LinearEasing
 import kotlin.math.sign
 import kotlin.math.min
@@ -176,7 +179,15 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
         }
     }
     // the app's bar returns as the home grows back (when you let go), not after the reader has gone
-    LaunchedEffect(reader != null && phase != BACK_COMMIT) { onReader(reader != null && phase != BACK_COMMIT) }
+    // (it waits until the home has nearly grown back: before that the home is still off to the left and the bar would sit out of line with it)
+    val barHidden by remember { derivedStateOf { reader != null && !(phase == BACK_COMMIT && settle.value >= 0.6f) } }
+    LaunchedEffect(barHidden) { onReader(barHidden) }
+    // opening: the reverse of the back gesture's end. The home slips 96 dp left and dims; the reader comes in from 96 dp to the right,
+    // growing from 92% and fading in over the first quarter
+    val open = remember { Animatable(0f) }
+    LaunchedEffect(reader != null) {
+        if (reader != null) { open.snapTo(0f); open.animateTo(1f, tween(BACK_COMMIT_MS, easing = BackEmphasizedEasing)) } else open.snapTo(0f)
+    }
     PredictiveBackHandler(enabled = reader == null && !embedded) { events ->
         try {
             events.collect { leave.snapTo(it.progress) }
@@ -191,7 +202,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
             // the backdrop the two cards sit on, dimmed like the screen behind
             .drawBehind {
                 drawRect(Color(base.bg))
-                val a = backDim(phase, settle.value, dark)
+                val a = if (phase == BACK_IDLE) (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * open.value else backDim(phase, settle.value, dark)
                 if (a > 0f) drawRect(Color.Black, alpha = a)
             }
             .graphicsLayer {
@@ -209,21 +220,20 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                         val pl = backPlace(phase, true, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
                         scaleX = pl.scale; scaleY = pl.scale; translationX = pl.x; translationY = pl.y
                         shape = RoundedCornerShape(cornerDp); clip = true
+                    } else if (open.value > 0f) {
+                        translationX = -offsetPx * open.value
+                        shape = RoundedCornerShape(cornerDp); clip = true
                     }
                 }
                 .drawWithContent {
                     drawContent()
-                    val a = backDim(phase, settle.value, dark)
+                    val a = if (phase == BACK_IDLE) (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * open.value else backDim(phase, settle.value, dark)
                     if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
             QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader)
         }
-        AnimatedVisibility(
-            visible = reader != null,
-            enter = slideInHorizontally(tween(380, easing = FastOutSlowInEasing)) { it },
-            exit = ExitTransition.None,
-        ) {
+        if (reader != null) {
             // the screen you leave: shrinks to 90%, slides right from the left edge, follows the finger; after you let go it grows back
             // while sliding 96 dp further, and fades out within the first fifth
             Box(
@@ -231,6 +241,11 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                     if (phase != BACK_IDLE) {
                         val pl = backPlace(phase, false, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
                         scaleX = pl.scale; scaleY = pl.scale; translationX = pl.x; translationY = pl.y; alpha = pl.alpha
+                        shape = RoundedCornerShape(cornerDp); clip = true
+                    } else if (open.value < 1f) {
+                        val o = open.value
+                        val sc = 0.92f + 0.08f * o
+                        scaleX = sc; scaleY = sc; translationX = offsetPx * (1f - o); alpha = minOf(1f, o / 0.25f)
                         shape = RoundedCornerShape(cornerDp); clip = true
                     }
                 },
@@ -276,7 +291,16 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
     LightStatusBar(bg.luminance() > 0.5f)
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().zIndex(1f)
+                    .drawBehind {
+                        // the list fades in under the header (Brief You: 28 dp S-curve), drawn over the list
+                        val fade = 28.dp.toPx()
+                        translate(top = size.height) { drawRect(edgeFadeBrush(bg, solidAtBottom = false, height = fade), size = androidx.compose.ui.geometry.Size(size.width, fade)) }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (onClose == null) Spacer(Modifier.width(12.dp)) else Box(
                     Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f))
                         .semantics { contentDescription = "Back" }.clickable(onClick = onClose),

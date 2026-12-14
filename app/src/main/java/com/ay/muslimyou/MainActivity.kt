@@ -93,13 +93,13 @@ class MainActivity : ComponentActivity() {
                   }
                 }
                 // the lists fade into the screen's top and bottom edges, as in Brief You (not over the reader, which has its own strip)
-                androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage == 2, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
                     // one soft S-curve, solid at the very top and gone 64 dp below the status bar (Brief You's list fade)
                     Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = false)).windowInsetsPadding(WindowInsets.statusBars).height(64.dp))
                 }
-                androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                androidx.compose.animation.AnimatedVisibility(!readerOpen, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
                     // one soft S-curve behind the bar: no hard-edged slab, so the gesture line sits on a plain fade
-                    Box(Modifier.fillMaxWidth().height(150.dp).background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)))
+                    Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)).navigationBarsPadding().height(94.dp))
                 }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !readerOpen,
