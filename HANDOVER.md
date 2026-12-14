@@ -114,3 +114,7 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 
 ## 0.1.63 notes
 - Dua names: `DuaData.NAMES` maps Hisn numbers to the names people search by (Ayatul Kursi, Dua-e-Istikhara, Teen Qul, Sayyid-ul-Istighfar, Durood-e-Ibrahim, Iftar ki dua, Safar ki dua...). The first name replaces the chapter title as a dua's heading; search matches names ignoring spaces and dashes. The dua text is untouched. Some Pakistani versions differ from the Hisn one (Qunoot is "Allahumma ihdini", not the Hanafi "Allahumma inna nasta'inuka"; Iftar is the Hisn one, not "Allahumma inni laka sumtu"; Janaza is the Hisn adult dua): the name points to the nearest dua in this book. Names are my mapping, not checked by a person.
+
+## 0.1.64 notes
+- Dua reader redesigned (mockup "Dua reader redesign mockup.png"): Arabic defaults to 24 (was 28); the pink chapter pill became a plain heading (dua name, with the chapter under it when it has a common name); the card runs to the bottom edge and fades under one floating bar (list button, Previous, slim tap counter, Next in the accent colour). Not compiled locally, not seen on a device.
+- Open: dua 74 (Istikhara) and similar carry the hadith narration in the Arabic before the dua itself; splitting it needs a person to check, so it is not done.

@@ -266,7 +266,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     val prefs = remember { duaPrefs(context) }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     var translit by remember { mutableStateOf(prefs.getBoolean("translit", true)) }
-    var arSize by remember { mutableIntStateOf(prefs.getInt("size", 28)) }
+    var arSize by remember { mutableIntStateOf(prefs.getInt("size", 24)) }
     var sheet by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(savedNumbers(context)) }
     val pager = rememberPagerState(initialPage = start.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { list.size }
@@ -286,30 +286,27 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                 Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
         }
-        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), pageSpacing = 12.dp) { i ->
-            val d = list[i]
-            DuaCard(
-                p, d, translit, arSize, d.number in saved,
-                onSave = { saved = toggleSaved(context, d.number) },
-            )
-        }
-        // the sheet opens from bottom right, as in the Quran: the duas of this category, the categories, saved, settings
-        Row(Modifier.fillMaxWidth().padding(end = 12.dp), horizontalArrangement = Arrangement.End) {
-            Box(
-                Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f))
-                    .semantics { contentDescription = "Duas, categories, saved and settings" }.clickable { sheet = true },
-                contentAlignment = Alignment.Center,
-            ) { Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.FORMAT_LIST_NUMBERED, on) } }
-        }
-        // the counter for a dua said several times, between Previous and Next
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).navigationBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
-            DuaStep(p, "Previous", false, pager.currentPage > 0) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                val n = current?.number ?: ""
-                DuaCounter(p, counts[n] ?: 0, onTap = { counts[n] = (counts[n] ?: 0) + 1; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
-                    onReset = { counts[n] = 0 })
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i ->
+                val d = list[i]
+                DuaCard(p, d, translit, arSize, d.number in saved, onSave = { saved = toggleSaved(context, d.number) })
             }
-            DuaStep(p, "Next", true, pager.currentPage < list.size - 1) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
+            // the card runs to the bottom and fades under the controls
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
+            Row(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 14.dp)
+                    .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Duas, categories, saved and settings", true, false) { sheet = true }
+                DuaRound(p, null, "Previous dua", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
+                val n = current?.number ?: ""
+                Box(Modifier.weight(1f)) {
+                    DuaCounter(p, counts[n] ?: 0, onTap = { counts[n] = (counts[n] ?: 0) + 1; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
+                        onReset = { counts[n] = 0 })
+                }
+                DuaRound(p, null, "Next dua", pager.currentPage < list.size - 1, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
+            }
         }
     }
     if (sheet) DuaSheet(
@@ -324,36 +321,32 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
 }
 
 
+/** A round 52 dp button of the bar: Previous (chevron left) and Next (chevron right, accent) have no icon argument; dimmed at the ends. */
 @Composable
-private fun DuaChip(p: Pal, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, onClick: () -> Unit) {
     val on = Color(p.on)
-    val fill by animateColorAsState(if (selected) Color(p.pri) else on.copy(alpha = 0.08f), tween(200), label = "duaChip")
-    Box(Modifier.clip(RoundedCornerShape(50)).background(fill).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 9.dp)) {
-        Txt(label, 14, 600, if (selected) Color(p.onPri) else on)
+    val fg = if (primary) Color(p.onPri) else on
+    Box(
+        Modifier.size(52.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(CircleShape)
+            .background(if (primary) Color(p.pri) else on.copy(alpha = 0.1f))
+            .semantics { contentDescription = label }.clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (icon != null) Canvas(Modifier.size(24.dp)) { drawMIcon(icon, fg) }
+        else Canvas(Modifier.size(24.dp)) { if (primary) drawChevronRight(fg) else drawChevronLeft(fg) }
     }
 }
 
-/** Previous and Next: Next is the accent pill. Dimmed and inert at the ends. */
-@Composable
-private fun DuaStep(p: Pal, label: String, primary: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    val on = Color(p.on)
-    Box(
-        Modifier.graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(RoundedCornerShape(50))
-            .background(if (primary) Color(p.pri) else on.copy(alpha = 0.08f))
-            .clickable(enabled = enabled, onClick = onClick).padding(horizontal = 22.dp, vertical = 14.dp),
-    ) { Txt(label, 15, 600, if (primary) Color(p.onPri) else on) }
-}
-
-/** Tap to count up; hold to start again. A round button that squeezes as it is pressed. */
+/** Tap to count up; hold to start again. A slim pill that squeezes as it is pressed. */
 @Composable
 private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     var pressed by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(if (pressed) 0.9f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow), label = "counter")
-    Box(
-        Modifier.size(84.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape)
-            .background(on.copy(alpha = 0.08f))
+    val scale by animateFloatAsState(if (pressed) 0.95f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow), label = "counter")
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(26.dp))
+            .background(on.copy(alpha = 0.1f))
             .semantics { contentDescription = "Counter, $count. Tap to count, hold to reset" }
             .pointerInput(Unit) {
                 detectTapGestures(
@@ -362,12 +355,10 @@ private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Uni
                     onLongPress = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onReset() },
                 )
             },
-        contentAlignment = Alignment.Center,
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Txt("$count", 26, 700, on)
-            Txt(if (count == 0) "tap" else "hold to reset", if (count == 0) 12 else 10, 500, Color(p.mut))
-        }
+        Txt("$count", 22, 800, on)
+        Txt(if (count == 0) "tap to count" else "hold to reset", 13, 500, Color(p.mut), Modifier.padding(start = 10.dp))
     }
 }
 
@@ -376,38 +367,38 @@ private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Uni
 private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boolean, onSave: () -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(on.copy(alpha = 0.07f)).padding(22.dp)) {
-            Box(Modifier.clip(RoundedCornerShape(18.dp)).background(Color(p.pri)).padding(horizontal = 14.dp, vertical = 7.dp)) {
-                Txt(d.title, 13, 700, Color(p.onPri))
-            }
-            Text(
-                d.arabic, Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 6.dp),
-                style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
-            )
-            Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
-            d.blocks.forEach { b ->
-                when (b.kind) {
-                    't' -> if (translit) Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
-                    'n' -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
-                    else -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
-                }
-            }
-            Txt("Hisn al-Muslim ${d.number}", 13, 700, mut, Modifier.padding(top = 6.dp))
-            if (d.reference.isNotBlank()) Text(d.reference, Modifier.padding(top = 2.dp), style = TextStyle(color = mut, fontSize = 12.5.sp, lineHeight = 18.sp, fontFamily = Sans))
-            Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
-                DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }) {
-                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit)))
-                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-                }
-                DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }) {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit))
-                    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
+    ) {
+        Txt(d.title, 21, 700, on)
+        if (d.names.isNotEmpty()) Txt(d.chapter, 13, 500, mut, Modifier.padding(top = 2.dp))
+        Text(
+            d.arabic, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
+            style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+        )
+        Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+        d.blocks.forEach { b ->
+            when (b.kind) {
+                't' -> if (translit) Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
+                'n' -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
+                else -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
             }
         }
-        Spacer(Modifier.height(16.dp))
+        Txt("Hisn al-Muslim ${d.number}", 13, 700, mut, Modifier.padding(top = 6.dp))
+        if (d.reference.isNotBlank()) Text(d.reference, Modifier.padding(top = 2.dp), style = TextStyle(color = mut, fontSize = 12.5.sp, lineHeight = 18.sp, fontFamily = Sans))
+        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
+            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }) {
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit)))
+                Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+            }
+            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }) {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit))
+                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        }
     }
 }
 
