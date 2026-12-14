@@ -91,6 +91,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.PagerState
 import java.time.LocalDateTime
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -241,6 +242,7 @@ private fun DrawScope.drawChevronLeft(c: Color) {
 @Composable
 private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val on = Color(p.on)
+    val haptic = LocalHapticFeedback.current
     val big = 24.dp; val small = 6.dp
     val shape = RoundedCornerShape(
         topStart = if (first) big else small, topEnd = if (first) big else small,
@@ -248,7 +250,7 @@ private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Bool
     )
     Row(
         modifier.padding(horizontal = 20.dp).padding(top = if (first) 0.dp else 3.dp).fillMaxWidth().clip(shape)
-            .background(on.copy(alpha = 0.07f)).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
+            .background(on.copy(alpha = 0.07f)).clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
@@ -275,6 +277,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     val counts = remember { mutableStateMapOf<String, Int>() }
     val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val current = list.getOrNull(pager.currentPage)
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -294,7 +297,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
             // the card runs to the bottom and fades under the controls
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 14.dp)
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
                     .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -325,11 +328,12 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
 @Composable
 private fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, onClick: () -> Unit) {
     val on = Color(p.on)
+    val haptic = LocalHapticFeedback.current
     val fg = if (primary) Color(p.onPri) else on
     Box(
         Modifier.size(52.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(CircleShape)
             .background(if (primary) Color(p.pri) else on.copy(alpha = 0.1f))
-            .semantics { contentDescription = label }.clickable(enabled = enabled, onClick = onClick),
+            .semantics { contentDescription = label }.clickable(enabled = enabled) { if (icon != null) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) Canvas(Modifier.size(24.dp)) { drawMIcon(icon, fg) }
@@ -358,7 +362,7 @@ private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Uni
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
         Txt("$count", 22, 800, on)
-        Txt(if (count == 0) "tap to count" else "hold to reset", 13, 500, Color(p.mut), Modifier.padding(start = 10.dp))
+        if (count == 0) Txt("tap", 13, 500, Color(p.mut), Modifier.padding(start = 8.dp))
     }
 }
 
@@ -394,21 +398,31 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boole
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit)))
                 Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
             }
-            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }) {
+            // as in the Quran: tap shares the text, hold shares it as a picture
+            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit))
                 context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
+            }, {
+                val parts = listOf(ShareCard.Part(d.english.ifBlank { d.chapter }, false))
+                ShareCard.share(context, d.arabic, parts, "${d.title} · Hisn al-Muslim ${d.number}", null)
+            })
         }
     }
 }
 
 @Composable
-private fun DuaAction(p: Pal, label: String, active: Boolean, icon: DrawScope.(Color) -> Unit, onClick: () -> Unit) {
+private fun DuaAction(p: Pal, label: String, active: Boolean, icon: DrawScope.(Color) -> Unit, onClick: () -> Unit, onHold: (() -> Unit)? = null) {
     val on = Color(p.on)
+    val haptic = LocalHapticFeedback.current
     val fg = if (active) Color(p.onPri) else on
     Row(
         Modifier.clip(RoundedCornerShape(50)).background(if (active) Color(p.pri) else on.copy(alpha = 0.09f))
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
+            .pointerInput(onHold != null) {
+                detectTapGestures(
+                    onTap = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
+                    onLongPress = { if (onHold != null) { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onHold() } },
+                )
+            }.padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Canvas(Modifier.size(18.dp)) { icon(this, fg) }
