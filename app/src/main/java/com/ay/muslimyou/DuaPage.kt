@@ -394,10 +394,10 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boole
         if (d.reference.isNotBlank()) Text(d.reference, Modifier.padding(top = 2.dp), style = TextStyle(color = mut, fontSize = 12.5.sp, lineHeight = 18.sp, fontFamily = Sans))
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
-            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }) {
+            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
                 (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit)))
                 Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-            }
+            })
             // as in the Quran: tap shares the text, hold shares it as a picture
             DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit))
