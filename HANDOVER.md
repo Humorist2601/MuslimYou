@@ -65,3 +65,9 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Quran rows scale only by width (a tall word used to shrink its whole row). Pages 1 and 2 (Al-Fatihah, the start of Al-Baqarah) keep natural word gaps and centred rows, as in the reference app. The circle that ends an ayah is glued (2 dp) to the word after it and takes no part in the spreading; Al-Fatihah's banner also carries the Bismillah calligraphy.
 - A quarter's sign (¼ ½ ¾) is drawn small and green above the ayah circle (MushafRow), in place of the circle's own small mark (ruku ع, U+08D6, or stop sign, U+06D9, stripped in QuranData.lines).
 - The Quran page colour setting applies only inside the reader (and its sheet); the Quran home page always uses the app's colours.
+
+## Bar, search and lists (0.1.47 work)
+- The bottom bar (NavBar.kt) is a port of Brief You's BriefFilterBar: the pill follows swipes, can be dragged along the bar with ticks, wobbles when it settles, names grow as the pill nears, icons turn outline to filled, and the row is drawn twice (bar colours and pill colours clipped to the pill). Icons are Material Symbols paths (MIcon.MOSQUE, MENU_BOOK, ARTICLE). NavPill.kt is Trainable's movement maths via Brief You and is GPL-3.0: fine for a private app, but Muslim You must be GPL-3.0 if it is ever shared.
+- The Quran search is Brief You's text field style (ChipSearch in QuranHome.kt): tonal rounded box, label that rises onto the top edge as an accent chip, springs on the outline.
+- Surah and para lists are rounded tiles (ListTile) with a number badge, detail line and calligraphy; the one you are reading is tinted.
+- The reader keeps the app's accent in every page colour (quranPal only changes the page, text and container colours). The strip above the page is 28 dp (names, then 6 dp of air) and its page number is in the app's sans.

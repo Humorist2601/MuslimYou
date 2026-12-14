@@ -236,34 +236,3 @@ private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
         }
     }
 }
-
-/** The floating bar: Namaz, Quran and Hadith. The chosen one is an accent pill with its name and follows the swipe between the pages. */
-val BAR_TABS = listOf(Tab.Home, Tab.Quran, Tab.Hadith)
-
-@Composable
-fun FloatingBar(p: Pal, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(CircleShape).background(Color(p.card)).border(1.dp, Color(p.on).copy(alpha = 0.08f), CircleShape).padding(6.dp)
-            .animateContentSize(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        BAR_TABS.forEachIndexed { i, tab ->
-            val selected = i == selectedIndex
-            val fill by animateColorAsState(if (selected) Color(p.pri) else Color.Transparent, label = "tabFill")
-            Row(
-                Modifier.height(48.dp).clip(CircleShape)
-                    .background(fill)
-                    .semantics { contentDescription = tab.label }
-                    .clickable { onSelect(i) }
-                    .padding(horizontal = if (selected) 18.dp else 16.dp)
-                    .animateContentSize(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TabIcon(tab, Color(if (selected) p.onPri else p.on))
-                if (selected) Txt(tab.label, 15, 700, Color(p.onPri))
-            }
-        }
-    }
-}

@@ -192,7 +192,7 @@ private fun MushafPage(
     BoxWithConstraints(modifier.padding(horizontal = 4.dp)) {
         val avail = max(maxHeight.value, 200f)
         // sixteen rows share what is left after the top strip, the sixteen rule lines and a little spare
-        val rowH = max((avail - 22f - 16f - 2f) / 16f, 10f).dp
+        val rowH = max((avail - 28f - 16f - 2f) / 16f, 10f).dp
         Column(Modifier.fillMaxWidth()) {
             TopStrip(page, on, bookmarked, onToggleBookmark)
             lines.forEachIndexed { idx, l ->
@@ -230,7 +230,8 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
         color = on, fontSize = spOf(13f), fontFamily = IndoPak, textDirection = TextDirection.Rtl,
         lineHeight = spOf(20f), lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
-    Row(Modifier.fillMaxWidth().height(22.dp), verticalAlignment = Alignment.CenterVertically) {
+    // 28 dp: the 22 dp of the names and 6 dp of air above the first rule line
+    Row(Modifier.fillMaxWidth().height(28.dp).padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Spacer(Modifier.width(4.dp))
         Text(QuranData.surahs[QuranData.lastSurahOfPage(page)].ar, style = small, maxLines = 1)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
@@ -245,7 +246,7 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
         Text(
             page.toString(),
             Modifier.clickable(onClick = onToggle).padding(horizontal = 6.dp),
-            style = TextStyle(color = on, fontSize = spOf(13f), lineHeight = spOf(20f)),
+            style = TextStyle(color = on, fontSize = spOf(13f), lineHeight = spOf(20f), fontFamily = Sans),
         )
         Spacer(Modifier.weight(1f))
         Text(QuranData.paras[QuranData.paraOfPage(page) - 1].name, style = small, maxLines = 1)

@@ -71,8 +71,6 @@ class MainActivity : ComponentActivity() {
             val pager = androidx.compose.foundation.pager.rememberPagerState { BAR_TABS.size }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-            val near = (pager.currentPage + pager.currentPageOffsetFraction).let { Math.round(it) }.coerceIn(0, BAR_TABS.size - 1)
-            androidx.compose.runtime.LaunchedEffect(near) { if (near != 0 || pager.currentPage != 0) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.SegmentTick) }
             androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
             Box(Modifier.fillMaxSize()) {
                 androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !readerOpen) { page ->
@@ -88,7 +86,7 @@ class MainActivity : ComponentActivity() {
                     enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
                     exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it },
                 ) {
-                    FloatingBar(pal, near, { i -> scope.launch { pager.animateScrollToPage(i) } }, Modifier.navigationBarsPadding().padding(bottom = 12.dp))
+                    FloatingBar(pal, pager, { i -> scope.launch { pager.animateScrollToPage(i) } }, Modifier.navigationBarsPadding().padding(bottom = 16.dp))
                 }
             }
             if (showQibla) QiblaSheet(settings, pal) { showQibla = false }

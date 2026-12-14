@@ -54,6 +54,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -100,13 +104,13 @@ fun quranSwatch(theme: Int): Long = when (theme) {
     1 -> 0xFFF7F0DC; 2 -> 0xFFFFFFFF; 3 -> 0xFFEAD9B5; 4 -> 0xFF0A2A22; 5 -> 0xFF000000; else -> 0xFF0A2A22
 }
 
-/** The page colours of the Quran: the app's own, or a fixed set for reading (cream, paper, sepia, forest, AMOLED). */
+/** The page colours of the Quran: the app's own, or a fixed set for reading (cream, paper, sepia, forest, AMOLED). The accent is always the app's. */
 fun quranPal(base: Pal, theme: Int): Pal = when (theme) {
-    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF7F0DC, 0xFFEFE6CC, 0xFF2B2418, 0xFF7A6F58, 0xFF2F6F54, 0xFFFFFFFF, 0xFFE6DDC0, 0xFF2B2418)
-    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFFFFFFF, 0xFFF3F3F3, 0xFF1B1B1B, 0xFF6B6B6B, 0xFF1F6F54, 0xFFFFFFFF, 0xFFEAF2EE, 0xFF16352A)
-    3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, 0xFF8A5A2B, 0xFFFFFFFF, 0xFFDCC79B, 0xFF3B2A14)
-    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF0A2A22, 0xFF12382E, 0xFFDDF1E6, 0xFF8FB5A3, 0xFF5BA68C, 0xFF04241A, 0xFF1E4A3C, 0xFFCDEFDF)
-    5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, 0xFF5BA68C, 0xFF04241A, 0xFF14211C, 0xFFCDEFDF)
+    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF7F0DC, 0xFFEFE6CC, 0xFF2B2418, 0xFF7A6F58, base.pri, base.onPri, 0xFFE6DDC0, 0xFF2B2418)
+    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFFFFFFF, 0xFFF3F3F3, 0xFF1B1B1B, 0xFF6B6B6B, base.pri, base.onPri, 0xFFEAF2EE, 0xFF16352A)
+    3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, base.pri, base.onPri, 0xFFDCC79B, 0xFF3B2A14)
+    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF0A2A22, 0xFF12382E, 0xFFDDF1E6, 0xFF8FB5A3, base.pri, base.onPri, 0xFF1E4A3C, 0xFFCDEFDF)
+    5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, base.pri, base.onPri, 0xFF14211C, 0xFFCDEFDF)
     else -> base
 }
 
@@ -254,38 +258,10 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             }
 
             val showHome = q.isEmpty()
-            var focused by remember { mutableStateOf(false) }
-            val fieldFill by animateColorAsState(on.copy(alpha = if (focused) 0.14f else 0.08f), tween(200), label = "fieldFill")
-            val fieldRing by animateColorAsState(if (focused) Color(p.pri) else Color.Transparent, tween(200), label = "fieldRing")
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = (28 + bottomPad).dp)) {
                 item(key = "search") {
-                    Row(
-                        Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
-                            .background(fieldFill).border(2.dp, fieldRing, RoundedCornerShape(28.dp)).padding(start = 18.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SEARCH, if (focused) Color(p.pri) else mut) }
-                        Box(Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 11.dp)) {
-                            androidx.compose.animation.AnimatedVisibility(query.isEmpty(), enter = fadeIn(tween(150)), exit = fadeOut(tween(100))) {
-                                Txt("Go to a surah, a page, or 2:255", 15, 500, mut)
-                            }
-                            BasicTextField(
-                                value = query, onValueChange = { query = it }, singleLine = true,
-                                textStyle = TextStyle(color = on, fontSize = 15.sp, fontFamily = Sans),
-                                cursorBrush = SolidColor(on),
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                                keyboardActions = KeyboardActions(onGo = {
-                                    (goto.firstOrNull()?.page ?: found.singleOrNull()?.let { QuranData.surahs[it].page })?.let(onOpen)
-                                }),
-                                modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-                            )
-                        }
-                        androidx.compose.animation.AnimatedVisibility(query.isNotEmpty(), enter = fadeIn(tween(150)) + scaleIn(tween(200)), exit = fadeOut(tween(100)) + scaleOut(tween(150))) {
-                            Box(
-                                Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Clear" }.clickable { query = "" },
-                                contentAlignment = Alignment.Center,
-                            ) { Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.CLOSE, on) } }
-                        }
+                    ChipSearch(query, { query = it }, "Go to a surah, a page, or 2:255", p) {
+                        (goto.firstOrNull()?.page ?: found.singleOrNull()?.let { QuranData.surahs[it].page })?.let(onOpen)
                     }
                 }
                 // the home sections fold away while you type, and unfold when the box is empty again
@@ -357,29 +333,50 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 if (q.isNotEmpty() || tab == 0) {
                     itemsIndexed(found, key = { _, i -> "s$i" }) { _, i ->
                         val s = QuranData.surahs[i]
-                        Row(Modifier.animateItem().fillMaxWidth().clickable { onOpen(s.page) }.padding(horizontal = 24.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Txt("${i + 1}", 14, 600, mut, Modifier.width(36.dp))
-                            Column(Modifier.weight(1f)) {
-                                Txt(s.en, 16, 600, on)
-                                Txt("${s.count} ayahs · page ${s.page}", 12, 500, mut)
-                            }
-                            Text(String(intArrayOf(s.glyph, 0xE903), 0, 2), style = TextStyle(color = on, fontSize = 22.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl))
+                        ListTile(
+                            p, i + 1, s.en, "${s.count} ayahs · page ${s.page} · para ${QuranData.paraOfPage(s.page)}", i == info.first,
+                            Modifier.animateItem(), { onOpen(s.page) },
+                        ) {
+                            Text(String(intArrayOf(s.glyph, 0xE903), 0, 2), style = TextStyle(color = on, fontSize = 24.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl))
                         }
                     }
                 } else {
                     itemsIndexed(QuranData.paras, key = { i, _ -> "p$i" }) { i, para ->
-                        Row(Modifier.animateItem().fillMaxWidth().clickable { onOpen(para.page) }.padding(horizontal = 24.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Txt("${i + 1}", 14, 600, mut, Modifier.width(36.dp))
-                            Column(Modifier.weight(1f)) {
-                                Txt("Para ${i + 1}", 16, 600, on)
-                                Txt("page ${para.page}", 12, 500, mut)
-                            }
+                        ListTile(
+                            p, i + 1, "Para ${i + 1}", "${QuranData.surahs[QuranData.pageInfo(para.page).first].en} · page ${para.page}", i + 1 == info.second,
+                            Modifier.animateItem(), { onOpen(para.page) },
+                        ) {
                             Text(para.name, style = TextStyle(color = on, fontSize = 20.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * One surah or para in the lists: its own rounded tile with the number in an accent badge, the name and a line of detail, and the
+ * name in calligraphy at the end. The one you are reading is tinted in the accent.
+ */
+@Composable
+private fun ListTile(p: Pal, number: Int, title: String, sub: String, current: Boolean, modifier: Modifier, onClick: () -> Unit, end: @Composable () -> Unit) {
+    val on = Color(p.on)
+    val fill by animateColorAsState(if (current) Color(p.pri).copy(alpha = 0.18f) else on.copy(alpha = 0.06f), tween(200), label = "tileFill")
+    Row(
+        modifier.padding(horizontal = 20.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(fill)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (current) Color(p.pri) else Color(p.pri).copy(alpha = 0.14f)),
+            contentAlignment = Alignment.Center,
+        ) { Txt("$number", 15, 700, if (current) Color(p.onPri) else Color(p.pri)) }
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Txt(title, 16, 700, on)
+            Txt(sub, 12, 500, Color(p.mut), Modifier.padding(top = 1.dp))
+        }
+        end()
     }
 }
 
@@ -466,6 +463,70 @@ private fun ParaMap(p: Pal, on: Color, current: Int, onOpen: (Int) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) { Txt("$n", 11, 700, if (n == current) onPri else on.copy(alpha = if (n < current) 0.85f else 0.55f)) }
             }
+        }
+    }
+}
+
+/**
+ * The search box, as in Brief You's text fields: a tonal rounded box with an outline, whose hint is the label. When you focus the box
+ * or type, the label rises onto the top edge as a small chip (the accent while focused) and the outline thickens and takes the accent,
+ * all with springs. A close button appears at the end once there is text.
+ */
+@Composable
+private fun ChipSearch(value: String, onValue: (String) -> Unit, label: String, p: Pal, onGo: () -> Unit) {
+    val on = Color(p.on)
+    var focused by remember { mutableStateOf(false) }
+    val rise by animateFloatAsState(if (focused || value.isNotEmpty()) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f), label = "chipRise")
+    val ring by animateColorAsState(if (focused) Color(p.pri) else on.copy(alpha = 0.38f), label = "chipRing")
+    val ringW by androidx.compose.animation.core.animateDpAsState(if (focused) 2.5.dp else 1.dp, label = "chipRingW")
+    val chipBg by animateColorAsState(if (focused) Color(p.pri) else on.copy(alpha = 0.16f).compositeOver(Color(p.bg)), label = "chipBg")
+    val chipFg by animateColorAsState(if (focused) Color(p.onPri) else Color(p.mut), label = "chipFg")
+    var boxH by remember { mutableIntStateOf(0) }
+    var labelH by remember { mutableIntStateOf(0) }
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        Modifier.padding(horizontal = 20.dp).padding(top = 14.dp, bottom = 8.dp).fillMaxWidth().heightIn(min = 60.dp)
+            .onSizeChanged { boxH = it.height }.background(on.copy(alpha = 0.07f), shape),
+    ) {
+        // the outline first, so the chip covers it
+        Box(Modifier.matchParentSize().border(ringW, ring, shape))
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f).padding(vertical = 18.dp)) {
+                BasicTextField(
+                    value = value, onValueChange = onValue, singleLine = true,
+                    textStyle = TextStyle(color = on, fontSize = 16.sp, fontFamily = Sans),
+                    cursorBrush = SolidColor(Color(p.pri)),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(onGo = { onGo() }),
+                    modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                )
+            }
+            androidx.compose.animation.AnimatedVisibility(value.isNotEmpty(), enter = fadeIn(tween(150)) + scaleIn(tween(200)), exit = fadeOut(tween(100)) + scaleOut(tween(150))) {
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = "Clear" }.clickable { onValue("") },
+                    contentAlignment = Alignment.Center,
+                ) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.CLOSE, Color(p.mut)) } }
+            }
+        }
+        // the label: a hint in the box until it rises onto the edge as a chip
+        Box(
+            Modifier.align(Alignment.TopStart)
+                .graphicsLayer {
+                    val restY = (boxH.coerceAtMost(60.dp.roundToPx()) - labelH) / 2f
+                    val upY = -labelH * 0.75f / 2f
+                    translationX = androidx.compose.ui.util.lerp(6.dp.toPx(), 14.dp.toPx(), rise)
+                    translationY = androidx.compose.ui.util.lerp(restY, upY, rise)
+                    scaleX = androidx.compose.ui.util.lerp(1f, 0.75f, rise)
+                    scaleY = scaleX
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f)
+                }
+                .onSizeChanged { labelH = it.height }
+                .drawBehind {
+                    drawRoundRect(chipBg.copy(alpha = chipBg.alpha * rise), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2f))
+                }
+                .padding(horizontal = 10.dp, vertical = 2.dp),
+        ) {
+            Text(label, style = TextStyle(fontSize = 16.sp, fontFamily = Sans), color = androidx.compose.ui.graphics.lerp(Color(p.mut), chipFg, rise), maxLines = 1)
         }
     }
 }

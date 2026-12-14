@@ -53,3 +53,6 @@
 - Where a ruku end is also a quarter, the quarter sign replaces the ruku ع
 - Home is now a rail of three pages (Namaz, Quran, Hadith) you swipe between; the floating bar follows your finger
 - Quran rows no longer stop short when a word has tall marks; pages 1 and 2 are centred at natural width like the reference; ayah circles sit against the next word; Al-Fatihah's banner has the Bismillah
+- Bottom bar works like Brief You's: drag the pill along it, it wobbles and ticks, names grow as it arrives
+- Quran search box like Brief You's text fields; surah and para lists as tiles with the current one tinted
+- Reader uses the app's accent in every page colour; the page number is in the app font and the names sit clear of the first line
