@@ -1,6 +1,10 @@
 # Features
 
 ## Done
+- Back gesture in the Quran reader like Brief You / Android's own: the page shrinks to 90%, follows the finger, rounded corners, the Quran home sits behind (smaller, dimmed) and grows back on release
+- Quran sheet bar uses the same pill bar as the bottom bar (drag, wobble, outline-to-filled icons)
+- Top and bottom fade on the Quran and Hadith pages (Brief You's S-curve)
+- Quarter signs in Google Sans; page number centred on the strip
 - Prayer times worked out on the phone (no internet): Fajr, Dhuhr, Asr, Maghrib, Isha, sunrise
 - Countdown to the next prayer or sunrise, with "Now" and "Next" on the five tiles
 - Makruh chip during the three makruh windows (sunrise, noon, sunset), margins adjustable

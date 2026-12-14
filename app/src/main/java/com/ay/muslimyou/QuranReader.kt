@@ -231,10 +231,11 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
         lineHeight = spOf(20f), lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
     // 28 dp: the 22 dp of the names and 6 dp of air above the first rule line
-    Row(Modifier.fillMaxWidth().height(28.dp).padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Spacer(Modifier.width(4.dp))
-        Text(QuranData.surahs[QuranData.lastSurahOfPage(page)].ar, style = small, maxLines = 1)
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+    // the page number is centred on the whole strip (not in what the two names leave), on the names' own line
+    Box(Modifier.fillMaxWidth().height(28.dp).padding(bottom = 6.dp)) {
+        Text(QuranData.surahs[QuranData.lastSurahOfPage(page)].ar, Modifier.align(Alignment.CenterStart).padding(start = 4.dp), style = small, maxLines = 1)
+        Text(QuranData.paras[QuranData.paraOfPage(page) - 1].name, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp), style = small, maxLines = 1)
+        Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
             if (bookmarked) Canvas(Modifier.size(14.dp)) {
                 val w = size.width; val h = size.height
                 drawPath(
@@ -242,15 +243,15 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
                     Color(0xFFFF9800),
                 )
             }
+            Text(
+                page.toString(),
+                Modifier.clickable(onClick = onToggle).padding(horizontal = 6.dp).offset(y = 3.dp),
+                style = TextStyle(
+                    color = on, fontSize = spOf(13f), fontFamily = Sans, lineHeight = spOf(20f),
+                    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+                ),
+            )
         }
-        Text(
-            page.toString(),
-            Modifier.clickable(onClick = onToggle).padding(horizontal = 6.dp),
-            style = TextStyle(color = on, fontSize = spOf(13f), lineHeight = spOf(20f), fontFamily = Sans),
-        )
-        Spacer(Modifier.weight(1f))
-        Text(QuranData.paras[QuranData.paraOfPage(page) - 1].name, style = small, maxLines = 1)
-        Spacer(Modifier.width(4.dp))
     }
 }
 
@@ -320,7 +321,7 @@ private fun MushafRow(
                             w.portion, Modifier.align(Alignment.Center).offset(y = (-fontDp * 0.46f).dp),
                             style = TextStyle(
                                 color = if (!marks) color else if (dark) Color(0xFF9CCC65) else Color(0xFF2E7D32),
-                                fontSize = spOf(fontDp * 0.5f), fontWeight = FontWeight.Bold, lineHeight = spOf(fontDp * 0.6f),
+                                fontSize = spOf(fontDp * 0.5f), fontFamily = Sans, fontWeight = FontWeight.Bold, lineHeight = spOf(fontDp * 0.6f),
                             ),
                             maxLines = 1, softWrap = false,
                         )

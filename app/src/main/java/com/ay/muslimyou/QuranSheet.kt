@@ -109,40 +109,17 @@ internal fun QuranSheet(
                     else -> SettingsTab(p, opts, onOpts, onClearRecent)
                 }
             }
-            TabBar(p, tab) { tab = it }
-        }
-    }
-}
-
-/** The bar: one round icon for each place; the chosen one grows into a pill that carries its name. */
-@Composable
-private fun TabBar(p: Pal, tab: Int, onTab: (Int) -> Unit) {
-    val on = Color(p.on)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp).clip(RoundedCornerShape(32.dp)).background(on.copy(alpha = 0.08f)).padding(5.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        TABS.forEachIndexed { i, label ->
-            val sel = tab == i
-            val w by animateFloatAsState(if (sel) 2.4f else 1f, tween(300), label = "tabWidth")
-            val bg by animateColorAsState(if (sel) Color(p.pri) else Color.Transparent, tween(250), label = "tabFill")
-            val fg = if (sel) Color(p.onPri) else on.copy(alpha = 0.75f)
-            Row(
-                Modifier.weight(w).height(48.dp).clip(RoundedCornerShape(26.dp)).background(bg)
-                    .semantics { contentDescription = label }.clickable { onTab(i) },
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Canvas(Modifier.size(24.dp)) { tabIcon(i, fg, sel) }
-                if (sel) Txt(label, 13, 700, fg, Modifier.padding(start = 7.dp))
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                PillBar(p, SHEET_ITEMS, tab, null) { tab = it }
             }
         }
     }
 }
 
-private fun DrawScope.tabIcon(i: Int, c: Color, filled: Boolean) {
-    val icon = when (i) { 0 -> MIcon.MENU_BOOK; 1 -> MIcon.FORMAT_LIST_NUMBERED; 2 -> MIcon.GRID_VIEW; 3 -> MIcon.BOOKMARK; else -> MIcon.TUNE }
-    drawMIcon(icon, c, filled)
-}
+private val SHEET_ITEMS = listOf(
+    BarItem("Ayah", MIcon.MENU_BOOK), BarItem("Surahs", MIcon.FORMAT_LIST_NUMBERED), BarItem("Paras", MIcon.GRID_VIEW),
+    BarItem("Saved", MIcon.BOOKMARK), BarItem("Settings", MIcon.TUNE),
+)
 
 @Composable
 private fun NumberBadge(n: Int, on: Color, lit: Color? = null, onLit: Color = Color.Unspecified) {

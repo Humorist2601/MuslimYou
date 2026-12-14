@@ -71,3 +71,11 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - The Quran search is Brief You's text field style (ChipSearch in QuranHome.kt): tonal rounded box, label that rises onto the top edge as an accent chip, springs on the outline.
 - Surah and para lists are rounded tiles (ListTile) with a number badge, detail line and calligraphy; the one you are reading is tinted.
 - The reader keeps the app's accent in every page colour (quranPal only changes the page, text and container colours). The strip above the page is 28 dp (names, then 6 dp of air) and its page number is in the app's sans.
+
+
+## 0.1.48 notes
+- `BackPreview.kt`: back gesture constants/easings from Brief You; `QuranSection` drives reader and home layers from `phase/prog/settle`.
+- `PillBar` (NavBar.kt) is the generic bar; `FloatingBar` wraps it with the pager, `QuranSheet` uses it with `pagerState = null`.
+- `EdgeFade.kt`: S-curve brush; fades are overlays in MainActivity, hidden on the Namaz page and in the reader.
+- Pager keeps all 3 pages composed (`beyondViewportPageCount = 2`) with a `pal.bg` background: fixes the black flash returning to Namaz.
+- Nothing compiled locally; CI only.

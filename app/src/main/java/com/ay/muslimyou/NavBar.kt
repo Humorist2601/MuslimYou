@@ -77,12 +77,24 @@ private val BarHeight = 64.dp
 
 private val Tab.mIcon: MIcon get() = when (this) { Tab.Home -> MIcon.MOSQUE; Tab.Quran -> MIcon.MENU_BOOK; else -> MIcon.ARTICLE }
 
+/** One place on a bar: its name and its icon (drawn outline, and filled when the pill is on it). */
+class BarItem(val label: String, val icon: MIcon)
+
+private val APP_ITEMS = BAR_TABS.map { BarItem(it.label, it.mIcon) }
+
 @Composable
-fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
+    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier)
+
+/**
+ * The bar itself, for any set of places. With a [pagerState] the pill also follows the pages while they are swiped; without one (the
+ * Quran sheet's bar) the pill only moves by tap or drag, and [chosen] is the place showing.
+ */
+@Composable
+fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val view = LocalView.current
-    val items = BAR_TABS
     val count = items.size
-    val selected = pagerState.currentPage.coerceIn(0, count - 1)
+    val selected = chosen.coerceIn(0, count - 1)
     val geometry = remember { BarGeometry(count) }
     val interactions = remember { List(count) { MutableInteractionSource() } }
     val scope = rememberCoroutineScope()
@@ -91,13 +103,15 @@ fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifie
     var dragging by remember { mutableStateOf(false) }
     // a page chosen on the bar (a tap, or a drag let go) moves the pill by itself and the pages then slide to it; only a swipe of the pages drives the pill
     var chosenOnBar by remember { mutableStateOf(false) }
-    val pagerDragged = pagerState.interactionSource.collectIsDraggedAsState().value
+    val pagerDragged = pagerState?.interactionSource?.collectIsDraggedAsState()?.value ?: false
+    val pagerScrolling = pagerState?.isScrollInProgress ?: false
     LaunchedEffect(pagerDragged) { if (pagerDragged) chosenOnBar = false }
-    LaunchedEffect(pagerState.isScrollInProgress) { if (!pagerState.isScrollInProgress) chosenOnBar = false }
+    LaunchedEffect(pagerScrolling) { if (!pagerScrolling) chosenOnBar = false }
     var dragPosition by remember { mutableFloatStateOf(selected.toFloat()) }
     val settle = remember { Animatable(selected.toFloat()) }
-    fun pagerPosition(): Float = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, (count - 1).toFloat())
-    fun followsPages(): Boolean = pagerState.isScrollInProgress && !chosenOnBar && !dragging
+    fun pagerPosition(): Float =
+        if (pagerState == null) selected.toFloat() else (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, (count - 1).toFloat())
+    fun followsPages(): Boolean = pagerState != null && pagerState.isScrollInProgress && !chosenOnBar && !dragging
     val following = followsPages()
     // the pill's three sources (a finger, the pages, the settling spring) must agree at every hand-over, or the pill jumps
     LaunchedEffect(following) {
@@ -181,9 +195,9 @@ fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifie
             },
     ) {
         BarRow(geometry = geometry) {
-            items.forEachIndexed { index, tab ->
+            items.forEachIndexed { index, item ->
                 BarButton(
-                    tab = tab, p = p, selected = index == shownIndex, onPill = false,
+                    item = item, p = p, selected = index == shownIndex, onPill = false,
                     amount = { NavPillMath.proximity(position(), index) }, interaction = interactions[index],
                 ) {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
@@ -217,9 +231,9 @@ fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifie
                 }
             },
         ) {
-            items.forEachIndexed { index, tab ->
+            items.forEachIndexed { index, item ->
                 BarButton(
-                    tab = tab, p = p, selected = false, onPill = true,
+                    item = item, p = p, selected = false, onPill = true,
                     amount = { NavPillMath.proximity(position(), index) }, interaction = interactions[index], onClick = null,
                 )
             }
@@ -255,7 +269,7 @@ private fun BarRow(geometry: BarGeometry?, modifier: Modifier = Modifier, conten
 
 @Composable
 private fun BarButton(
-    tab: Tab,
+    item: BarItem,
     p: Pal,
     selected: Boolean,
     onPill: Boolean,
@@ -281,13 +295,13 @@ private fun BarButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // outline into filled as the pill comes (the same blend in both copies of the row, so the pill's edge never cuts an icon)
-        Box(Modifier.size(24.dp).semantics { if (!onPill) contentDescription = tab.label }) {
-            Canvas(Modifier.size(24.dp).graphicsLayer { alpha = 1f - amount() }) { drawMIcon(tab.mIcon, content, filled = false) }
-            Canvas(Modifier.size(24.dp).graphicsLayer { alpha = amount() }) { drawMIcon(tab.mIcon, content, filled = true) }
+        Box(Modifier.size(24.dp).semantics { if (!onPill) contentDescription = item.label }) {
+            Canvas(Modifier.size(24.dp).graphicsLayer { alpha = 1f - amount() }) { drawMIcon(item.icon, content, filled = false) }
+            Canvas(Modifier.size(24.dp).graphicsLayer { alpha = amount() }) { drawMIcon(item.icon, content, filled = true) }
         }
         // the name is as wide as the pill is near this button, and is only drawn in the pill's copy of the row
         Text(
-            text = tab.label,
+            text = item.label,
             color = content,
             style = TextStyle(fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium, fontFamily = Sans),
             maxLines = 1,

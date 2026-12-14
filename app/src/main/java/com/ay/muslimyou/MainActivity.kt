@@ -18,6 +18,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
@@ -73,12 +79,22 @@ class MainActivity : ComponentActivity() {
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
             Box(Modifier.fillMaxSize()) {
-                androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.fillMaxSize(), userScrollEnabled = !readerOpen) { page ->
+                androidx.compose.foundation.pager.HorizontalPager(
+                    pager, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(pal.bg)),
+                    userScrollEnabled = !readerOpen, beyondViewportPageCount = 2,
+                ) { page ->
                     when (page) {
                         0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
                         1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
                         else -> HadithPage(pal)
                     }
+                }
+                // the lists fade into the screen's top and bottom edges, as in Brief You (not over the reader, which has its own strip)
+                androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                    Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = false)))
+                }
+                androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                    Box(Modifier.fillMaxWidth().height(112.dp).background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)))
                 }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !readerOpen,
