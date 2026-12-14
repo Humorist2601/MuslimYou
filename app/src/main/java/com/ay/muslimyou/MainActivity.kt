@@ -83,18 +83,29 @@ class MainActivity : ComponentActivity() {
                     pager, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(pal.bg)),
                     userScrollEnabled = !readerOpen, beyondViewportPageCount = 2,
                 ) { page ->
+                  androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page)) {
                     when (page) {
                         0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
                         1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
                         else -> HadithPage(pal)
                     }
+                  }
                 }
                 // the lists fade into the screen's top and bottom edges, as in Brief You (not over the reader, which has its own strip)
                 androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                    Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = false)))
+                    val bgc = androidx.compose.ui.graphics.Color(pal.bg)
+                    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
+                        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(bgc))
+                        Box(Modifier.fillMaxWidth().height(28.dp).background(edgeFadeBrush(bgc, solidAtBottom = false)))
+                    }
                 }
                 androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                    Box(Modifier.fillMaxWidth().height(112.dp).background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)))
+                    val bgc = androidx.compose.ui.graphics.Color(pal.bg)
+                    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
+                        Box(Modifier.fillMaxWidth().height(56.dp).background(edgeFadeBrush(bgc, solidAtBottom = true)))
+                        // solid behind the bar and the gesture line, so the list never shows around the bar
+                        Box(Modifier.fillMaxWidth().background(bgc).navigationBarsPadding().height(80.dp))
+                    }
                 }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !readerOpen,

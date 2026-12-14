@@ -82,8 +82,10 @@ fun hijriDate(date: LocalDate, shift: Int): String {
 @Composable
 fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, onOpenQuran: () -> Unit = {}, onOpenSettings: () -> Unit) {
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
-    LaunchedEffect(Unit) {
-        while (true) {
+    val pageActive = LocalPageActive.current
+    LaunchedEffect(pageActive) {
+        if (pageActive) now = ZonedDateTime.now()
+        while (pageActive) {
             delay(1000 - System.currentTimeMillis() % 1000)
             now = ZonedDateTime.now()
         }

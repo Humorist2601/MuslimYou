@@ -52,7 +52,9 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
     var top by remember { mutableStateOf(Color(0xFF0B1030)) }
 
     // About 24 pictures a second, drawn off the main thread; stops by itself while the app is not on screen.
-    LaunchedEffect(renderer) {
+    val active = LocalPageActive.current
+    LaunchedEffect(renderer, active) {
+        if (!active) return@LaunchedEffect
         var last = 0L
         while (true) {
             val now = withFrameNanos { it }

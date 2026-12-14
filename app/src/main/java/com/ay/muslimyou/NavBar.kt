@@ -84,14 +84,14 @@ private val APP_ITEMS = BAR_TABS.map { BarItem(it.label, it.mIcon) }
 
 @Composable
 fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
-    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier)
+    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier, container = false)
 
 /**
  * The bar itself, for any set of places. With a [pagerState] the pill also follows the pages while they are swiped; without one (the
  * Quran sheet's bar) the pill only moves by tap or drag, and [chosen] is the place showing.
  */
 @Composable
-fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, container: Boolean = true) {
     val view = LocalView.current
     val count = items.size
     val selected = chosen.coerceIn(0, count - 1)
@@ -149,9 +149,9 @@ fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, 
     val barColor = Color(p.card)
     Box(
         modifier = modifier
-            .shadow(6.dp, CircleShape)
+            .then(if (container) Modifier.shadow(6.dp, CircleShape) else Modifier)
             .clip(CircleShape)
-            .background(barColor)
+            .then(if (container) Modifier.background(barColor) else Modifier)
             .height(BarHeight)
             .selectableGroup()
             .pointerInput(count) {

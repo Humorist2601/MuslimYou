@@ -79,3 +79,8 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - `EdgeFade.kt`: S-curve brush; fades are overlays in MainActivity, hidden on the Namaz page and in the reader.
 - Pager keeps all 3 pages composed (`beyondViewportPageCount = 2`) with a `pal.bg` background: fixes the black flash returning to Namaz.
 - Nothing compiled locally; CI only.
+
+## 0.1.49 notes
+- `LocalPageActive` (PageActive.kt): off-screen home pages stop the sky renderer, clock tick and turning patterns (battery).
+- Home-rail bar has no container (`PillBar(container = false)`); bottom fade is solid behind the bar, top fade = status bar + 28 dp S-curve.
+- `onReader` is false from the moment the back gesture is let go, so the bar returns while the Quran home grows back.

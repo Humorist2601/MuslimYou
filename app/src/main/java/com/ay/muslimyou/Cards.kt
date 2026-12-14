@@ -153,11 +153,13 @@ fun HadithCard(h: Hadith, p: Pal) {
  */
 @Composable
 internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier, top: Boolean = false) {
-    val turn by rememberInfiniteTransition(label = "pattern").animateFloat(
-        0f, 360f,
-        infiniteRepeatable(tween(120_000, easing = LinearEasing)),
-        label = "turn",
-    )
+    val turn = if (LocalPageActive.current) {
+        rememberInfiniteTransition(label = "pattern").animateFloat(
+            0f, 360f,
+            infiniteRepeatable(tween(120_000, easing = LinearEasing)),
+            label = "turn",
+        ).value
+    } else 0f
     Canvas(modifier) {
         val r = 76.dp.toPx()
         val c = Offset(if (left) 23.dp.toPx() else size.width - 23.dp.toPx(), if (top) 22.dp.toPx() else size.height - 22.dp.toPx())

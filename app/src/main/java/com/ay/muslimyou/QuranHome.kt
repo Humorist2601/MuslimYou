@@ -163,7 +163,8 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
             scope.launch { prog.animateTo(0f, tween(BACK_CANCEL_MS)); dy = 0f; phase = 0 }
         }
     }
-    LaunchedEffect(reader != null) { onReader(reader != null) }
+    // the app's bar returns as the home grows back (when you let go), not after the reader has gone
+    LaunchedEffect(reader != null && phase != 2) { onReader(reader != null && phase != 2) }
     PredictiveBackHandler(enabled = reader == null && !embedded) { events ->
         try {
             events.collect { leave.snapTo(it.progress) }
