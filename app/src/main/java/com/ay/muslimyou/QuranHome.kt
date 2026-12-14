@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -73,6 +74,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.zIndex
 import androidx.compose.animation.core.LinearEasing
@@ -170,6 +173,9 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
             phase = BACK_COMMIT
             settle.animateTo(1f, tween(BACK_COMMIT_MS, easing = LinearEasing))
             pushRecentPage(context, quranPrefs(context).getInt("page", 1))
+            // the opening's state is cleared in the same step as the reader goes: left for the next frame, the home showed for one frame
+            // shifted left and dimmed (seen in a recording)
+            open.snapTo(0f)
             reader = null
             phase = BACK_IDLE; raw.snapTo(0f); dy = 0f; settle.snapTo(0f)
         } catch (e: CancellationException) {
@@ -202,7 +208,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
             // the backdrop the two cards sit on, dimmed like the screen behind
             .drawBehind {
                 drawRect(Color(base.bg))
-                val a = if (phase == BACK_IDLE) (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * open.value else backDim(phase, settle.value, dark)
+                val a = if (phase == BACK_IDLE) (if (reader != null) (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * open.value else 0f) else backDim(phase, settle.value, dark)
                 if (a > 0f) drawRect(Color.Black, alpha = a)
             }
             .graphicsLayer {
@@ -220,14 +226,14 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                         val pl = backPlace(phase, true, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
                         scaleX = pl.scale; scaleY = pl.scale; translationX = pl.x; translationY = pl.y
                         shape = RoundedCornerShape(cornerDp); clip = true
-                    } else if (open.value > 0f) {
+                    } else if (reader != null && open.value > 0f) {
                         translationX = -offsetPx * open.value
                         shape = RoundedCornerShape(cornerDp); clip = true
                     }
                 }
                 .drawWithContent {
                     drawContent()
-                    val a = if (phase == BACK_IDLE) (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * open.value else backDim(phase, settle.value, dark)
+                    val a = if (phase == BACK_IDLE) (if (reader != null) (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * open.value else 0f) else backDim(phase, settle.value, dark)
                     if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
@@ -290,7 +296,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     LightStatusBar(bg.luminance() > 0.5f)
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
                 Modifier.fillMaxWidth().zIndex(1f)
                     .drawBehind {
@@ -342,7 +348,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             }
 
             val showHome = q.isEmpty()
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = (28 + bottomPad).dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 24.dp, bottom = (28 + bottomPad).dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
                 item(key = "search") {
                     ChipSearch(query, { query = it }, "Go to a surah, a page, or 2:255", p) {
                         (goto.firstOrNull()?.page ?: found.singleOrNull()?.let { QuranData.surahs[it].page })?.let(onOpen)
@@ -485,15 +491,20 @@ private fun PageChip(page: Int, on: Color, onOpen: (Int) -> Unit) {
 }
 
 /** The big "Continue reading" card: where you stopped, a line of that page, and a round go button. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> Unit) {
     val onPri = Color(p.onPri)
     val preview = remember(page) {
         (QuranData.lines(page).firstOrNull { it is QWords } as? QWords)?.words?.joinToString(" ") { it.text } ?: ""
     }
+    // the press feel of Brief You's hero card: squeezes, corners tighten, the cookie turns one bump, the arrow leans forward
+    val press = rememberPressFeel(rest = 36.dp, held = 20.dp, bumps = 9, squeezeTo = 0.98f)
     Box(
-        Modifier.padding(horizontal = 20.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(36.dp))
-            .background(Color(p.pri)).clickable { onOpen(0) },
+        with(press) { Modifier.padding(horizontal = 20.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
+            .clip(RoundedCornerShape(press.corner))
+            .background(Color(p.pri))
+            .clickable(interactionSource = press.interaction, indication = null) { onOpen(0) },
     ) {
         // the surah's own calligraphy, large and faint, as the card's watermark
         Text(
@@ -506,24 +517,28 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             Txt(QuranData.surahs[surah].en, 30, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("Page $page · Para $para", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
-                preview, Modifier.padding(top = 18.dp).fillMaxWidth(), maxLines = 1, softWrap = false,
+                preview, Modifier.padding(top = 18.dp).fillMaxWidth(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 style = TextStyle(color = onPri.copy(alpha = 0.92f), fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
             )
-            Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(onPri.copy(alpha = 0.22f))) {
-                        Box(Modifier.fillMaxWidth(page / QuranData.PAGES.toFloat()).height(6.dp).clip(CircleShape).background(onPri))
-                    }
-                    Txt("$page of ${QuranData.PAGES} pages", 12, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 6.dp))
+            // the bar and the cookie share one centre line; the count sits under the bar
+            Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(onPri.copy(alpha = 0.22f))) {
+                    Box(Modifier.fillMaxWidth(page / QuranData.PAGES.toFloat()).height(6.dp).clip(CircleShape).background(onPri))
                 }
-                Box(Modifier.padding(start = 18.dp).size(52.dp).clip(CircleShape).background(onPri), contentAlignment = Alignment.Center) {
-                    Canvas(Modifier.size(20.dp)) {
+                Box(
+                    Modifier.padding(start = 18.dp).size(56.dp)
+                        .graphicsLayer { rotationZ = press.turn }
+                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn; translationX = press.progress * 4.dp.toPx() }) {
                         val c = Color(p.pri)
                         drawLine(c, Offset(size.width * 0.38f, size.height * 0.2f), Offset(size.width * 0.7f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.7f, size.height * 0.5f), Offset(size.width * 0.38f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
                     }
                 }
             }
+            Txt("$page of ${QuranData.PAGES} pages", 12, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
         }
     }
 }
