@@ -75,7 +75,7 @@ private fun ShareButton(color: Color, text: String, onHold: () -> Unit) {
     Box(
         Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Share. Hold for a picture." }
             .pointerInput(text) {
-                androidx.compose.foundation.gestures.detectTapGestures(
+                detectTapGestures(
                     onTap = { share(context, text) },
                     onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onHold() },
                 )
