@@ -101,3 +101,10 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Hero chevron: the lean was sideways in the turned cookie's frame (it drifted down-right while pressed); now compensated so it moves straight right. Not seen on a device.
 - Makruh chip: it now rises exactly with the page once the Sunrise chip touches it (was 30 dp over the morph, so the Sunrise chip rode over it) and fades a little sooner. Not seen on a device.
 - Hero chevron stays centred in the cookie (no lean, glyph centred); the cookie still turns while pressed. Supersedes the lean in 0.1.56-0.1.59.
+
+## 0.1.61 (not yet built): Dua page
+- Fourth tab `Dua` (`BAR_TABS`, icon VOLUNTEER_ACTIVISM; pager page 3 = `DuaSection`). Files: `DuaData.kt` (loader for `assets/dua/duas.json`), `DuaPage.kt` (home + reader), `ReaderHost.kt` (reusable back-gesture/opening host, same maths as QuranSection's copy, which was left untouched).
+- Data: Hisn al-Muslim, 268 duas / 132 chapters grouped into 13 categories, built from the Hugging Face dataset `M-AI-C/hisnulmuslim` (diacritised Arabic, transliteration, English, references). **The dataset states no licence and the English/transliteration are third-party work: confirm before sharing the app.** Wording and references have not been checked by a person. Builder script was in /tmp (not kept): schema is `groups[].items[] {ch, ar, b:[[t|e|n, text]], ref, n}`.
+- Home: search (chapter, English, category), time-of-day card (morning before 12:00, evening from 15:00, simple hour windows), Saved duas row (prefs `dua`/`bm`), connected category rows. Reader: one dua per page, transliteration toggle and Arabic size (tune button), Save/Copy/Share, Previous/Next.
+- The counter is a free tap counter (hold to reset), not a target like 3/33: the dataset has no structured repeat counts. Counts reset when the reader closes.
+- Not compiled locally, not seen on a device.

@@ -71,11 +71,11 @@ import kotlinx.coroutines.launch
  * arrives. The row is drawn twice, once in the bar's colours and once, clipped to the pill, in the pill's colours. Ported from
  * BriefFilterBar.kt (see NavPill.kt for where the movement maths comes from).
  */
-val BAR_TABS = listOf(Tab.Home, Tab.Quran, Tab.Hadith)
+val BAR_TABS = listOf(Tab.Home, Tab.Quran, Tab.Hadith, Tab.Dua)
 
 private val BarHeight = 64.dp
 
-private val Tab.mIcon: MIcon get() = when (this) { Tab.Home -> MIcon.MOSQUE; Tab.Quran -> MIcon.MENU_BOOK; else -> MIcon.ARTICLE }
+private val Tab.mIcon: MIcon get() = when (this) { Tab.Home -> MIcon.MOSQUE; Tab.Quran -> MIcon.MENU_BOOK; Tab.Dua -> MIcon.VOLUNTEER_ACTIVISM; else -> MIcon.ARTICLE }
 
 /** One place on a bar: its name and its icon (drawn outline, and filled when the pill is on it). */
 class BarItem(val label: String, val icon: MIcon)

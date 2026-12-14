@@ -181,7 +181,7 @@ internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier, top: B
     }
 }
 
-enum class Tab(val label: String) { Home("Namaz"), Quran("Quran"), Hadith("Hadith"), Qibla("Qibla") }
+enum class Tab(val label: String) { Home("Namaz"), Quran("Quran"), Hadith("Hadith"), Dua("Dua"), Qibla("Qibla") }
 
 @Composable
 private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
@@ -226,6 +226,7 @@ private fun TabIcon(tab: Tab, color: Color, size: Dp = 22.dp) {
                     )
                 }
             }
+            Tab.Dua -> {}
             Tab.Qibla -> {
                 drawCircle(color, w * 0.4f, Offset(w / 2, w / 2), style = s)
                 drawPath(

@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             // the Quran's text is read in the background at start, so swiping to the Quran page finds it ready and has nothing heavy to build mid-swipe
             val appContext = androidx.compose.ui.platform.LocalContext.current
-            androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { QuranData.load(appContext) } }
+            androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { QuranData.load(appContext); DuaData.load(appContext) } }
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
             Box(Modifier.fillMaxSize()) {
@@ -91,7 +91,8 @@ class MainActivity : ComponentActivity() {
                     when (page) {
                         0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
                         1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
-                        else -> HadithPage(pal)
+                        2 -> HadithPage(pal)
+                        else -> DuaSection(pal, bottomPad = 96, onReader = { readerOpen = it })
                     }
                   }
                 }
