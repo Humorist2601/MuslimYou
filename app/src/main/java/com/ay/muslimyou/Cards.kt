@@ -2,6 +2,7 @@ package com.ay.muslimyou
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
