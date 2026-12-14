@@ -84,7 +84,7 @@ private val APP_ITEMS = BAR_TABS.map { BarItem(it.label, it.mIcon) }
 
 @Composable
 fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
-    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier, container = false)
+    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier)
 
 /**
  * The bar itself, for any set of places. With a [pagerState] the pill also follows the pages while they are swiped; without one (the

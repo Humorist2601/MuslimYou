@@ -82,5 +82,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 
 ## 0.1.49 notes
 - `LocalPageActive` (PageActive.kt): off-screen home pages stop the sky renderer, clock tick and turning patterns (battery).
-- Home-rail bar has no container (`PillBar(container = false)`); bottom fade is solid behind the bar, top fade = status bar + 28 dp S-curve.
+- Bar keeps its card background and shadow; fades are single soft S-curves (top: status bar + 64 dp, bottom: 150 dp), no solid slab.
 - `onReader` is false from the moment the back gesture is let go, so the bar returns while the Quran home grows back.
+- Back gesture now follows Brief You's BackPreview.kt line by line: `backPre`/`backPlace`/`backDim` in BackPreview.kt are its `preCommit`/`placement`/`dimFade`. Raw progress goes through the system curve at drawing time; the dim is full strength from the first frame (backdrop dimmed too); the screen behind sits at -96 dp from the start; commit is a linear 450 ms with the emphasized curve applied in the maths (the leaving page fades in the first 20% of linear time); corners are the display's own radius.

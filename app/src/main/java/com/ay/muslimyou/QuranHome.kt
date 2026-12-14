@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.animation.core.LinearEasing
 import kotlin.math.sign
 import kotlin.math.min
 import kotlin.math.abs
@@ -132,39 +133,50 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
     val p = remember(base, theme) { quranPal(base, theme) }
     val leave = remember { Animatable(0f) }
-    // the reader's back gesture, as in Brief You (see BackPreview.kt): phase 0 idle, 1 finger down, 2 let go and going back, 3 let go and staying
-    var phase by remember { mutableIntStateOf(0) }
-    val prog = remember { Animatable(0f) }
-    val settle = remember { Animatable(0f) }
+    // the reader's back gesture, built from Brief You's BackPreview.kt (see BackPreview.kt)
+    var phase by remember { mutableIntStateOf(BACK_IDLE) }
+    val raw = remember { Animatable(0f) }      // the gesture's raw progress (animated back to 0 when cancelled)
+    val settle = remember { Animatable(0f) }   // linear 0..1 over 450 ms after you let go and it goes back
     var dy by remember { mutableFloatStateOf(0f) }
     var fromRight by remember { mutableStateOf(false) }
-    var relP by remember { mutableFloatStateOf(0f) }
-    var relDy by remember { mutableFloatStateOf(0f) }
+    var releasedAt by remember { mutableFloatStateOf(0f) }
     val dark = Color(base.bg).luminance() < 0.5f
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val view = androidx.compose.ui.platform.LocalView.current
+    val marginPx = with(density) { 8.dp.toPx() }
+    val offsetPx = with(density) { 96.dp.toPx() }
+    // the display's own corner radius, as the system uses, or 28 dp where the phone doesn't say
+    val cornerPx = remember(view) {
+        (if (android.os.Build.VERSION.SDK_INT >= 31) view.rootWindowInsets?.getRoundedCorner(android.view.RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat() else null)
+            ?.takeIf { it > 0f } ?: with(density) { 28.dp.toPx() }
+    }
+    val cornerDp = with(density) { cornerPx.toDp() }
 
     PredictiveBackHandler(enabled = reader != null) { events ->
-        phase = 1
+        phase = BACK_DRAG
         var startY = -1f
         try {
             events.collect { e ->
-                prog.snapTo(BackGestureEasing.transform(e.progress))
+                raw.snapTo(e.progress)
                 fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT
                 if (startY < 0f) startY = e.touchY
                 dy = e.touchY - startY
             }
-            relP = prog.value; relDy = dy; phase = 2
+            releasedAt = raw.value
             settle.snapTo(0f)
-            settle.animateTo(1f, tween(BACK_COMMIT_MS, easing = BackEmphasizedEasing))
+            phase = BACK_COMMIT
+            settle.animateTo(1f, tween(BACK_COMMIT_MS, easing = LinearEasing))
             pushRecentPage(context, quranPrefs(context).getInt("page", 1))
             reader = null
-            phase = 0; prog.snapTo(0f); dy = 0f; settle.snapTo(0f)
+            phase = BACK_IDLE; raw.snapTo(0f); dy = 0f; settle.snapTo(0f)
         } catch (e: CancellationException) {
-            phase = 3
-            scope.launch { prog.animateTo(0f, tween(BACK_CANCEL_MS)); dy = 0f; phase = 0 }
+            releasedAt = raw.value
+            phase = BACK_CANCEL
+            scope.launch { raw.animateTo(0f, tween(BACK_CANCEL_MS, easing = FastOutSlowInEasing)); dy = 0f; phase = BACK_IDLE }
         }
     }
     // the app's bar returns as the home grows back (when you let go), not after the reader has gone
-    LaunchedEffect(reader != null && phase != 2) { onReader(reader != null && phase != 2) }
+    LaunchedEffect(reader != null && phase != BACK_COMMIT) { onReader(reader != null && phase != BACK_COMMIT) }
     PredictiveBackHandler(enabled = reader == null && !embedded) { events ->
         try {
             events.collect { leave.snapTo(it.progress) }
@@ -175,36 +187,34 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
         }
     }
     Box(
-        Modifier.fillMaxSize().background(Color(base.bg)).graphicsLayer {
-            val l = leave.value
-            scaleX = 1f - 0.1f * l; scaleY = scaleX
-            alpha = 1f - l * l
-            shape = RoundedCornerShape((32f * l).dp); clip = l > 0f
-        },
+        Modifier.fillMaxSize()
+            // the backdrop the two cards sit on, dimmed like the screen behind
+            .drawBehind {
+                drawRect(Color(base.bg))
+                val a = backDim(phase, settle.value, dark)
+                if (a > 0f) drawRect(Color.Black, alpha = a)
+            }
+            .graphicsLayer {
+                val l = leave.value
+                scaleX = 1f - 0.1f * l; scaleY = scaleX
+                alpha = 1f - l * l
+                shape = RoundedCornerShape((32f * l).dp); clip = l > 0f
+            },
     ) {
-        // the screen behind (the Quran home): 96 dp to the left and smaller while you swipe, dimmed, then growing back when you let go
+        // the screen behind (the Quran home): 96 dp to the left, as small as the page you leave, dimmed, growing back when you let go
         Box(
             Modifier.fillMaxSize()
                 .graphicsLayer {
-                    val committing = phase == 2
-                    val pp = if (committing) relP else prog.value
-                    val ddy = if (committing) relDy else dy
-                    val s = if (committing) settle.value else 0f
-                    val sc = 1f - BACK_MAX_SCALE_LOSS * pp
-                    val maxY = 0.05f * size.height - 8.dp.toPx()
-                    val yy = sign(ddy) * backDecelerate(min(1f, abs(ddy) / size.height * 2f)) * maxY
-                    scaleX = sc + (1f - sc) * s; scaleY = scaleX
-                    translationX = -96.dp.toPx() * pp * (1f - s)
-                    translationY = yy * pp * (1f - s)
-                    shape = RoundedCornerShape(32.dp); clip = pp > 0f && s < 1f
+                    if (phase != BACK_IDLE) {
+                        val pl = backPlace(phase, true, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
+                        scaleX = pl.scale; scaleY = pl.scale; translationX = pl.x; translationY = pl.y
+                        shape = RoundedCornerShape(cornerDp); clip = true
+                    }
                 }
                 .drawWithContent {
                     drawContent()
-                    val committing = phase == 2
-                    val pp = if (committing) relP else prog.value
-                    val s = if (committing) settle.value else 0f
-                    val a = (if (dark) BACK_SCRIM_DARK else BACK_SCRIM_LIGHT) * pp * (1f - s)
-                    if (a > 0f) drawRect(Color.Black.copy(alpha = a))
+                    val a = backDim(phase, settle.value, dark)
+                    if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
             QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader)
@@ -214,22 +224,15 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
             enter = slideInHorizontally(tween(380, easing = FastOutSlowInEasing)) { it },
             exit = ExitTransition.None,
         ) {
-            // the screen you leave: shrinks to 90%, slides right when swiped from the left edge, follows the finger, then slides 96 dp further and fades
+            // the screen you leave: shrinks to 90%, slides right from the left edge, follows the finger; after you let go it grows back
+            // while sliding 96 dp further, and fades out within the first fifth
             Box(
                 Modifier.fillMaxSize().graphicsLayer {
-                    val committing = phase == 2
-                    val pp = if (committing) relP else prog.value
-                    val ddy = if (committing) relDy else dy
-                    val s = if (committing) settle.value else 0f
-                    val sc = 1f - BACK_MAX_SCALE_LOSS * pp
-                    val maxX = if (fromRight) 0f else 0.05f * size.width - 8.dp.toPx()
-                    val maxY = 0.05f * size.height - 8.dp.toPx()
-                    val yy = sign(ddy) * backDecelerate(min(1f, abs(ddy) / size.height * 2f)) * maxY
-                    scaleX = sc + (1f - sc) * s; scaleY = scaleX
-                    translationX = maxX * pp + 96.dp.toPx() * s
-                    translationY = yy * pp * (1f - s)
-                    alpha = if (committing) 1f - min(1f, s / BACK_LEAVING_FADE) else 1f
-                    shape = RoundedCornerShape(32.dp); clip = pp > 0f
+                    if (phase != BACK_IDLE) {
+                        val pl = backPlace(phase, false, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
+                        scaleX = pl.scale; scaleY = pl.scale; translationX = pl.x; translationY = pl.y; alpha = pl.alpha
+                        shape = RoundedCornerShape(cornerDp); clip = true
+                    }
                 },
             ) { QuranReader(p, startPage = reader ?: 0, onTheme = { theme = it }) }
         }

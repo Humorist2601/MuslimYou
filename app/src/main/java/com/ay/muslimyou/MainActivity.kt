@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
@@ -93,19 +94,12 @@ class MainActivity : ComponentActivity() {
                 }
                 // the lists fade into the screen's top and bottom edges, as in Brief You (not over the reader, which has its own strip)
                 androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                    val bgc = androidx.compose.ui.graphics.Color(pal.bg)
-                    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
-                        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(bgc))
-                        Box(Modifier.fillMaxWidth().height(28.dp).background(edgeFadeBrush(bgc, solidAtBottom = false)))
-                    }
+                    // one soft S-curve, solid at the very top and gone 64 dp below the status bar (Brief You's list fade)
+                    Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = false)).windowInsetsPadding(WindowInsets.statusBars).height(64.dp))
                 }
                 androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage != 0, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                    val bgc = androidx.compose.ui.graphics.Color(pal.bg)
-                    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth()) {
-                        Box(Modifier.fillMaxWidth().height(56.dp).background(edgeFadeBrush(bgc, solidAtBottom = true)))
-                        // solid behind the bar and the gesture line, so the list never shows around the bar
-                        Box(Modifier.fillMaxWidth().background(bgc).navigationBarsPadding().height(80.dp))
-                    }
+                    // one soft S-curve behind the bar: no hard-edged slab, so the gesture line sits on a plain fade
+                    Box(Modifier.fillMaxWidth().height(150.dp).background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)))
                 }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !readerOpen,
