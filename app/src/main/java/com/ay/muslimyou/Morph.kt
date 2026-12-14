@@ -31,6 +31,7 @@ private fun mix(a: Float, b: Float, t: Float) = a + (b - a) * t
 fun CountdownMorph(
     label: String, minutesLeft: Long, chip: String?,
     f: Float, color: Color, statusTop: Dp, modifier: Modifier = Modifier,
+    lift: Float = 0f, // px the page has scrolled since the sunrise chip touched the countdown: the Makruh chip is pushed up by it, never overlapped
 ) {
     val e = FastOutSlowInEasing.transform(f.coerceIn(0f, 1f))
     val onSky = e < 0.5f
@@ -85,9 +86,9 @@ fun CountdownMorph(
         layout(w, height) {
             l.place((lx - l.width / 2f).roundToInt(), (ly - l.height / 2f).roundToInt())
             n.place((nx - n.width / 2f).roundToInt(), (ny - n.height / 2f).roundToInt())
-            val a = (1f - f * 1.6f).coerceIn(0f, 1f)
+            val a = (1f - f * 2.5f).coerceIn(0f, 1f)
             if (c != null && a > 0f) {
-                c.placeWithLayer((w / 2f - c.width / 2f).roundToInt(), (cyBig - c.height / 2f - f * 30.dp.toPx()).roundToInt()) { alpha = a }
+                c.placeWithLayer((w / 2f - c.width / 2f).roundToInt(), (cyBig - c.height / 2f - lift).roundToInt()) { alpha = a }
             }
         }
     }

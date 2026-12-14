@@ -252,6 +252,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
         }} in", left, chip,
         ff, lerp(white, Color(p.on), FastOutSlowInEasing.transform(ff)), statusTop,
         Modifier.onSizeChanged { countdownBottom = it.height.toFloat() },
+        lift = (scroll.value - startPx).coerceAtLeast(0f),
     )
     Box(
         Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)

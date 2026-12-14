@@ -97,3 +97,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Hero card no longer flashes the old verse on closing: `QuranSection` holds `lastPage`, the reader reports each settled page (`onPage`), and the recent list is refreshed at the start of the close (`recentTick`).
 - Reader: slight progress line (`ProgressStrip`) replaces the pill; tap it or swipe up to open the sheet. Not seen on a device.
 - Home top buttons now draw Material Symbols (MIcon.TUNE for settings, new MIcon.EXPLORE for Qibla) instead of the hand-drawn SettingsIcon/QiblaIcon (now unused). Card top corners flatten (28 dp to 0) as the card meets the compact header, and the sunrise chip fades out before it reaches it (was showing as a ghost behind the countdown). Not seen on a device.
+
+- Hero chevron: the lean was sideways in the turned cookie's frame (it drifted down-right while pressed); now compensated so it moves straight right. Not seen on a device.
+- Makruh chip: it now rises exactly with the page once the Sunrise chip touches it (was 30 dp over the morph, so the Sunrise chip rode over it) and fades a little sooner. Not seen on a device.

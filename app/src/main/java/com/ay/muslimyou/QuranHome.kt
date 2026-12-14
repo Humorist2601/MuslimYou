@@ -543,7 +543,14 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
                         .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn; translationX = (press.progress * 8f + go.value * 8f) * density }) {
+                    Canvas(Modifier.size(20.dp).graphicsLayer {
+                        // the cookie is turned, so the lean is worked out in the cookie's own frame to land straight to the right on screen
+                        val dx = (press.progress * 8f + go.value * 8f) * density
+                        val a = Math.toRadians(press.turn.toDouble())
+                        rotationZ = -press.turn
+                        translationX = (dx * Math.cos(a)).toFloat()
+                        translationY = (-dx * Math.sin(a)).toFloat()
+                    }) {
                         val c = Color(p.pri)
                         drawLine(c, Offset(size.width * 0.38f, size.height * 0.2f), Offset(size.width * 0.7f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.7f, size.height * 0.5f), Offset(size.width * 0.38f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
