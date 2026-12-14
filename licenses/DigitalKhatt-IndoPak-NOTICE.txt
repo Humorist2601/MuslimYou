@@ -2,3 +2,9 @@ The IndoPak font (DigitalKhattIndoPak.otf), the IndoPak Quran text and the 16-li
 Quran Revision Companion app by Waqar Ahmed (https://github.com/Waqar144/quran_memorization_helper, MIT licence for the code).
 The font itself shows no separate licence in that repository, and the licence has not yet been confirmed.
 Used privately for Muslim You; settle this before any sharing or release.
+
+Also taken from the same app and used privately, with no separate licence shown for them: surah_names.ttf (surah name calligraphy),
+bismillah.ttf (Bismillah calligraphy) and Mehr_Nastaliq_Web v. 2.0.ttf (Urdu Nastaliq, renamed mehr_nastaliq.ttf).
+The Urdu translation (ur.txt) is the Junagarhi translation from Tanzil (tanzil.net): its terms ask that the text is not changed and that Tanzil is credited.
+Settle all of these before any sharing or release.
+English translation (en.txt): Saheeh International, from the fawazahmed0/quran-api edition eng-ummmuhammad (that project is public domain; the translation's own copyright is Saheeh International's). Confirm before any sharing.

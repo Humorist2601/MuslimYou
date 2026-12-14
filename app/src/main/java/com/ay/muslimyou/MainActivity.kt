@@ -65,7 +65,7 @@ class MainActivity : ComponentActivity() {
                 visible = showQuran,
                 enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) + androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(320)) { it / 10 },
                 exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)),
-            ) { QuranReader(palAt(skyMin, if (settings.followSky) null else dark)) { showQuran = false } }
+            ) { QuranSection(palAt(skyMin, if (settings.followSky) null else dark)) { showQuran = false } }
             if (showQibla) QiblaSheet(settings, palAt(skyMin, if (settings.followSky) null else dark)) { showQibla = false }
             if (showSettings) {
                 SettingsSheet(

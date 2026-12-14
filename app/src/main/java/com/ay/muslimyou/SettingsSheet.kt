@@ -84,7 +84,7 @@ fun SettingsSheet(
             Heading("About", accent)
             Txt("The landscape in the sky is adapted from \"The 25th Hour\" by Louis Coyle (louie.co.nz/25th_hour), through the MIT-licensed port by Ju1-js.", 13, 400, Color(p.mut))
             Box(Modifier.height(6.dp))
-            Txt("Quran: IndoPak text and 16-line page layout from the Quran Revision Companion app (MIT). Verses: English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty, Hadith Qudsi and Riyad as-Salihin. Arabic font: Digital Khatt IndoPak (licence not yet confirmed).", 13, 400, Color(p.mut))
+            Txt("Quran: IndoPak text and 16-line page layout from the Quran Revision Companion app (MIT). Urdu translation: Junagarhi, from Tanzil (tanzil.net). Verses: English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty, Hadith Qudsi and Riyad as-Salihin. Fonts: Digital Khatt IndoPak, surah-name and Bismillah calligraphy, Mehr Nastaliq (licences not yet confirmed).", 13, 400, Color(p.mut))
 
             Heading("Test Ramadan and Friday", accent)
             Txt("Pretend it is Ramadan to see Fajr and Maghrib renamed Sehri and Iftar, or Friday to see Dhuhr renamed Jumu'ah and the Friday card. Off again when the app restarts.", 13, 400, Color(p.mut))

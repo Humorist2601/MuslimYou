@@ -40,3 +40,10 @@
 - Qibla sheet redesigned: star-pattern cookie dial that calms and turns green when facing the Qibla, big degrees-to-turn, fixed height (no jump)
 - Quran tab opens a full-page reader: the 16-line IndoPak mushaf (548 pages), swiped like a book (page 1 on the right), with surah banners, a Go to sheet (surahs and paras) and the last page remembered. Needs checking against a printed mushaf
 - All Arabic in the app (reader, daily verse, daily hadith) now uses the IndoPak font; the daily verse takes its Arabic from the reader's text
+- Quran marks: only the ayah circle is coloured (amber for ruku, green for a para quarter); the first word of each para is blue
+- Quran home page: hero Continue reading card, map of the 30 paras, go-to box (surah, page, or 2:255), Continue reading card with progress, Friday (Al-Kahf) and night (Al-Mulk) suggestions, recent pages, bookmarked pages, and the surah and para lists; the reader opens from it
+- Quran reader rewritten as a port of the reference app: ruled rows, words spread to the page width, calligraphy surah banners, quarter and ruku marks, strip with surah, page and para; touch an ayah for a sheet with its Urdu translation and a bar to move around (Ayah, Surahs, Paras, Bookmarks)
+- Quran reader has no top bar (a pill under the page opens the sheet); the sheet is redesigned with five places (Ayah, Surahs with search, Paras grid, Saved, Settings) and a sliding bar
+- Quran reader settings: colour the marks, ruled lines, keep screen on, Urdu translation size, clear recent pages
+- English translation (Saheeh International) in the ayah sheet; Settings chooses Urdu, English or Both
+- Sheet bar redesigned: round icons, the chosen place grows into a pill with its name
