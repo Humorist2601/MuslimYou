@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -158,6 +159,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     }
     val cornerDp = with(density) { cornerPx.toDp() }
 
+    val open = remember { Animatable(0f) }
     PredictiveBackHandler(enabled = reader != null) { events ->
         phase = BACK_DRAG
         var startY = -1f
@@ -190,7 +192,6 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     LaunchedEffect(barHidden) { onReader(barHidden) }
     // opening: the reverse of the back gesture's end. The home slips 96 dp left and dims; the reader comes in from 96 dp to the right,
     // growing from 92% and fading in over the first quarter
-    val open = remember { Animatable(0f) }
     LaunchedEffect(reader != null) {
         if (reader != null) { open.snapTo(0f); open.animateTo(1f, tween(BACK_COMMIT_MS, easing = BackEmphasizedEasing)) } else open.snapTo(0f)
     }
