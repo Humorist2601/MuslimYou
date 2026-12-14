@@ -77,6 +77,9 @@ class MainActivity : ComponentActivity() {
             // Namaz, Quran and Hadith sit side by side on one rail; the bar's pill follows the swipe
             val pager = androidx.compose.foundation.pager.rememberPagerState { BAR_TABS.size }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
+            // the Quran's text is read in the background at start, so swiping to the Quran page finds it ready and has nothing heavy to build mid-swipe
+            val appContext = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { QuranData.load(appContext) } }
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
             Box(Modifier.fillMaxSize()) {
@@ -84,7 +87,7 @@ class MainActivity : ComponentActivity() {
                     pager, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(pal.bg)),
                     userScrollEnabled = !readerOpen, beyondViewportPageCount = 2,
                 ) { page ->
-                  androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page)) {
+                  androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page && !pager.isScrollInProgress)) {
                     when (page) {
                         0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
                         1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })

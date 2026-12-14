@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -147,7 +148,26 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}) {
         }
 
         // no bar on top: the strip above the page already names the surah, the page and the para. Back closes; the pill below, or any ayah, opens the sheet.
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        // swiping up anywhere on the page opens the sheet, as the pill below does (the page has no vertical scroll of its own)
+        val swipeUpPx = with(LocalDensity.current) { 56.dp.toPx() }
+        Column(
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().pointerInput(sheet == null) {
+                if (sheet != null) return@pointerInput
+                var drag = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { drag = 0f },
+                    onVerticalDrag = { change, dy ->
+                        drag += dy
+                        if (drag < -swipeUpPx) {
+                            drag = 0f
+                            change.consume()
+                            view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+                            sheet = SheetReq(1, null)
+                        }
+                    },
+                )
+            },
+        ) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 HorizontalPager(state = pager, reverseLayout = true, modifier = Modifier.fillMaxSize()) { i ->
                     MushafPage(
