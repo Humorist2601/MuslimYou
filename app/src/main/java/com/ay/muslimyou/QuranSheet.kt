@@ -62,6 +62,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -418,7 +419,7 @@ internal fun Modifier.sheetFade(color: Color): Modifier = this.drawWithContent {
     drawContent()
     val fade = 18.dp.toPx()
     drawRect(edgeFadeBrush(color, solidAtBottom = false, height = fade), size = androidx.compose.ui.geometry.Size(size.width, fade))
-    androidx.compose.ui.graphics.drawscope.translate(top = size.height - fade) {
+    translate(top = size.height - fade) {
         drawRect(edgeFadeBrush(color, solidAtBottom = true, height = fade), size = androidx.compose.ui.geometry.Size(size.width, fade))
     }
 }
