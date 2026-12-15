@@ -137,6 +137,12 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reader by remember { mutableStateOf<Int?>(null) }
+    // a request from another page (the Friday card) to open the Quran at a page: taken once this page is the one on screen
+    val pageActive = LocalPageActive.current
+    LaunchedEffect(QuranOpen.pending, pageActive) {
+        val pg = QuranOpen.pending
+        if (pg != null && embedded && pageActive) { QuranOpen.pending = null; reader = pg }
+    }
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
     val p = remember(base, theme) { quranPal(base, theme) }
     // where you stopped, kept live: the reader reports each page as it settles, so the home's hero card is already right while the reader is

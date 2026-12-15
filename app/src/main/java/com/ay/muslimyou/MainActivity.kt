@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
             val appContext = androidx.compose.ui.platform.LocalContext.current
             androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { QuranData.load(appContext); DuaData.load(appContext) } }
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+            androidx.compose.runtime.LaunchedEffect(QuranOpen.pending) { if (QuranOpen.pending != null && pager.currentPage != 1) pager.animateScrollToPage(1) }
             androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
             Box(Modifier.fillMaxSize()) {
                 androidx.compose.foundation.pager.HorizontalPager(

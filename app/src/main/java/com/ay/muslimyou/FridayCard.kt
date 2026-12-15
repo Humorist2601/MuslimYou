@@ -2,6 +2,7 @@ package com.ay.muslimyou
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,11 +24,19 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
+/** [surah] is the index in QuranData.surahs of a surah the reminder can open (null for the others). */
+private class Reminder(val title: String, val note: String, val surah: Int? = null, val open: String = "")
+
+// The wording is plain and the practices are the commonly taught Friday sunnahs; unchecked by a scholar, see HANDOVER.md.
 private val reminders = listOf(
-    "Read Surah al-Kahf today" to "A Friday habit many keep. Read it any time on Friday.",
-    "Take ghusl and wear fragrance" to "Before leaving for Jumu'ah.",
-    "Go early to Jumu'ah" to "The earlier you arrive, the greater the reward.",
-    "Send salawat on the Prophet" to "Often on Friday.",
+    Reminder("Read Surah al-Kahf today", "Read it any time on Friday.", 17, "Open"),
+    Reminder("Take ghusl and wear fragrance", "Before leaving for Jumu'ah."),
+    Reminder("Wear your best clothes and use miswak", "Prepare for Jumu'ah as you would for a guest."),
+    Reminder("Go early to Jumu'ah", "The earlier you arrive, the greater the reward."),
+    Reminder("Send salawat on the Prophet", "Often on Friday."),
+    Reminder("Listen to the khutbah in silence", "Even a whispered word can spoil its reward."),
+    Reminder("Make dua in the last hour of the day", "An hour when dua is accepted; many say the last."),
+    Reminder("Read Surah al-Mulk tonight", "A habit before sleep, any night.", 66, "Open"),
 )
 
 /** On Fridays, a card under the prayer times that shows one reminder at a time; swipe for the next. */
@@ -42,9 +51,24 @@ fun FridayCard(p: Pal) {
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Txt("Friday reminder", 12, 500, accent, Modifier.padding(horizontal = 20.dp))
             HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 4.dp)) { i ->
-                Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(54.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Txt(reminders[i].first, 19, 700, Color(p.on))
-                    Txt(reminders[i].second, 13, 400, Color(p.mut))
+                val r = reminders[i]
+                val page = r.surah?.let { QuranData.surahs.getOrNull(it)?.page }
+                // the whole reminder opens its surah, not only the small Open button
+                Row(
+                    Modifier.fillMaxWidth().then(if (page != null) Modifier.clickable { QuranOpen.pending = page } else Modifier)
+                        .padding(horizontal = 20.dp).height(54.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Txt(r.title, 19, 700, Color(p.on))
+                        Txt(r.note, 13, 400, Color(p.mut))
+                    }
+                    if (page != null) {
+                        Box(
+                            Modifier.padding(start = 10.dp, top = 2.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.22f))
+                                .clickable { QuranOpen.pending = page }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        ) { Txt(r.open, 13, 700, accent) }
+                    }
                 }
             }
             Row(Modifier.padding(start = 20.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {

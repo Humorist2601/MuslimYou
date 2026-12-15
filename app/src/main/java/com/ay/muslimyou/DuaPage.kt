@@ -105,7 +105,32 @@ private fun toggleSaved(c: Context, number: String): Set<String> {
     return s
 }
 
+/** start -1 means: show the list of duas first (a category, a situation, Saved); 0 or more opens that dua straight away. */
 private class DuaOpen(val list: List<Dua>, val title: String, val start: Int)
+
+/** A list page first, then the reader on the dua you tap. Back from the reader returns to the list. */
+@Composable
+private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) -> Unit) {
+    var chosen by remember { mutableStateOf(if (o.start >= 0) o.start else null) }
+    val c = chosen
+    if (c == null) {
+        val context = LocalContext.current
+        val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+        val saved = remember { savedNumbers(context) }
+        Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                    contentAlignment = Alignment.Center,
+                ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(Color(p.on)) } }
+            }
+            DuaListTab(p, o.list, o.title, -1, saved) { chosen = it }
+        }
+    } else {
+        androidx.activity.compose.BackHandler { chosen = null }
+        DuaReader(p, o.list, o.title, c, onSwitch)
+    }
+}
 
 /**
  * The Dua tab: its home first (a card for the time of day, the categories, what you saved, a search), and a reader that opens from it with
@@ -122,7 +147,7 @@ fun DuaSection(p: Pal, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}) {
     ReaderHost(
         base = p, readerOpen = open != null || names != null, onBarHidden = onReader, onBackStart = { tick++ }, onClosed = { open = null; names = null },
         home = { DuaHome(p, ready, bottomPad, tick, onNames = { names = it }) { list, title, start -> open = DuaOpen(list, title, start) } },
-        reader = { names?.let { k -> androidx.compose.runtime.key(k) { NamesReader(p, k, 0) } } ?: open?.let { o -> androidx.compose.runtime.key(o) { DuaReader(p, o.list, o.title, o.start) { l, t, i -> open = DuaOpen(l, t, i) } } } },
+        reader = { names?.let { k -> androidx.compose.runtime.key(k) { NamesReader(p, k, 0) } } ?: open?.let { o -> androidx.compose.runtime.key(o) { DuaListFirst(p, o) { l, t, i -> open = DuaOpen(l, t, i) } } } },
     )
 }
 
@@ -171,9 +196,9 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                 item(key = "search") { ChipSearch(query, { query = it }, "Search a dua or a situation", p) { results.firstOrNull()?.let(openDua) } }
                 if (q.isEmpty()) {
                     val first = DuaData.groups.first()
-                    item(key = "hero") { DuaHero(p, first) { onOpen(first.items, first.name, 0) } }
+                    item(key = "hero") { DuaHero(p, first) { onOpen(first.items, first.name, -1) } }
                     if (saved.isNotEmpty()) item(key = "saved") {
-                        DuaRow(p, MIcon.BOOKMARK, "Saved duas", "${saved.size}", true, true, Modifier.padding(top = 10.dp)) { onOpen(saved, "Saved duas", 0) }
+                        DuaRow(p, MIcon.BOOKMARK, "Saved duas", "${saved.size}", true, true, Modifier.padding(top = 10.dp)) { onOpen(saved, "Saved duas", -1) }
                     }
                     item(key = "names") { NamesTiles(p, onNames) }
                     item(key = "feel") {
@@ -181,20 +206,20 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                         androidx.compose.foundation.lazy.LazyRow(
                             contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            items(DuaData.situations, key = { it.id }) { s -> SituationChip(p, s) { onOpen(s.items, s.name, 0) } }
+                            items(DuaData.situations, key = { it.id }) { s -> SituationChip(p, s) { onOpen(s.items, s.name, -1) } }
                         }
                     }
                     DuaData.shelves.forEach { shelf ->
                         item(key = "h-" + shelf.title) { Txt(shelf.title, 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 6.dp)) }
                         itemsIndexed(shelf.entries, key = { _, e -> shelf.title + e.name }) { i, e ->
-                            DuaRow(p, e.icon, e.name, "${e.items.size}", i == 0, i == shelf.entries.lastIndex) { onOpen(e.items, e.name, 0) }
+                            DuaRow(p, e.icon, e.name, "${e.items.size}", i == 0, i == shelf.entries.lastIndex) { onOpen(e.items, e.name, -1) }
                         }
                     }
                 } else {
                     if (found.isNotEmpty()) {
                         item(key = "sh") { Txt("Situations", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp)) }
                         itemsIndexed(found, key = { _, s -> "s-" + s.id }) { i, s ->
-                            DuaRow(p, s.icon, s.name, "${s.items.size} duas", i == 0, i == found.lastIndex) { onOpen(s.items, s.name, 0) }
+                            DuaRow(p, s.icon, s.name, "${s.items.size} duas", i == 0, i == found.lastIndex) { onOpen(s.items, s.name, -1) }
                         }
                         if (results.isNotEmpty()) item(key = "dh") { Txt("Duas", 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 6.dp)) }
                     }

@@ -77,7 +77,7 @@ internal fun DuaSheet(
 }
 
 @Composable
-private fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, saved: Set<String>, onJump: (Int) -> Unit) {
+internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, saved: Set<String>, onJump: (Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
