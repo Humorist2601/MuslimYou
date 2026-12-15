@@ -140,3 +140,7 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - "Hide the narration" (Dua settings tab, on by default): trimArabic cuts the narrator's introduction before the first quote or bracket when the Arabic opens with said/used to/from; trimBlocks drops introducing lines ("...by saying:") and cuts "X said:" prefixes from transliteration and English. Heuristic, so some duas may still show a little narration, or lose a lead-in: check Istikhara (74), 146, 218, 224. Copy and Share follow the setting.
 - Fix: opening a dua from search now closes the keyboard first (before, the keyboard stayed up, and closing it with Back also left the reader).
 
+## 0.1.70 notes
+- The Prophet's names are now 99: the sourced ones first (Qur'an, or Bukhari 3532 and Muslim 2354-2355, source shown on the page), then names from the popular lists marked "From the popular list of 99; printed lists differ, and this one has no single source". I wrote this list myself from commonly printed names (a web page of 99 could not be copied, and had errors); it is unchecked by a scholar, so verify before the app is shared. Some printed lists run to 200.
+- Fixes: the ﷺ on the Prophet's tile is now its own text to the left of the Arabic (it overlapped the ي inside one text run); the Arabic in the Names list and the Dua list sheets is right-aligned (TextAlign.End in right-to-left text means left, so it is now Right).
+

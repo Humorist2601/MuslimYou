@@ -118,7 +118,7 @@ private fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, saved
                         d.arabic, Modifier.padding(start = 10.dp).width(78.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         style = androidx.compose.ui.text.TextStyle(
                             color = on.copy(alpha = 0.75f), fontSize = 16.sp, fontFamily = IndoPak,
-                            textDirection = androidx.compose.ui.text.style.TextDirection.Rtl, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            textDirection = androidx.compose.ui.text.style.TextDirection.Rtl, textAlign = androidx.compose.ui.text.style.TextAlign.Right,
                         ),
                     )
                     if (d.number in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }

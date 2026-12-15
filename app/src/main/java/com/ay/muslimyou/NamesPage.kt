@@ -52,14 +52,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.drop
@@ -86,19 +83,18 @@ internal fun NamesTiles(p: Pal, onOpen: (NamesKind) -> Unit) {
 private fun NamesTile(p: Pal, kind: NamesKind, modifier: Modifier, onClick: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
-    val arabic = buildAnnotatedString {
-        append(kind.arabic)
-        if (kind == NamesKind.PROPHET) withStyle(SpanStyle(fontFamily = UrduNastaliq, fontSize = 15.sp, color = on.copy(alpha = 0.7f))) { append(" ﷺ") }
-    }
     Column(
         modifier.clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f))
             .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
             .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
     ) {
-        Text(
-            arabic, Modifier.fillMaxWidth(), maxLines = 1,
-            style = TextStyle(color = on, fontSize = 27.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Start),
-        )
+        // the small ﷺ is its own text, to the left of the Arabic, so the two never overlap
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            if (kind == NamesKind.PROPHET) {
+                Text("ﷺ", Modifier.padding(end = 8.dp), style = TextStyle(color = on.copy(alpha = 0.7f), fontSize = 15.sp, fontFamily = UrduNastaliq))
+            }
+            Text(kind.arabic, maxLines = 1, style = TextStyle(color = on, fontSize = 27.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
+        }
         Txt(kind.short, 14, 700, on, Modifier.padding(top = 12.dp))
         Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt("${kind.list.size} names", 12, 500, Color(p.mut), Modifier.weight(1f))
@@ -223,7 +219,7 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, onJump: (Int) -> Uni
                         }
                         Text(
                             e.arabic, Modifier.padding(start = 10.dp).width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.End),
+                            style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
                         )
                     }
                 }
