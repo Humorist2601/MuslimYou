@@ -146,4 +146,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 
 ## 0.1.71 notes
 - Names readers (Allah, Prophet) now run right to left like the Arabic: the pager uses reverseLayout, so swiping left to right gives the next name, and the bar is Next | Copy | Previous | list with the arrows flipped (DuaRound has a new flip parameter). The Dua reader is unchanged.
+- The progress line in the Names readers now fills from the right.
+- Blank sky for a moment on returning to the Namaz page (reported, not reproduced here): the pager keeps only 2 pages beyond the view, so from the Dua tab (page 3) the Namaz page is dropped and rebuilt, and its Sky had no picture until the first one was drawn. Sky.kt now keeps the last picture and colour and starts from them. If it still flashes, the next step is beyondViewportPageCount = 3 in MainActivity (all four pages kept, at a memory cost).
 

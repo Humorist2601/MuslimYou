@@ -37,6 +37,11 @@ private fun realMoonAge(): Float {
     return (((days % 29.530588853) + 29.530588853) % 29.530588853).toFloat()
 }
 
+// The last picture drawn. The Namaz page is left behind (and dropped) when you are three pages away on the Dua tab, so a new Sky on the way
+// back starts from this instead of from nothing, which showed as an empty sky for a moment.
+private var lastImage: ImageBitmap? = null
+private var lastTop: Color? = null
+
 /**
  * The sky for a moment of the day. [minute] is the sky clock (sunrise 420, sunset 1020), stretched to the real prayer times.
  * The scene is anchored to the bottom, and any extra height (the status bar) is just more sky.
@@ -48,8 +53,8 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
     val renderer = remember { SkyRenderer(context) }
     val minuteNow by rememberUpdatedState(minute)
     val frames = remember { mutableMapOf<android.graphics.Bitmap, ImageBitmap>() }
-    var image by remember { mutableStateOf<ImageBitmap?>(null) }
-    var top by remember { mutableStateOf(Color(0xFF0B1030)) }
+    var image by remember { mutableStateOf(lastImage) }
+    var top by remember { mutableStateOf(lastTop ?: Color(0xFF0B1030)) }
 
     // About 24 pictures a second, drawn off the main thread; stops by itself while the app is not on screen.
     val active = LocalPageActive.current
@@ -64,6 +69,7 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
             val bm = withContext(Dispatchers.Default) { renderer.render(minuteNow, System.nanoTime() / 1e9, age) }
             image = frames.getOrPut(bm) { bm.asImageBitmap() }
             top = Color(renderer.topColor)
+            lastImage = image; lastTop = top
         }
     }
 

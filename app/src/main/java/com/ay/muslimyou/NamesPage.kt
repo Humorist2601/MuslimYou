@@ -129,7 +129,7 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
             }
         }
         Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
-            Box(Modifier.fillMaxWidth((pager.currentPage + 1f) / list.size).height(3.dp).clip(CircleShape).background(Color(p.pri)))
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth((pager.currentPage + 1f) / list.size).height(3.dp).clip(CircleShape).background(Color(p.pri)))
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true) { i -> NameCard(p, list[i]) }
