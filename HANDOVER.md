@@ -149,3 +149,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - The progress line in the Names readers now fills from the right.
 - Blank sky for a moment on returning to the Namaz page (reported, not reproduced here): the pager keeps only 2 pages beyond the view, so from the Dua tab (page 3) the Namaz page is dropped and rebuilt, and its Sky had no picture until the first one was drawn. Sky.kt now keeps the last picture and colour and starts from them. If it still flashes, the next step is beyondViewportPageCount = 3 in MainActivity (all four pages kept, at a memory cost).
 
+## 0.1.73 notes
+- Names readers now have Save, Copy and Share under each name (same DuaAction buttons; Share tap = text, hold = picture). Saved names are kept in the "dua" prefs (StringSet nbm, ids like PROPHET:12) and show an orange bookmark in the names list; there is no separate saved-names page yet. The bar is Next | Random | Previous | list (Random = shuffle icon, jumps to another name at random; no counter and no Copy button in the bar: Copy is under the name). New icon: SHUFFLE.
+

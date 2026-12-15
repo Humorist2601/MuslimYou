@@ -387,7 +387,7 @@ internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, pri
 
 /** Tap to count up; hold to start again. A slim pill that squeezes as it is pressed. */
 @Composable
-private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Unit) {
+internal fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     var pressed by remember { mutableStateOf(false) }
@@ -455,7 +455,7 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, short: Boole
 }
 
 @Composable
-private fun DuaAction(p: Pal, label: String, active: Boolean, icon: DrawScope.(Color) -> Unit, onClick: () -> Unit, onHold: (() -> Unit)? = null) {
+internal fun DuaAction(p: Pal, label: String, active: Boolean, icon: DrawScope.(Color) -> Unit, onClick: () -> Unit, onHold: (() -> Unit)? = null) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     val fg = if (active) Color(p.onPri) else on

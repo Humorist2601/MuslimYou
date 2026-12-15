@@ -115,6 +115,8 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     var sheet by remember { mutableStateOf(false) }
+    val prefs = remember { context.getSharedPreferences("dua", Context.MODE_PRIVATE) }
+    var savedSet by remember { mutableStateOf(prefs.getStringSet("nbm", emptySet())!!.toSet()) }
     val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
@@ -132,41 +134,56 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
             Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth((pager.currentPage + 1f) / list.size).height(3.dp).clip(CircleShape).background(Color(p.pri)))
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
-            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true) { i -> NameCard(p, list[i]) }
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true) { i ->
+                val id = "${kind.name}:$i"
+                NameCard(p, kind, list[i], id in savedSet) {
+                    val next = if (id in savedSet) savedSet - id else savedSet + id
+                    savedSet = next; prefs.edit().putStringSet("nbm", next).apply()
+                }
+            }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
-                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp)
                     .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // read from right to left like the Arabic: the next name is to the left, so Next sits on the left
                 DuaRound(p, null, "Next name", pager.currentPage < list.size - 1, true, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
+                DuaRound(p, MIcon.SHUFFLE, "A random name", true, false) { scope.launch { pager.animateScrollToPage(list.indices.filter { it != pager.currentPage }.random()) } }
+                DuaRound(p, MIcon.SHUFFLE, "A random name", list.size > 1, false) {
+                    var r = pager.currentPage
+                    while (r == pager.currentPage) r = kotlin.random.Random.nextInt(list.size)
+                    scope.launch { pager.animateScrollToPage(r) }
+                }
+                // a random name: a quick way to browse
                 Row(
-                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
-                        .semantics { contentDescription = "Copy this name" }
+                    Modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                        .semantics { contentDescription = "Go to a random name" }
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            val e = list[pager.currentPage]
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("Name", "${e.arabic}\n${e.say}: ${e.meaning}"))
-                            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-                        },
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+                            var r = pager.currentPage
+                            while (list.size > 1 && r == pager.currentPage) r = kotlin.random.Random.nextInt(list.size)
+                            scope.launch { pager.animateScrollToPage(r) }
+                        }.padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.CONTENT_COPY, on) }
-                    Txt("Copy", 15, 700, on, Modifier.padding(start = 8.dp))
+                    Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SHUFFLE, on) }
+                    Txt("Random", 15, 700, on)
                 }
                 DuaRound(p, null, "Previous name", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "All the names", true, false) { sheet = true }
             }
         }
     }
-    if (sheet) NamesSheet(p, kind, pager.currentPage, onJump = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } }, onClose = { sheet = false })
+    if (sheet) NamesSheet(p, kind, pager.currentPage, savedSet, onJump = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } }, onClose = { sheet = false })
 }
 
 @Composable
-private fun NameCard(p: Pal, e: NameEntry) {
+private fun NameCard(p: Pal, kind: NamesKind, e: NameEntry, saved: Boolean, onSave: () -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
+    val context = LocalContext.current
+    val text = "${e.arabic}\n${e.say}: ${e.meaning}" + if (e.source.isNotBlank()) "\n${e.source}" else ""
+
     Column(
         Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
             .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
@@ -185,12 +202,26 @@ private fun NameCard(p: Pal, e: NameEntry) {
             Box(Modifier.padding(top = 22.dp, bottom = 16.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
             Txt(e.source, 13, 500, mut, align = TextAlign.Center)
         }
+        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
+            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Name", text))
+                Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+            })
+            // as in the duas: tap shares the text, hold shares it as a picture
+            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+                context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            }, {
+                ShareCard.share(context, e.arabic, listOf(ShareCard.Part("${e.say}: ${e.meaning}", false)), kind.title, null)
+            })
+        }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, onJump: (Int) -> Unit, onClose: () -> Unit) {
+private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, saved: Set<String>, onJump: (Int) -> Unit, onClose: () -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     val list = kind.list
     val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 2).coerceAtLeast(0))
@@ -222,6 +253,7 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, onJump: (Int) -> Uni
                             e.arabic, Modifier.padding(start = 10.dp).width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
                         )
+                        if ("${kind.name}:$i" in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
                     }
                 }
             }
