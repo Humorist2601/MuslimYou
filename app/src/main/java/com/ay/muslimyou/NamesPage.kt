@@ -132,14 +132,15 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
             Box(Modifier.fillMaxWidth((pager.currentPage + 1f) / list.size).height(3.dp).clip(CircleShape).background(Color(p.pri)))
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
-            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i -> NameCard(p, list[i]) }
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true) { i -> NameCard(p, list[i]) }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
                     .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DuaRound(p, null, "Previous name", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
+                // read from right to left like the Arabic: the next name is to the left, so Next sits on the left
+                DuaRound(p, null, "Next name", pager.currentPage < list.size - 1, true, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
                 Row(
                     Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
                         .semantics { contentDescription = "Copy this name" }
@@ -155,7 +156,7 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
                     Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.CONTENT_COPY, on) }
                     Txt("Copy", 15, 700, on, Modifier.padding(start = 8.dp))
                 }
-                DuaRound(p, null, "Next name", pager.currentPage < list.size - 1, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
+                DuaRound(p, null, "Previous name", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "All the names", true, false) { sheet = true }
             }
         }

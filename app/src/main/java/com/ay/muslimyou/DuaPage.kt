@@ -370,7 +370,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
 
 /** A round 52 dp button of the bar: Previous (chevron left) and Next (chevron right, accent) have no icon argument; dimmed at the ends. */
 @Composable
-internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, onClick: () -> Unit) {
+internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, flip: Boolean = false, onClick: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     val fg = if (primary) Color(p.onPri) else on
@@ -381,7 +381,7 @@ internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, pri
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) Canvas(Modifier.size(24.dp)) { drawMIcon(icon, fg) }
-        else Canvas(Modifier.size(24.dp)) { if (primary) drawChevronRight(fg) else drawChevronLeft(fg) }
+        else Canvas(Modifier.size(24.dp)) { if (primary != flip) drawChevronRight(fg) else drawChevronLeft(fg) }
     }
 }
 

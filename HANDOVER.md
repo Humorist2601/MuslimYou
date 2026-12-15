@@ -144,3 +144,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - The Prophet's names are now 99: the sourced ones first (Qur'an, or Bukhari 3532 and Muslim 2354-2355, source shown on the page), then names from the popular lists marked "From the popular list of 99; printed lists differ, and this one has no single source". I wrote this list myself from commonly printed names (a web page of 99 could not be copied, and had errors); it is unchecked by a scholar, so verify before the app is shared. Some printed lists run to 200.
 - Fixes: the ﷺ on the Prophet's tile is now its own text to the left of the Arabic (it overlapped the ي inside one text run); the Arabic in the Names list and the Dua list sheets is right-aligned (TextAlign.End in right-to-left text means left, so it is now Right).
 
+## 0.1.71 notes
+- Names readers (Allah, Prophet) now run right to left like the Arabic: the pager uses reverseLayout, so swiping left to right gives the next name, and the bar is Next | Copy | Previous | list with the arrows flipped (DuaRound has a new flip parameter). The Dua reader is unchanged.
+
