@@ -117,19 +117,25 @@ fun DuaSection(p: Pal, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}) {
     var ready by remember { mutableStateOf(DuaData.isLoaded) }
     LaunchedEffect(Unit) { if (!ready) { withContext(Dispatchers.Default) { DuaData.load(context) }; ready = true } }
     var open by remember { mutableStateOf<DuaOpen?>(null) }
+    var names by remember { mutableStateOf<NamesKind?>(null) }
     var tick by remember { mutableIntStateOf(0) }
     ReaderHost(
-        base = p, readerOpen = open != null, onBarHidden = onReader, onBackStart = { tick++ }, onClosed = { open = null },
-        home = { DuaHome(p, ready, bottomPad, tick) { list, title, start -> open = DuaOpen(list, title, start) } },
-        reader = { open?.let { o -> androidx.compose.runtime.key(o) { DuaReader(p, o.list, o.title, o.start) { l, t, i -> open = DuaOpen(l, t, i) } } } },
+        base = p, readerOpen = open != null || names != null, onBarHidden = onReader, onBackStart = { tick++ }, onClosed = { open = null; names = null },
+        home = { DuaHome(p, ready, bottomPad, tick, onNames = { names = it }) { list, title, start -> open = DuaOpen(list, title, start) } },
+        reader = { names?.let { k -> androidx.compose.runtime.key(k) { NamesReader(p, k, 0) } } ?: open?.let { o -> androidx.compose.runtime.key(o) { DuaReader(p, o.list, o.title, o.start) { l, t, i -> open = DuaOpen(l, t, i) } } } },
     )
 }
 
 @Composable
-private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onOpen: (List<Dua>, String, Int) -> Unit) {
+private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: (NamesKind) -> Unit, onOpen: (List<Dua>, String, Int) -> Unit) {
     val context = LocalContext.current
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     LightStatusBar(bg.luminance() > 0.5f)
+    // opening a dua from the search must also close the keyboard, or its Back press would close the reader
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val onOpenRaw = onOpen
+    val onOpen: (List<Dua>, String, Int) -> Unit = { l, t, i -> keyboard?.hide(); focus.clearFocus(); onOpenRaw(l, t, i) }
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
@@ -169,6 +175,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onOpen: (
                     if (saved.isNotEmpty()) item(key = "saved") {
                         DuaRow(p, MIcon.BOOKMARK, "Saved duas", "${saved.size}", true, true, Modifier.padding(top = 10.dp)) { onOpen(saved, "Saved duas", 0) }
                     }
+                    item(key = "names") { NamesTiles(p, onNames) }
                     item(key = "feel") {
                         Txt("How are you feeling?", 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 8.dp))
                         androidx.compose.foundation.lazy.LazyRow(
@@ -264,12 +271,12 @@ private fun DuaHero(p: Pal, group: DuaGroup, onOpen: () -> Unit) {
     }
 }
 
-private fun DrawScope.drawChevronRight(c: Color) {
+internal fun DrawScope.drawChevronRight(c: Color) {
     drawLine(c, Offset(size.width * 0.34f, size.height * 0.2f), Offset(size.width * 0.66f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
     drawLine(c, Offset(size.width * 0.66f, size.height * 0.5f), Offset(size.width * 0.34f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
 }
 
-private fun DrawScope.drawChevronLeft(c: Color) {
+internal fun DrawScope.drawChevronLeft(c: Color) {
     drawLine(c, Offset(size.width * 0.62f, size.height * 0.2f), Offset(size.width * 0.3f, size.height * 0.5f), 2.dp.toPx(), StrokeCap.Round)
     drawLine(c, Offset(size.width * 0.3f, size.height * 0.5f), Offset(size.width * 0.62f, size.height * 0.8f), 2.dp.toPx(), StrokeCap.Round)
 }
@@ -305,6 +312,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     var translit by remember { mutableStateOf(prefs.getBoolean("translit", true)) }
     var arSize by remember { mutableIntStateOf(prefs.getInt("size", 24)) }
+    var short by remember { mutableStateOf(prefs.getBoolean("short", true)) }
     var sheet by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(savedNumbers(context)) }
     val pager = rememberPagerState(initialPage = start.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { list.size }
@@ -328,7 +336,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
         Box(Modifier.weight(1f).fillMaxWidth()) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i ->
                 val d = list[i]
-                DuaCard(p, d, translit, arSize, d.number in saved, onSave = { saved = toggleSaved(context, d.number) })
+                DuaCard(p, d, translit, arSize, short, d.number in saved, onSave = { saved = toggleSaved(context, d.number) })
             }
             // the card runs to the bottom and fades under the controls
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
@@ -337,7 +345,6 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                     .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Duas, categories, saved and settings", true, false) { sheet = true }
                 DuaRound(p, null, "Previous dua", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 val n = current?.number ?: ""
                 Box(Modifier.weight(1f)) {
@@ -345,11 +352,12 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                         onReset = { counts[n] = 0 })
                 }
                 DuaRound(p, null, "Next dua", pager.currentPage < list.size - 1, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
+                DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Duas, categories, saved and settings", true, false) { sheet = true }
             }
         }
     }
     if (sheet) DuaSheet(
-        p, list, title, pager.currentPage, saved, translit, arSize,
+        p, list, title, pager.currentPage, saved, translit, arSize, short, { short = it; prefs.edit().putBoolean("short", it).apply() },
         onTranslit = { translit = it; prefs.edit().putBoolean("translit", it).apply() },
         onSize = { arSize = it; prefs.edit().putInt("size", it).apply() },
         onToggleSaved = { saved = toggleSaved(context, it) },
@@ -362,7 +370,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
 
 /** A round 52 dp button of the bar: Previous (chevron left) and Next (chevron right, accent) have no icon argument; dimmed at the ends. */
 @Composable
-private fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, onClick: () -> Unit) {
+internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, onClick: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     val fg = if (primary) Color(p.onPri) else on
@@ -404,7 +412,7 @@ private fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Uni
 
 /** One dua: its chapter, the Arabic, the transliteration, the English and notes as printed, where it comes from, and what to do with it. */
 @Composable
-private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boolean, onSave: () -> Unit) {
+private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, short: Boolean, saved: Boolean, onSave: () -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
     Column(
@@ -415,11 +423,11 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boole
         Txt(d.title, 21, 700, on)
         if (d.names.isNotEmpty()) Txt(d.chapter, 13, 500, mut, Modifier.padding(top = 2.dp))
         Text(
-            d.arabic, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
+            if (short) d.arabicShort else d.arabic, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
             style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
         )
         Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
-        d.blocks.forEach { b ->
+        (if (short) d.blocksShort else d.blocks).forEach { b ->
             when (b.kind) {
                 't' -> if (translit) Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
                 'n' -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
@@ -431,16 +439,16 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, saved: Boole
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
             DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
-                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit)))
+                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit, short)))
                 Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
             })
             // as in the Quran: tap shares the text, hold shares it as a picture
             DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit))
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit, short))
                 context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }, {
                 val parts = listOf(ShareCard.Part(d.english.ifBlank { d.chapter }, false))
-                ShareCard.share(context, d.arabic, parts, "${d.title} · Hisn al-Muslim ${d.number}", null)
+                ShareCard.share(context, if (short) d.arabicShort else d.arabic, parts, "${d.title} · Hisn al-Muslim ${d.number}", null)
             })
         }
     }

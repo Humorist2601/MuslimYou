@@ -34,6 +34,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.width
 
 private val DUA_SHEET_ITEMS = listOf(
     BarItem("Duas", MIcon.FORMAT_LIST_NUMBERED), BarItem("Categories", MIcon.GRID_VIEW),
@@ -47,7 +50,7 @@ private val DUA_SHEET_ITEMS = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun DuaSheet(
-    p: Pal, list: List<Dua>, title: String, index: Int, saved: Set<String>, translit: Boolean, arSize: Int,
+    p: Pal, list: List<Dua>, title: String, index: Int, saved: Set<String>, translit: Boolean, arSize: Int, short: Boolean, onShort: (Boolean) -> Unit,
     onTranslit: (Boolean) -> Unit, onSize: (Int) -> Unit, onToggleSaved: (String) -> Unit,
     onJump: (Int) -> Unit, onSwitch: (List<Dua>, String, Int) -> Unit, onClose: () -> Unit,
 ) {
@@ -60,10 +63,10 @@ internal fun DuaSheet(
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
-                    0 -> DuaListTab(p, list, title, index, onJump)
+                    0 -> DuaListTab(p, list, title, index, saved, onJump)
                     1 -> DuaCategoriesTab(p, title) { g -> onSwitch(g.items, g.name, 0) }
                     2 -> DuaSavedTab(p, saved, onToggleSaved) { l, i -> onSwitch(l, "Saved duas", i) }
-                    else -> DuaSettingsTab(p, translit, arSize, onTranslit, onSize)
+                    else -> DuaSettingsTab(p, translit, arSize, short, onShort, onTranslit, onSize)
                 }
             }
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
@@ -74,25 +77,51 @@ internal fun DuaSheet(
 }
 
 @Composable
-private fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, onJump: (Int) -> Unit) {
+private fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, saved: Set<String>, onJump: (Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
+    var query by remember { mutableStateOf("") }
+    val q = query.trim().lowercase()
+    val shown = remember(list, q) {
+        list.withIndex().filter { (_, d) -> q.isEmpty() || (d.title + " " + d.haystack).lowercase().contains(q) }
+    }
+    val savedHere = list.count { it.number in saved }
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (index - 2).coerceAtLeast(0))
     Column(Modifier.fillMaxSize()) {
-        Txt(title, 15, 700, on, Modifier.padding(start = 24.dp, top = 6.dp, bottom = 4.dp))
-        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 20.dp)) {
-            itemsIndexed(list, key = { _, d -> d.number }) { i, d ->
+        Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+            Txt(title, 16, 700, on, Modifier.weight(1f))
+            Txt(if (savedHere > 0) "${list.size} duas · $savedHere saved" else "${list.size} duas", 12, 500, mut)
+        }
+        ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onJump(it.index) } }
+        if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 20.dp)) {
+            items(shown, key = { it.value.number }) { (i, d) ->
                 val cur = i == index
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
-                        .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 9.dp),
+                        .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(38.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
                         Txt("${i + 1}", 13, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
                     }
-                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Txt(d.title, 15, 600, on)
-                        Txt(d.english.ifBlank { "Hisn al-Muslim ${d.number}" }, 12, 500, mut)
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        androidx.compose.material3.Text(
+                            d.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = androidx.compose.ui.text.TextStyle(color = on, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontFamily = Sans),
+                        )
+                        androidx.compose.material3.Text(
+                            d.english.ifBlank { "Hisn al-Muslim ${d.number}" }, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = androidx.compose.ui.text.TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans),
+                        )
                     }
+                    androidx.compose.material3.Text(
+                        d.arabic, Modifier.padding(start = 10.dp).width(78.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = androidx.compose.ui.text.TextStyle(
+                            color = on.copy(alpha = 0.75f), fontSize = 16.sp, fontFamily = IndoPak,
+                            textDirection = androidx.compose.ui.text.style.TextDirection.Rtl, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        ),
+                    )
+                    if (d.number in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
                 }
             }
         }
@@ -152,7 +181,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
 }
 
 @Composable
-private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, onTranslit: (Boolean) -> Unit, onSize: (Int) -> Unit) {
+private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, short: Boolean, onShort: (Boolean) -> Unit, onTranslit: (Boolean) -> Unit, onSize: (Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onTranslit(!translit) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -161,6 +190,13 @@ private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, onTranslit: (
                 Txt("The dua in Latin letters, under the Arabic", 12, 500, mut)
             }
             androidx.compose.material3.Switch(translit, onTranslit)
+        }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onShort(!short) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Txt("Hide the narration", 16, 600, on)
+                Txt("Leave out lines such as \"Jabir said:\" and show the dua itself", 12, 500, mut)
+            }
+            androidx.compose.material3.Switch(short, onShort)
         }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

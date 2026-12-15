@@ -1,0 +1,233 @@
+package com.ay.muslimyou
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+
+/** Which names are open on the Dua tab: Allah's, or the Prophet's. */
+internal enum class NamesKind(val title: String, val arabic: String) {
+    ALLAH("Names of Allah", "أسماء الله"),
+    PROPHET("Names of the Prophet", "أسماء النبي"),
+    ;
+    val list: List<NameEntry> get() = if (this == ALLAH) NamesData.allah else NamesData.prophet
+    val short: String get() = if (this == ALLAH) "Allah's names" else "Prophet's names"
+}
+
+/** The two tiles under the time-of-day card. A small ﷺ follows النبي in the Arabic (the only app font that has the sign is Mehr Nastaliq). */
+@Composable
+internal fun NamesTiles(p: Pal, onOpen: (NamesKind) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        NamesKind.values().forEach { k -> NamesTile(p, k, Modifier.weight(1f)) { onOpen(k) } }
+    }
+}
+
+@Composable
+private fun NamesTile(p: Pal, kind: NamesKind, modifier: Modifier, onClick: () -> Unit) {
+    val on = Color(p.on)
+    val haptic = LocalHapticFeedback.current
+    val arabic = buildAnnotatedString {
+        append(kind.arabic)
+        if (kind == NamesKind.PROPHET) withStyle(SpanStyle(fontFamily = UrduNastaliq, fontSize = 15.sp, color = on.copy(alpha = 0.7f))) { append(" ﷺ") }
+    }
+    Column(
+        modifier.clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f))
+            .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
+            .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
+    ) {
+        Text(
+            arabic, Modifier.fillMaxWidth(), maxLines = 1,
+            style = TextStyle(color = on, fontSize = 27.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Start),
+        )
+        Txt(kind.short, 14, 700, on, Modifier.padding(top = 12.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt("${kind.list.size} names", 12, 500, Color(p.mut), Modifier.weight(1f))
+            Box(Modifier.size(28.dp).clip(CircleShape).background(Color(p.pri)), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(16.dp)) { drawChevronRight(Color(p.onPri)) }
+            }
+        }
+    }
+}
+
+/** The names read one a page: a progress line, the Arabic in a rounded panel, how it is said and what it means; Copy in the bar. */
+@Composable
+internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
+    val context = LocalContext.current
+    val list = kind.list
+    val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
+    val pager = rememberPagerState(initialPage = start.coerceIn(0, list.size - 1)) { list.size }
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
+    var sheet by remember { mutableStateOf(false) }
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
+    Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                contentAlignment = Alignment.Center,
+            ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(on) } }
+            Column(Modifier.weight(1f).padding(start = 6.dp)) {
+                Txt(kind.title, 17, 700, on)
+                Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
+            }
+        }
+        Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
+            Box(Modifier.fillMaxWidth((pager.currentPage + 1f) / list.size).height(3.dp).clip(CircleShape).background(Color(p.pri)))
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i -> NameCard(p, list[i]) }
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
+            Row(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
+                    .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DuaRound(p, null, "Previous name", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
+                Row(
+                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                        .semantics { contentDescription = "Copy this name" }
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            val e = list[pager.currentPage]
+                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            cm.setPrimaryClip(ClipData.newPlainText("Name", "${e.arabic}\n${e.say}: ${e.meaning}"))
+                            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                        },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+                ) {
+                    Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.CONTENT_COPY, on) }
+                    Txt("Copy", 15, 700, on, Modifier.padding(start = 8.dp))
+                }
+                DuaRound(p, null, "Next name", pager.currentPage < list.size - 1, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
+                DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "All the names", true, false) { sheet = true }
+            }
+        }
+    }
+    if (sheet) NamesSheet(p, kind, pager.currentPage, onJump = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } }, onClose = { sheet = false })
+}
+
+@Composable
+private fun NameCard(p: Pal, e: NameEntry) {
+    val on = Color(p.on); val mut = Color(p.mut)
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 130.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.clip(RoundedCornerShape(44.dp)).background(on.copy(alpha = 0.09f)).padding(horizontal = 36.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
+            Text(
+                e.arabic, maxLines = 2,
+                style = TextStyle(color = on, fontSize = 50.sp, lineHeight = 90.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+            )
+        }
+        Txt(e.say, 26, 700, on, Modifier.padding(top = 22.dp), align = TextAlign.Center)
+        Txt(e.meaning, 18, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
+        if (e.source.isNotBlank()) {
+            Box(Modifier.padding(top = 22.dp, bottom = 16.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
+            Txt(e.source, 13, 500, mut, align = TextAlign.Center)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, onJump: (Int) -> Unit, onClose: () -> Unit) {
+    val on = Color(p.on); val mut = Color(p.mut)
+    val list = kind.list
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = (index - 2).coerceAtLeast(0))
+    ModalBottomSheet(
+        onDismissRequest = onClose, shape = SheetShape, sheetState = rememberFullSheetState(),
+        containerColor = Color(p.bg), contentColor = on,
+    ) {
+        Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+                Txt(kind.title, 16, 700, on, Modifier.weight(1f))
+                Txt("${list.size} names", 12, 500, mut)
+            }
+            LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = state, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 20.dp)) {
+                itemsIndexed(list) { i, e ->
+                    val cur = i == index
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
+                            .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(38.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
+                            Txt("${i + 1}", 13, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
+                        }
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(e.say, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
+                            Text(e.meaning, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans))
+                        }
+                        Text(
+                            e.arabic, Modifier.padding(start = 10.dp).width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.End),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

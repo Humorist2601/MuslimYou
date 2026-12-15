@@ -11,6 +11,10 @@ class Dua(val number: String, val chapter: String, val arabic: String, val block
     /** The names people know it by (Ayatul Kursi, Dua-e-Istikhara...), first one shown; empty for most. See DuaData.NAMES. */
     var names: List<String> = emptyList(); internal set
     val title: String get() = names.firstOrNull() ?: chapter
+    /** The Arabic without the narrator's introduction ("Jabir said: ...") when the dua itself is quoted after it; else unchanged. */
+    val arabicShort: String by lazy { DuaData.trimArabic(arabic) }
+    /** The transliteration and English without lines such as "The Prophet (ﷺ) used to say:"; never empty. */
+    val blocksShort: List<DuaBlock> by lazy { DuaData.trimBlocks(blocks) }
     /** The English only, for searching and a one-line preview. */
     val english: String by lazy { blocks.filter { it.kind == 'e' }.joinToString(" ") { it.text } }
     internal val haystack: String by lazy { (chapter + " " + names.joinToString(" ") + " " + english + " " + group).lowercase() }
@@ -171,6 +175,37 @@ object DuaData {
 
     fun byNumber(n: String): Dua? = byNumber[n]
 
+    private val marks = Regex("[\u064B-\u0652\u0670]")
+    private val narrator = Regex("^\\s*(و?قال|و?كان|عن)")
+    private val sayColon = Regex("^[^:]{0,300}?\\b(?:say|says|said|saying|stated)\\s*:\\s*")
+    private val cues = listOf("Prophet", "Messenger", "(RA)", "(ﷺ)", " he ", "He ", " us ", " him", "anyone", "Whoever")
+
+    /** Cuts the narration before the first quotation mark or bracket; only when the text opens with a narrator (said, used to, from). */
+    internal fun trimArabic(ar: String): String {
+        val plain = ar.replace(marks, "")
+        if (!narrator.containsMatchIn(plain)) return ar
+        val i = ar.indexOfFirst { it == '"' || it == '“' || it == '(' || it == '«' }
+        return if (i in 1..300) ar.substring(i).trim() else ar
+    }
+
+    internal fun trimBlocks(blocks: List<DuaBlock>): List<DuaBlock> {
+        val out = ArrayList<DuaBlock>()
+        blocks.forEachIndexed { idx, b ->
+            if (b.kind == 'n') { out += b; return@forEachIndexed }
+            var t = b.text.trim()
+            // an introducing line, such as "...used to seek Allah's protection by saying:"
+            if (t.endsWith(":") && idx < blocks.lastIndex && t.length < 300 && cues.any { t.contains(it) }) return@forEachIndexed
+            var n = 0
+            while (n < 3) {
+                val m = sayColon.find(t) ?: break
+                if (cues.none { m.value.contains(it) } || m.range.last + 1 >= t.length) break
+                t = t.substring(m.range.last + 1).trim(); n++
+            }
+            out += if (t == b.text.trim()) b else DuaBlock(b.kind, t)
+        }
+        return if (out.isEmpty()) blocks else out
+    }
+
     /** Situations whose name holds every word typed. */
     fun searchSituations(q: String): List<DuaSituation> {
         val words = q.lowercase().split(' ').filter { it.isNotBlank() }
@@ -189,8 +224,8 @@ object DuaData {
     }
 
     /** What Copy and Share send: the Arabic, the English (and the transliteration if it is showing), and where it comes from. */
-    fun shareText(d: Dua, translit: Boolean): String {
-        val body = d.blocks.filter { it.kind != 't' || translit }.joinToString("\n\n") { it.text }
-        return "${d.arabic}\n\n$body\n\n(Hisn al-Muslim ${d.number})"
+    fun shareText(d: Dua, translit: Boolean, short: Boolean = false): String {
+        val body = (if (short) d.blocksShort else d.blocks).filter { it.kind != 't' || translit }.joinToString("\n\n") { it.text }
+        return "${if (short) d.arabicShort else d.arabic}\n\n$body\n\n(Hisn al-Muslim ${d.number})"
     }
 }

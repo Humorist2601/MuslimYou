@@ -133,3 +133,10 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Not built from the mockup: the separate situation page (tapping a situation opens the reader; its list button shows the duas). The Names pages and the list-button-on-the-right redesign are still unbuilt.
 - New icons: SENTIMENT_DISSATISFIED, PAYMENTS, HEALING.
 
+## 0.1.69 notes
+- Dua reader bar is now Previous | counter | Next | list (list button on the right). The list tab of the sheet has a search field, a "N duas · M saved" header, and richer rows (number badge, name, one line of English, the first Arabic words on the right, an orange bookmark if saved); it opens scrolled to the current dua.
+- Names pages: two tiles under the time-of-day card open a reader (Allah's 99 names, and the Prophet's names). Same shape as the dua reader: progress line, Arabic in a rounded panel, how it is said, meaning, source; bar is Previous | Copy | Next | list; the list is a sheet. A small ﷺ follows النبي only in the Arabic of the Prophet's tile (Mehr Nastaliq, the one app font that has the sign).
+- NamesData.kt: the 99 names follow the usual Tirmidhi-style list (printed lists differ in a few names); meanings are my own short renderings. The Prophet's list holds only names with a source (Qur'an, or hadith in Bukhari 3532 and Muslim 2354-2355), 16 of them, not the longer popular lists. Nothing here is checked by a scholar: verify before sharing. The tile count is the real count (99 and 16).
+- "Hide the narration" (Dua settings tab, on by default): trimArabic cuts the narrator's introduction before the first quote or bracket when the Arabic opens with said/used to/from; trimBlocks drops introducing lines ("...by saying:") and cuts "X said:" prefixes from transliteration and English. Heuristic, so some duas may still show a little narration, or lose a lead-in: check Istikhara (74), 146, 218, 224. Copy and Share follow the setting.
+- Fix: opening a dua from search now closes the keyboard first (before, the keyboard stayed up, and closing it with Back also left the reader).
+
