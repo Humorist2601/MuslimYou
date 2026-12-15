@@ -61,4 +61,4 @@
 - Quran search box like Brief You's text fields; surah and para lists as tiles with the current one tinted
 - Reader uses the app's accent in every page colour; the page number is in the app font and the names sit clear of the first line
 
-- Dua page: Hisn al-Muslim in 13 categories with Arabic, transliteration and English; search, time-of-day card, saved duas, a tap counter, copy and share
+- Dua page: Hisn al-Muslim in 13 categories with Arabic, transliteration and English; search, time-of-day card, saved duas, a tap counter, copy and share; a "How are you feeling?" row of situations (worried, afraid, in debt, unwell, doubts, forgiveness, travelling) and categories under four headings

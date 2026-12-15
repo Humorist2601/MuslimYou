@@ -152,6 +152,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onOpen: (
             var query by remember { mutableStateOf("") }
             val q = query.trim()
             val results = remember(q) { if (q.isEmpty()) emptyList() else DuaData.search(q) }
+            val found = remember(q) { if (q.isEmpty()) emptyList() else DuaData.searchSituations(q) }
             val saved = remember(tick) { savedDuas(context) }
             val openDua = { d: Dua ->
                 val g = DuaData.groups.first { it.name == d.group }
@@ -168,12 +169,29 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onOpen: (
                     if (saved.isNotEmpty()) item(key = "saved") {
                         DuaRow(p, MIcon.BOOKMARK, "Saved duas", "${saved.size}", true, true, Modifier.padding(top = 10.dp)) { onOpen(saved, "Saved duas", 0) }
                     }
-                    item(key = "cats") { Txt("Categories", 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 6.dp)) }
-                    itemsIndexed(DuaData.groups, key = { _, g -> g.id }) { i, g ->
-                        DuaRow(p, g.icon, g.name, "${g.items.size}", i == 0, i == DuaData.groups.lastIndex) { onOpen(g.items, g.name, 0) }
+                    item(key = "feel") {
+                        Txt("How are you feeling?", 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 8.dp))
+                        androidx.compose.foundation.lazy.LazyRow(
+                            contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(DuaData.situations, key = { it.id }) { s -> SituationChip(p, s) { onOpen(s.items, s.name, 0) } }
+                        }
+                    }
+                    DuaData.shelves.forEach { shelf ->
+                        item(key = "h-" + shelf.title) { Txt(shelf.title, 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 6.dp)) }
+                        itemsIndexed(shelf.entries, key = { _, e -> shelf.title + e.name }) { i, e ->
+                            DuaRow(p, e.icon, e.name, "${e.items.size}", i == 0, i == shelf.entries.lastIndex) { onOpen(e.items, e.name, 0) }
+                        }
                     }
                 } else {
-                    if (results.isEmpty()) item(key = "none") { Txt("No dua matches \"$q\"", 15, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) }
+                    if (found.isNotEmpty()) {
+                        item(key = "sh") { Txt("Situations", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 6.dp)) }
+                        itemsIndexed(found, key = { _, s -> "s-" + s.id }) { i, s ->
+                            DuaRow(p, s.icon, s.name, "${s.items.size} duas", i == 0, i == found.lastIndex) { onOpen(s.items, s.name, 0) }
+                        }
+                        if (results.isNotEmpty()) item(key = "dh") { Txt("Duas", 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 6.dp)) }
+                    }
+                    if (results.isEmpty() && found.isEmpty()) item(key = "none") { Txt("No dua matches \"$q\"", 15, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) }
                     items(results, key = { it.number }) { d ->
                         Column(
                             Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
@@ -189,6 +207,24 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onOpen: (
                     }
                 }
             }
+        }
+    }
+}
+
+/** One situation on the home's row: a small tile with an icon, the name and how many duas. */
+@Composable
+private fun SituationChip(p: Pal, s: DuaSituation, onClick: () -> Unit) {
+    val on = Color(p.on)
+    val haptic = LocalHapticFeedback.current
+    Column(
+        Modifier.width(104.dp).height(86.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))
+            .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Canvas(Modifier.size(22.dp)) { drawMIcon(s.icon, Color(p.pri)) }
+        Column {
+            Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontFamily = Sans))
+            Txt("${s.items.size} duas", 11, 500, Color(p.mut))
         }
     }
 }

@@ -126,3 +126,10 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 
 ## 0.1.67 notes
 - Dua counter haptics: a crisp click (ContextClick) the moment the finger lands, a Confirm buzz on every 33rd count, LongPress on reset. Previously only a faint TextHandleMove on release. Not felt on a device yet.
+
+## 0.1.68 notes
+- Dua home reworked: a "How are you feeling?" row of 7 situations (Worried, Afraid, In debt, Unwell, Doubts in faith, Seeking forgiveness, Travelling) that open the reader on duas gathered from several chapters; the 13 categories are shown under four headings (Every day, Worship, Hard times, Life and journeys), with home+wudu and travel+Hajj each joined into one row. Search lists matching situations first.
+- Data: DuaData.build() picks each situation's duas by Hisn number (chosen by me from the chapter titles, not checked by a scholar or any person: verify before sharing). Missing numbers are skipped so counts are real.
+- Not built from the mockup: the separate situation page (tapping a situation opens the reader; its list button shows the duas). The Names pages and the list-button-on-the-right redesign are still unbuilt.
+- New icons: SENTIMENT_DISSATISFIED, PAYMENTS, HEALING.
+

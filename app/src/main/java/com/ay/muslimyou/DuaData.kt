@@ -19,6 +19,15 @@ class Dua(val number: String, val chapter: String, val arabic: String, val block
 
 class DuaGroup(val id: String, val name: String, val icon: MIcon, val items: List<Dua>)
 
+/** A situation ("Worried", "In debt"): duas gathered from several chapters, each still tagged with its own chapter. */
+class DuaSituation(val id: String, val name: String, val icon: MIcon, val items: List<Dua>, val keys: String = "")
+
+/** One row on the Dua home: a category, or two small ones joined (home and wudu, travel and Hajj). */
+class DuaEntry(val name: String, val icon: MIcon, val items: List<Dua>)
+
+/** A heading on the Dua home and the rows under it. */
+class DuaShelf(val title: String, val entries: List<DuaEntry>)
+
 /**
  * The duas: Hisn al-Muslim ("Fortress of the Muslim", compiled by Sa'id ibn Wahf al-Qahtani), 268 duas in 132 chapters, which the app groups
  * into 13 categories. assets/dua/duas.json is built from the public Hugging Face dataset M-AI-C/hisnulmuslim (Arabic with diacritics,
@@ -28,6 +37,8 @@ class DuaGroup(val id: String, val name: String, val icon: MIcon, val items: Lis
 object DuaData {
     var groups: List<DuaGroup> = emptyList(); private set
     var all: List<Dua> = emptyList(); private set
+    var situations: List<DuaSituation> = emptyList(); private set
+    var shelves: List<DuaShelf> = emptyList(); private set
     private var byNumber: Map<String, Dua> = emptyMap()
     val isLoaded get() = groups.isNotEmpty()
 
@@ -62,7 +73,36 @@ object DuaData {
         flat.forEach { d -> NAMES[d.number]?.let { d.names = it } }
         byNumber = flat.associateBy { it.number }
         all = flat
+        build(gs)
         groups = gs
+    }
+
+    /**
+     * Which duas sit under each situation was chosen from the chapter titles (by Hisn number), not by a scholar: see HANDOVER.md.
+     * A number the dataset lacks is skipped, so the counts shown are always what is really there.
+     */
+    private fun build(gs: List<DuaGroup>) {
+        fun nums(vararg n: Any): List<Dua> = n.flatMap { if (it is IntRange) it.toList() else listOf(it as Int) }.mapNotNull { byNumber[it.toString()] }
+        fun g(id: String) = gs.first { it.id == id }
+        situations = listOf(
+            DuaSituation("worried", "Worried", MIcon.SENTIMENT_DISSATISFIED, nums(120..125, 139), "anxious anxiety sad sadness grief sorrow stress distress depressed worry"),
+            DuaSituation("afraid", "Afraid", MIcon.SHIELD, nums(113, 126..130, 132), "fear scared enemy afraid"),
+            DuaSituation("debt", "In debt", MIcon.PAYMENTS, nums(136, 137), "loan money debtor"),
+            DuaSituation("unwell", "Unwell", MIcon.HEALING, nums(147..154), "sick ill illness health sickness"),
+            DuaSituation("doubt", "Doubts in faith", MIcon.CLOUD, nums(133..135), "faith waswasa shaytan"),
+            DuaSituation("forgive", "Seeking forgiveness", MIcon.FAVORITE, all.filter { it.chapter.contains("Seeking forgiveness", true) }, "repent tawbah istighfar sin forgive"),
+            DuaSituation("travel", "Travelling", MIcon.FLIGHT, g("travel").items, "journey safar trip"),
+        ).filter { it.items.isNotEmpty() }
+        fun e(vararg ids: String, name: String? = null): DuaEntry {
+            val gg = ids.map { g(it) }
+            return DuaEntry(name ?: gg[0].name, gg[0].icon, gg.flatMap { it.items })
+        }
+        shelves = listOf(
+            DuaShelf("Every day", listOf(e("morning"), e("sleep"), e("home", "wudu", name = "Home, clothing, wudu"), e("food"))),
+            DuaShelf("Worship", listOf(e("prayer"), e("dhikr"))),
+            DuaShelf("Hard times", listOf(e("worry"), e("illness"))),
+            DuaShelf("Life and journeys", listOf(e("travel", "hajj", name = "Travel, Hajj and Umrah"), e("family"), e("weather"))),
+        )
     }
 
     /**
@@ -130,6 +170,13 @@ object DuaData {
     )
 
     fun byNumber(n: String): Dua? = byNumber[n]
+
+    /** Situations whose name holds every word typed. */
+    fun searchSituations(q: String): List<DuaSituation> {
+        val words = q.lowercase().split(' ').filter { it.isNotBlank() }
+        if (words.isEmpty()) return emptyList()
+        return situations.filter { s -> words.all { w -> (s.name + " " + s.keys).lowercase().contains(w) } }
+    }
 
     /** Duas whose chapter, English or category holds every word typed. */
     fun search(q: String): List<Dua> {
