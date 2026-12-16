@@ -11,7 +11,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -143,7 +149,7 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
             Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth((pager.currentPage + 1f) / n).height(3.dp).clip(CircleShape).background(Color(p.pri)))
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
-            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i ->
+            HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true) { i ->
                 val key = "${s + 1}:${i + 1}"
                 VerseCard(p, s, i, arSize, showUrdu, showEnglish, key in saved, onSave = { saved = verseToggle(context, key) }, onTafsir = { tafsir = i })
             }
@@ -153,15 +159,15 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
                     .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                DuaRound(p, null, "Previous ayah", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
+                DuaRound(p, null, if (atEnd) "Next surah" else "Next ayah", !atEnd || hasNextSurah, true, true) {
+                    if (!atEnd) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onSwitch(s + 1, 0)
+                }
                 Row(
                     Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
                         .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { sheet = true },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
                 ) { Txt("${s + 1}:${pager.currentPage + 1}", 17, 700, on) }
-                DuaRound(p, null, if (atEnd) "Next surah" else "Next ayah", !atEnd || hasNextSurah, true) {
-                    if (!atEnd) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onSwitch(s + 1, 0)
-                }
+                DuaRound(p, null, "Previous ayah", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Ayahs, surahs and settings", true, false) { sheet = true }
             }
         }
@@ -219,15 +225,15 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
             Text(english, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
         }
         Row(
-            Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color(p.cont)).clickable(onClick = onTafsir)
+            Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Txt("Tafseer", 16, 700, Color(p.onCont))
-                Txt("Ibn Kathir, in Urdu and English", 12, 500, Color(p.onCont).copy(alpha = 0.75f))
+                Txt("Tafseer", 16, 700, on)
+                Txt("Ibn Kathir, in Urdu and English", 12, 500, mut)
             }
-            Canvas(Modifier.size(20.dp)) { drawChevronRight(Color(p.onCont)) }
+            Canvas(Modifier.size(20.dp)) { drawChevronRight(on) }
         }
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
@@ -286,18 +292,18 @@ private fun VerseSheet(
                             val sr = QuranData.surahs[i]
                             val here = i == s
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (here) Color(p.cont) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (here) on.copy(alpha = 0.14f) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Txt("${i + 1}", 14, 600, if (here) Color(p.onCont) else mut, Modifier.width(34.dp))
+                                Txt("${i + 1}", 14, 600, mut, Modifier.width(34.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Txt(sr.en, 16, 600, if (here) Color(p.onCont) else on)
-                                    Txt("${sr.count} ayahs", 12, 500, if (here) Color(p.onCont).copy(alpha = 0.75f) else mut)
+                                    Txt(sr.en, 16, 600, on)
+                                    Txt("${sr.count} ayahs", 12, 500, mut)
                                 }
                                 Text(
                                     String(intArrayOf(sr.glyph, 0xE903), 0, 2),
-                                    style = TextStyle(color = if (here) Color(p.onCont) else mut, fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
+                                    style = TextStyle(color = mut, fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
                                 )
                             }
                         }
@@ -363,16 +369,7 @@ private fun TafsirSheet(p: Pal, s: Int, a: Int, onClose: () -> Unit) {
                 Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { size = (size - 2).coerceAtLeast(14); prefs.edit().putInt("tafsirSize", size).apply() }.padding(horizontal = 16.dp, vertical = 9.dp))
                 Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { size = (size + 2).coerceAtMost(30); prefs.edit().putInt("tafsirSize", size).apply() }.padding(horizontal = 16.dp, vertical = 9.dp))
             }
-            Row(Modifier.padding(horizontal = 24.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(4.dp)) {
-                listOf("Urdu", "English").forEachIndexed { i, label ->
-                    val sel = lang == i
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (sel) Color(p.pri) else Color.Transparent)
-                            .clickable { lang = i; prefs.edit().putInt("tafsirLang", i).apply() }.padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
-                }
-            }
+            SlideSwitch(p, listOf("Urdu", "English"), lang, Modifier.padding(horizontal = 24.dp)) { lang = it; prefs.edit().putInt("tafsirLang", it).apply() }
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (paragraphs.isEmpty()) {
                     Txt("There is no tafseer for this ayah.", 15, 500, mut, Modifier.align(Alignment.Center))
@@ -417,4 +414,21 @@ private fun chunkText(t: String, max: Int = 900): List<String> {
         i = end
     }
     return out.filter { it.isNotEmpty() }
+}
+
+/** A pill with two or more choices: the accent slides to the one you tap and the labels change colour with it. */
+@Composable
+internal fun SlideSwitch(p: Pal, labels: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    val on = Color(p.on)
+    BoxWithConstraints(modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(4.dp)) {
+        val w = maxWidth / labels.size
+        val x by animateDpAsState(w * selected, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "switch")
+        Box(Modifier.offset(x = x).width(w).height(40.dp).clip(RoundedCornerShape(50)).background(Color(p.pri)))
+        Row(Modifier.fillMaxWidth()) {
+            labels.forEachIndexed { i, label ->
+                val c by animateColorAsState(if (i == selected) Color(p.onPri) else on, label = "switchText")
+                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) }, contentAlignment = Alignment.Center) { Txt(label, 14, 600, c) }
+            }
+        }
+    }
 }

@@ -281,7 +281,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                         if (pg == 0) (if (saved >= 0) saved else QuranData.firstAyahOfPage(quranPrefs(context).getInt("page", 1)))
                         else if (saved >= 0 && QuranData.pageOfAyah(saved) == pg) saved else QuranData.firstAyahOfPage(pg)
                     }
-                    VerseReader(p, startAyah) { ay ->
+                    VerseReader(base, startAyah) { ay ->
                         val pg = QuranData.pageOfAyah(ay)
                         quranPrefs(context).edit().putInt("verse", ay).putInt("page", pg).apply()
                         lastPage = pg
@@ -404,18 +404,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 }
                 item(key = "mode") {
                     Reveal(showHome) {
-                        Row(
-                            Modifier.padding(horizontal = 20.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(4.dp),
-                        ) {
-                            listOf("Page by page", "Verse by verse").forEachIndexed { i, label ->
-                                val sel = (i == 1) == verseMode
-                                Box(
-                                    Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (sel) Color(p.pri) else Color.Transparent)
-                                        .clickable { onMode(i == 1) }.padding(vertical = 10.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
-                            }
-                        }
+                        SlideSwitch(p, listOf("Page by page", "Verse by verse"), if (verseMode) 1 else 0, Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) { onMode(it == 1) }
                     }
                 }
                 // the home sections fold away while you type, and unfold when the box is empty again
