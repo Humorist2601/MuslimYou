@@ -44,7 +44,7 @@ import kotlinx.coroutines.launch
  */
 private val SystemSplashIconSize = 288.dp
 private val Ease = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
-private const val CRESCENT = "M52.65,57.27A7.5,7.5 0 1 1 53.06,47.50A6.15,6.15 0 1 0 52.65,57.27Z"
+private const val CRESCENT = "M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 0 1 0 59.65,57.77Z"
 
 @Composable
 fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
