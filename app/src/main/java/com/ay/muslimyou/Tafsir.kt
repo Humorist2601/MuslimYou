@@ -33,4 +33,14 @@ object Tafsir {
         val i = e.map.getOrNull(ayah - 1) ?: return null
         return e.groups.getOrNull(i)?.trim()?.ifEmpty { null }
     }
+
+    /** The ayahs (counted from 1) that share the explanation of this one: Ibn Kathir often explains several together. */
+    fun range(context: Context, lang: String, surah: Int, ayah: Int): IntRange? {
+        val e = entry(context, lang, surah) ?: return null
+        val i = e.map.getOrNull(ayah - 1) ?: return null
+        if (i < 0) return ayah..ayah
+        var lo = ayah - 1; while (lo > 0 && e.map[lo - 1] == i) lo--
+        var hi = ayah - 1; while (hi < e.map.size - 1 && e.map[hi + 1] == i) hi++
+        return (lo + 1)..(hi + 1)
+    }
 }

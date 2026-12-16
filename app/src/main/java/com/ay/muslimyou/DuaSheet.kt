@@ -93,7 +93,7 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
         }
         ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onJump(it.index) } }
         if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
-        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 20.dp)) {
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
             items(shown, key = { it.value.number }) { (i, d) ->
                 val cur = i == index
                 Row(
@@ -132,7 +132,7 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
 @Composable
 private fun DuaCategoriesTab(p: Pal, current: String, onPick: (DuaGroup) -> Unit) {
     val on = Color(p.on)
-    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         itemsIndexed(DuaData.groups, key = { _, g -> g.id }) { i, g ->
             val cur = g.name == current
             val big = 24.dp; val small = 6.dp
@@ -163,7 +163,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(list, key = { _, d -> d.number }) { i, d ->
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onOpen(list, i) }
@@ -184,7 +184,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
 @Composable
 private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, short: Boolean, onShort: (Boolean) -> Unit, onTranslit: (Boolean) -> Unit, onSize: (Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
-    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onTranslit(!translit) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt("Transliteration", 16, 600, on)

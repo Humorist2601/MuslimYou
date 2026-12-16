@@ -6,6 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -121,7 +127,8 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
     var showEnglish by remember { mutableStateOf(prefs.getBoolean("venglish", true)) }
     var saved by remember { mutableStateOf(verseSaved(context)) }
     var sheet by remember { mutableStateOf(false) }
-    var tafsir by remember { mutableStateOf<Int?>(null) }
+    var tafsirOpen by remember { mutableStateOf(false) }
+    var tafsirAt by remember { mutableIntStateOf(0) }
     val pager = rememberPagerState(initialPage = start.coerceIn(0, n - 1)) { n }
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -151,7 +158,7 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true) { i ->
                 val key = "${s + 1}:${i + 1}"
-                VerseCard(p, s, i, arSize, showUrdu, showEnglish, key in saved, onSave = { saved = verseToggle(context, key) }, onTafsir = { tafsir = i })
+                VerseCard(p, s, i, arSize, showUrdu, showEnglish, key in saved, onSave = { saved = verseToggle(context, key) }, onTafsir = { tafsirAt = i; tafsirOpen = true })
             }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
@@ -183,7 +190,15 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
         onEnglish = { showEnglish = it; prefs.edit().putBoolean("venglish", it).apply() },
         onClose = { sheet = false },
     )
-    tafsir?.let { TafsirSheet(p, s, it, onClose = { tafsir = null }) }
+    AnimatedVisibility(
+        tafsirOpen, Modifier.fillMaxSize(),
+        enter = slideInHorizontally(tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it }, exit = slideOutHorizontally(tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
+    ) {
+        TafsirPage(p, s, tafsirAt) { ts, ta ->
+            tafsirOpen = false
+            if (ts == s) scope.launch { pager.scrollToPage(ta) } else onSwitch(ts, ta)
+        }
+    }
 }
 
 private fun verseShare(context: Context, s: Int, a: Int, urdu: Boolean, english: Boolean): String {
@@ -290,7 +305,7 @@ private fun VerseSheet(
                             }
                         }
                     }
-                    1 -> LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    1 -> LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items((0 until QuranData.surahs.size).toList()) { i ->
                             val sr = QuranData.surahs[i]
                             val here = i == s
@@ -318,7 +333,7 @@ private fun VerseSheet(
                         }.sortedWith(compareBy({ it.first }, { it.second }))
                         if (marks.isEmpty()) Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                             Txt("Tap Save under an ayah and it is kept here.", 15, 500, mut, align = TextAlign.Center)
-                        } else LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        } else LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(marks) { (sr, ay) ->
                                 Row(
                                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(on.copy(alpha = 0.06f)).clickable { onOpenSaved(sr, ay) }.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
@@ -337,7 +352,7 @@ private fun VerseSheet(
                         }
                     }
                     else -> Column(
-                        Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp),
+                        Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         VerseToggle(p, "Urdu translation", "Under the Arabic", showUrdu, onUrdu)
@@ -370,78 +385,6 @@ private fun VerseToggle(p: Pal, title: String, note: String, value: Boolean, onC
         }
         Switch(value, onChange)
     }
-}
-
-/** The tafseer of one ayah in a sheet: Urdu or English (Ibn Kathir), with a text size, and where the text comes from. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TafsirSheet(p: Pal, s: Int, a: Int, onClose: () -> Unit) {
-    val context = LocalContext.current
-    val prefs = remember { quranPrefs(context) }
-    val on = Color(p.on); val mut = Color(p.mut)
-    var lang by remember { mutableIntStateOf(prefs.getInt("tafsirLang", 0)) } // 0 Urdu, 1 English
-    var size by remember { mutableIntStateOf(prefs.getInt("tafsirSize", 18)) }
-    val urdu = remember(s, a) { Tafsir.get(context, Tafsir.URDU, s + 1, a + 1) }
-    val english = remember(s, a) { Tafsir.get(context, Tafsir.ENGLISH, s + 1, a + 1) }
-    val text = if (lang == 0) urdu else english
-    val paragraphs = remember(text) { (text ?: "").split(Regex("\n\\s*\n")).map { it.trim() }.filter { it.isNotEmpty() }.flatMap { chunkText(it) } }
-    val listState = rememberLazyListState()
-    LaunchedEffect(lang) { listState.scrollToItem(0) }
-    ModalBottomSheet(onDismissRequest = onClose, shape = SheetShape, sheetState = rememberFullSheetState(), containerColor = Color(p.bg), contentColor = on) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.88f).navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Txt("Tafseer", 20, 700, on)
-                    Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 13, 500, mut)
-                }
-                Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { size = (size - 2).coerceAtLeast(14); prefs.edit().putInt("tafsirSize", size).apply() }.padding(horizontal = 16.dp, vertical = 9.dp))
-                Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { size = (size + 2).coerceAtMost(30); prefs.edit().putInt("tafsirSize", size).apply() }.padding(horizontal = 16.dp, vertical = 9.dp))
-            }
-            SlideSwitch(p, listOf("Urdu", "English"), lang, Modifier.padding(horizontal = 24.dp)) { lang = it; prefs.edit().putInt("tafsirLang", it).apply() }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (paragraphs.isEmpty()) {
-                    Txt("There is no tafseer for this ayah.", 15, 500, mut, Modifier.align(Alignment.Center))
-                } else LazyColumn(
-                    Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState,
-                    contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    items(paragraphs) { para ->
-                        if (lang == 0) Text(
-                            para, Modifier.fillMaxWidth(),
-                            style = TextStyle(color = on, fontSize = size.sp, lineHeight = (size * 2.1f).sp, fontFamily = UrduNastaliq, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
-                        ) else Text(para, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = size.sp, lineHeight = (size * 1.5f).sp, fontFamily = Sans))
-                    }
-                    item {
-                        Txt(
-                            if (lang == 0) "Tafseer Ibn Kathir (Urdu)" else "Tafsir Ibn Kathir (abridged)",
-                            12, 600, mut, Modifier.padding(top = 6.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** A very long paragraph cut at sentence ends into pieces of about 900 characters, so that the list lays out one piece at a time. */
-private fun chunkText(t: String, max: Int = 900): List<String> {
-    if (t.length <= max) return listOf(t)
-    val out = ArrayList<String>()
-    var i = 0
-    while (i < t.length) {
-        var end = minOf(i + max, t.length)
-        if (end < t.length) {
-            var k = end
-            while (k > i + max / 2 && t[k - 1] != '۔' && t[k - 1] != '.' && t[k - 1] != '؟' && t[k - 1] != '?') k--
-            end = if (k > i + max / 2) k else {
-                val sp = t.lastIndexOf(' ', end)
-                if (sp > i) sp + 1 else end
-            }
-        }
-        out += t.substring(i, end).trim()
-        i = end
-    }
-    return out.filter { it.isNotEmpty() }
 }
 
 /** A pill with two or more choices: the accent slides to the one you tap and the labels change colour with it. */

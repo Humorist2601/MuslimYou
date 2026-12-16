@@ -410,7 +410,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             }
 
             val showHome = q.isEmpty()
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 24.dp, bottom = (28 + bottomPad).dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = (28 + bottomPad).dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
                 item(key = "search") {
                     ChipSearch(query, { query = it }, "Go to a surah, a page, or 2:255", p) {
                         goto.firstOrNull()?.let { g -> g.ayah?.let(onOpenAyah) ?: onOpen(g.page) } ?: found.singleOrNull()?.let { onOpenAyah(QuranData.surahs[it].start) }

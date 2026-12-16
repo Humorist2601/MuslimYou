@@ -122,6 +122,8 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
         val pager = rememberPagerState(initialPage = (if (startPage > 0) startPage else prefs.getInt("page", 1)).minus(1).coerceIn(0, QuranData.PAGES - 1)) { QuranData.PAGES }
         LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { prefs.edit().putInt("page", it + 1).apply(); onPage(it + 1) } }
         var sheet by remember { mutableStateOf<SheetReq?>(null) }
+        var tafsirAyah by remember { mutableStateOf<Int?>(null) }
+        var tafsirShown by remember { mutableStateOf(false) }
         var bookmarks by remember { mutableStateOf((prefs.getStringSet("bm", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()) }
         fun toggleBookmark(page: Int) {
             bookmarks = if (page in bookmarks) bookmarks - page else bookmarks + page
@@ -189,7 +191,16 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
                 onToggleBookmark = { toggleBookmark(it) },
                 onGo = { page -> sheet = null; scope.launch { pager.scrollToPage(page - 1) } },
                 onClose = { sheet = null },
+                onTafsir = { a -> sheet = null; tafsirAyah = a; tafsirShown = true },
             )
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            tafsirShown, Modifier.fillMaxSize(),
+            enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
+            exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
+        ) {
+            val ay = tafsirAyah ?: 0
+            TafsirPage(p, QuranData.surahOf(ay), QuranData.ayahInSurah(ay) - 1) { _, _ -> tafsirShown = false }
         }
     }
 }

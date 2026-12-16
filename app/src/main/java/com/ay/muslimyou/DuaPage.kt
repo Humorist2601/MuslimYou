@@ -113,16 +113,18 @@ private class DuaOpen(val list: List<Dua>, val title: String, val start: Int)
 @Composable
 private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) -> Unit) {
     var chosen by remember { mutableStateOf(if (o.start >= 0) o.start else null) }
-    val spec = tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    // the page you open slides in over the one you leave, which only drifts left: both are solid, so nothing shows through
+    // (a fade made the two pages ghost into each other)
+    val spec = tween<androidx.compose.ui.unit.IntOffset>(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)
     androidx.compose.animation.AnimatedContent(
         targetState = chosen,
         transitionSpec = {
             if (targetState != null) {
-                (androidx.compose.animation.slideInHorizontally(spec) { it / 3 } + androidx.compose.animation.fadeIn(tween(280))) togetherWith
-                    (androidx.compose.animation.slideOutHorizontally(spec) { -it / 6 } + androidx.compose.animation.fadeOut(tween(200)))
+                (androidx.compose.animation.slideInHorizontally(spec) { it } togetherWith androidx.compose.animation.slideOutHorizontally(spec) { -it / 4 })
+                    .apply { targetContentZIndex = 1f }
             } else {
-                (androidx.compose.animation.slideInHorizontally(spec) { -it / 6 } + androidx.compose.animation.fadeIn(tween(280))) togetherWith
-                    (androidx.compose.animation.slideOutHorizontally(spec) { it / 3 } + androidx.compose.animation.fadeOut(tween(200)))
+                (androidx.compose.animation.slideInHorizontally(spec) { -it / 4 } togetherWith androidx.compose.animation.slideOutHorizontally(spec) { it })
+                    .apply { targetContentZIndex = -1f }
             }
         },
         label = "duaListToReader",

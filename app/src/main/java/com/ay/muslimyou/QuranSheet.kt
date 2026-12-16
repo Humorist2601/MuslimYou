@@ -91,7 +91,7 @@ private fun qnorm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 internal fun QuranSheet(
     p: Pal, startTab: Int, ayah: Int?, page: Int, bookmarks: Set<Int>, opts: QOpts,
     onOpts: (QOpts) -> Unit, onClearRecent: () -> Unit,
-    onToggleBookmark: (Int) -> Unit, onGo: (Int) -> Unit, onClose: () -> Unit,
+    onToggleBookmark: (Int) -> Unit, onGo: (Int) -> Unit, onClose: () -> Unit, onTafsir: (Int) -> Unit = {},
 ) {
     val on = Color(p.on)
     var tab by remember { mutableStateOf(startTab) }
@@ -104,7 +104,7 @@ internal fun QuranSheet(
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
-                    0 -> AyahTab(p, ayah, page, page in bookmarks, opts.trans, opts.lang) { onToggleBookmark(page) }
+                    0 -> AyahTab(p, ayah, page, page in bookmarks, opts.trans, opts.lang, onTafsir = { ayah?.let(onTafsir) }) { onToggleBookmark(page) }
                     1 -> SurahsTab(p, page, onGo)
                     2 -> ParasTab(p, page, onGo)
                     3 -> SavedTab(p, bookmarks, onGo, onToggleBookmark)
@@ -143,7 +143,7 @@ private fun SurahsTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         // the same search box as the Quran page, compressed
         ChipSearch(query, { query = it }, "Search the 114 surahs", p, compact = true) { shown.singleOrNull()?.let { onGo(QuranData.surahs[it].page) } }
-        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 14.dp, bottom = 20.dp)) {
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
             itemsIndexed(shown, key = { _, i -> i }) { _, i ->
                 val s = QuranData.surahs[i]
                 val cur = i == here
@@ -171,7 +171,7 @@ private fun ParasTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
     // the paras run right to left (para 1 at the top right), as the Quran is read; each card keeps its own left-to-right text
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl) {
     LazyVerticalGrid(
-        GridCells.Fixed(2), Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp),
+        GridCells.Fixed(2), Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         gridItemsIndexed(QuranData.paras) { i, para ->
@@ -208,7 +208,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(list) { _, pg ->
             val info = QuranData.pageInfo(pg)
             Row(
@@ -230,7 +230,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
 private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent: () -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     val context = LocalContext.current
-    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Group("Page colour", p) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 14.dp)) {
                 QURAN_THEMES.forEachIndexed { i, name ->
@@ -348,7 +348,7 @@ private fun ActionTile(label: String, active: Boolean, p: Pal, modifier: Modifie
 
 /** The touched ayah: as printed, its Urdu translation, and what you can do with it. */
 @Composable
-private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, trans: Int, lang: Int, onToggleBookmark: () -> Unit) {
+private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, trans: Int, lang: Int, onTafsir: () -> Unit, onToggleBookmark: () -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
     if (ayah == null) {
@@ -364,7 +364,7 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
     val number = QuranData.ayahInSurah(ayah)
     val arabic = remember(ayah) { QuranData.ayahFull(ayah) }
     val tSize = listOf(16, 19, 23)[trans.coerceIn(0, 2)]
-    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 20.dp)) {
+    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt(QuranData.surahs[surah].en, 22, 700, on)
@@ -389,6 +389,17 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
             english ?: "", Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (tSize - 2).sp, lineHeight = ((tSize - 2) * 1.55f).sp, fontFamily = Sans),
         )
+        Row(
+            Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
+                .padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Txt("Tafseer", 16, 700, on)
+                Txt("Ibn Kathir, in English and Urdu", 12, 500, mut)
+            }
+            Canvas(Modifier.size(20.dp)) { drawChevronRight(on) }
+        }
         Spacer(Modifier.height(18.dp))
         val shownText = listOfNotNull(if (lang != 1) urdu else null, if (lang != 0) english else null).joinToString("\n\n")
         val text = "$arabic\n\n$shownText\n\n(${QuranData.surahs[surah].en} ${surah + 1}:$number)"

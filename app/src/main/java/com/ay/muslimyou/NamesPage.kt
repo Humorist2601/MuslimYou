@@ -228,7 +228,7 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, saved: Set<String>, 
                 Txt(kind.title, 16, 700, on, Modifier.weight(1f))
                 Txt("${list.size} names", 12, 500, mut)
             }
-            LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = state, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 20.dp)) {
+            LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = state, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
                 itemsIndexed(list) { i, e ->
                     val cur = i == index
                     Row(
