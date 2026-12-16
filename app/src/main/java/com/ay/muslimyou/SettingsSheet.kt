@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -108,6 +110,9 @@ fun SettingsPage(
     val locationOff = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
     val haptic = LocalHapticFeedback.current
     val drag = remember { Animatable(0f) }
+    val commit = remember { Animatable(0f) }
+    var silent by remember { mutableStateOf(false) }
+    val scrolls = remember { HashMap<String, androidx.compose.foundation.ScrollState>() }
     var fromRight by remember { mutableStateOf(false) }
     var closing by remember { mutableStateOf(false) }
     // back: the page shrinks and slides with the finger (predictive back); letting go goes up one level or closes the page
@@ -117,7 +122,14 @@ fun SettingsPage(
             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             when {
                 searching -> { searching = false; query = ""; drag.animateTo(0f, tween(200)) }
-                parent != null -> { drag.animateTo(1f, tween(140)); screen = parent; drag.snapTo(0f) }
+                parent != null -> {
+                    // the sub-screen slides away over its parent, which was waiting underneath
+                    commit.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
+                    silent = true; screen = parent
+                    drag.snapTo(0f); commit.snapTo(0f)
+                    androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }
+                    silent = false
+                }
                 else -> { closing = true; drag.animateTo(1f, tween(180)); onClose() }
             }
         } catch (e: CancellationException) {
@@ -129,7 +141,7 @@ fun SettingsPage(
     Column(
         Modifier.fillMaxSize()
             .graphicsLayer {
-                val d = drag.value
+                val d = if (parent == null) drag.value else 0f
                 val side = if (fromRight) -1f else 1f
                 scaleX = 1f - 0.1f * d; scaleY = 1f - 0.1f * d
                 translationX = side * d * 24.dp.toPx()
@@ -143,42 +155,74 @@ fun SettingsPage(
             Box(Modifier.weight(1f))
             if (screen == "main") RoundTop(p, "Search", lit = searching) { searching = !searching; if (!searching) query = "" }
         }
-        AnimatedContent(
-            targetState = screen, modifier = Modifier.weight(1f),
-            transitionSpec = {
-                val deeper = depth(targetState) > depth(initialState)
-                val dir = if (deeper) 1 else -1
-                (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { dir * it / 5 } + fadeIn(tween(260, delayMillis = 60))) togetherWith
-                    (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -dir * it / 6 } + fadeOut(tween(160)))
-            },
-            label = "settings screen",
-        ) { shown ->
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-                val title = when (shown) {
-                    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
-                    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            // while a sub-screen is being dragged away, its parent waits underneath, a little to the left
+            if (parent != null && (drag.value > 0f || commit.value > 0f)) {
+                Box(Modifier.fillMaxSize().graphicsLayer { translationX = -(1f - drag.value.coerceAtLeast(commit.value)) * 40.dp.toPx(); alpha = 0.6f + 0.4f * drag.value.coerceAtLeast(commit.value) }) {
+                    ScreenBody(parent, p, s, scrolls, locationOff, searching, query, { query = it }, message, onChange, onUseLocation, onClose, go, { screen = it; searching = false; query = "" })
                 }
-                Txt(title, 34, 600, on, Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp), wide = true)
-                if (shown == "main") {
-                    AnimatedVisibility(searching, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { SearchField(p, query) { query = it } }
-                    if (searching) SearchResults(p, query) { screen = it; searching = false; query = "" }
-                    else MainSettings(p, s, locationOff, onUseLocation, go)
-                } else when (shown) {
-                    "namaz" -> NamazSettings(p, s, onChange, go)
-                    "cards" -> CardsSettings(p)
-                    "city" -> CitySettings(p, s, message, locationOff, onChange, onUseLocation)
-                    "method" -> MethodSettings(p, s, onChange)
-                    "makruh" -> MakruhSettings(p, s, onChange)
-                    "quran" -> QuranSettings(p)
-                    "hadith" -> HadithSettings(p)
-                    "dua" -> DuaSettings(p)
-                    "colours" -> ColourSettings(p, s, onChange)
-                    "about" -> AboutSettings(p)
-                    "dev" -> DevSettings(p, onClose)
+            }
+            AnimatedContent(
+                targetState = screen, modifier = Modifier.fillMaxSize().graphicsLayer {
+                    val d = if (parent != null) drag.value else 0f
+                    val side = if (fromRight) -1f else 1f
+                    scaleX = 1f - 0.08f * d; scaleY = 1f - 0.08f * d
+                    translationX = side * (d * 28.dp.toPx() + commit.value * size.width)
+                    alpha = 1f - 0.5f * commit.value
+                    shape = RoundedCornerShape((28 * d).dp); clip = d > 0f
+                },
+                transitionSpec = {
+                    if (silent) EnterTransition.None togetherWith ExitTransition.None
+                    else {
+                        val deeper = depth(targetState) > depth(initialState)
+                        val dir = if (deeper) 1 else -1
+                        (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { dir * it / 5 } + fadeIn(tween(260, delayMillis = 60))) togetherWith
+                            (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -dir * it / 6 } + fadeOut(tween(160)))
+                    }
+                },
+                label = "settings screen",
+            ) { shown ->
+                Box(Modifier.fillMaxSize().background(Color(p.bg))) {
+                    ScreenBody(shown, p, s, scrolls, locationOff, searching, query, { query = it }, message, onChange, onUseLocation, onClose, go, { screen = it; searching = false; query = "" })
                 }
-                Box(Modifier.height(32.dp))
             }
         }
+    }
+}
+
+/** One screen of Settings with its title; each keeps its own scroll position, so the parent is still where you left it. */
+@Composable
+private fun ScreenBody(
+    shown: String, p: Pal, s: Settings, scrolls: HashMap<String, androidx.compose.foundation.ScrollState>, locationOff: Boolean,
+    searching: Boolean, query: String, onQuery: (String) -> Unit, message: String?, onChange: (Settings) -> Unit, onUseLocation: () -> Unit,
+    onClose: () -> Unit, go: (String) -> Unit, openFound: (String) -> Unit,
+) {
+    val on = Color(p.on)
+    val scroll = scrolls.getOrPut(shown) { androidx.compose.foundation.ScrollState(0) }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).navigationBarsPadding()) {
+        val title = when (shown) {
+            "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
+            "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
+        }
+        Txt(title, 34, 600, on, Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp), wide = true)
+        if (shown == "main") {
+            AnimatedVisibility(searching, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { SearchField(p, query, onQuery) }
+            if (searching) SearchResults(p, query, openFound)
+            else MainSettings(p, s, locationOff, onUseLocation, go)
+        } else when (shown) {
+            "namaz" -> NamazSettings(p, s, onChange, go)
+            "cards" -> CardsSettings(p)
+            "city" -> CitySettings(p, s, message, locationOff, onChange, onUseLocation)
+            "method" -> MethodSettings(p, s, onChange)
+            "makruh" -> MakruhSettings(p, s, onChange)
+            "quran" -> QuranSettings(p)
+            "hadith" -> HadithSettings(p)
+            "dua" -> DuaSettings(p)
+            "colours" -> ColourSettings(p, s, onChange)
+            "about" -> AboutSettings(p)
+            "dev" -> DevSettings(p, onClose)
+        }
+        Box(Modifier.height(32.dp))
     }
 }
 
