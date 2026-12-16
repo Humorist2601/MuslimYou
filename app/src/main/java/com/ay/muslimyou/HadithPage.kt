@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,15 +72,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.togetherWith
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalDate
 
 private fun hPrefs(c: Context) = c.getSharedPreferences("hadith", Context.MODE_PRIVATE)
 private data class HOpen(val id: String, val index: Int)
@@ -183,7 +179,9 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                     } else if (hits.isEmpty()) {
                         Txt(if (searching) "Searching…" else "No hadith has \"$q\"", 15, 500, mut, Modifier.padding(24.dp, 20.dp))
                     } else {
-                        hits.forEach { h -> HadithRow(p, h.c.name + " " + (HadithData.get(context, h.c, h.index)?.number ?: ""), h.snippet) { open(HOpen(h.c.id, h.index)) } }
+                        // the hadith numbers in the titles are read in the background, so a long list never stalls the keyboard
+                        val titles by produceState(emptyList<String>(), hits) { value = withContext(Dispatchers.IO) { hits.map { h -> h.c.name + " " + (HadithData.get(context, h.c, h.index)?.number ?: "") } } }
+                        hits.forEachIndexed { n, h -> HadithRow(p, titles.getOrNull(n) ?: h.c.name, h.snippet) { open(HOpen(h.c.id, h.index)) } }
                         if (hits.size >= 40) Txt("Showing the first 40. Add a word to narrow it.", 12, 500, mut, Modifier.padding(24.dp, 10.dp))
                     }
                 } else if (!ready) {
@@ -529,7 +527,7 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                         if (list.isEmpty()) Txt("Nothing saved yet. Tap the bookmark on a hadith.", 14, 500, mut, Modifier.padding(24.dp))
                         LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(12.dp, 20.dp, 12.dp, 20.dp)) {
                             itemsIndexed(list) { _, (cc, n) ->
-                                val it2 = remember(cc, n) { HadithData.get(context, cc, n) }
+                                val it2 by produceState<HItem?>(null, cc, n) { value = withContext(Dispatchers.IO) { HadithData.get(context, cc, n) } }
                                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable { onOpen(cc.id, n) }.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                     Txt("${cc.name} ${it2?.number ?: ""}", 14, 700, Color(p.pri))
                                     Txt((it2?.en ?: "").replace(NARRATOR, ""), 14, 400, on, Modifier.padding(top = 2.dp).fillMaxWidth())

@@ -1,5 +1,7 @@
 package com.ay.muslimyou
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -107,7 +109,7 @@ fun Stepper(label: String, value: String, color: Color, accent: Color, onMinus: 
 @Composable
 private fun StepButton(sign: String, accent: Color, color: Color, onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).semantics { contentDescription = if (sign == "+") "More" else "Less" }.clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Txt(sign, 20, 700, color) }
 }
@@ -121,3 +123,6 @@ fun AppSwitch(p: Pal, checked: Boolean) {
         androidx.compose.foundation.layout.Box(Modifier.offset(x = knob, y = 2.dp).size(24.dp).clip(CircleShape).background(if (checked) Color(p.onPri) else Color.White.copy(alpha = 0.92f)))
     }
 }
+
+/** A number in Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩): the one place every ayah and surah number is turned into Arabic. */
+fun arabicNumber(n: Int): String = n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")

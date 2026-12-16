@@ -46,24 +46,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
-import android.widget.Toast
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZonedDateTime
@@ -244,7 +235,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 key(fasts.map { it.title }) { ReminderCard(p, "Reminder", fasts) }
             }
             if (Prefs.bool("settings", "cardVerse", true)) Box(Modifier.height(12.dp))
-            if (Prefs.bool("settings", "cardVerse", true)) Daily.verse(LocalContext.current, now.toLocalDate()).let { v ->
+            val verseCtx = LocalContext.current
+            val verseOfDay by androidx.compose.runtime.produceState<Verse?>(null, now.toLocalDate()) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Daily.verse(verseCtx, now.toLocalDate()) } }
+            if (Prefs.bool("settings", "cardVerse", true)) verseOfDay?.let { v ->
                 VerseCard(v, p) {
                     val idx = QuranData.surahs[v.surah - 1].start + v.ayah - 1
                     QuranOpen.pendingAyah = idx; QuranOpen.pendingVerse = true; QuranOpen.pending = QuranData.pageOfAyah(idx)

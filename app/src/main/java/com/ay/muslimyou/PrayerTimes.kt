@@ -57,9 +57,11 @@ object PrayerTimes {
         val isha = if (method.ishaMinutesAfterMaghrib > 0) maghrib + method.ishaMinutesAfterMaghrib / 60.0
         else angleTime(method.isha, 18 / 24.0, false) + shift
 
-        // Whole minutes, as printed timetables show them.
-        fun at(h: Double): ZonedDateTime = date.atStartOfDay(zone).plusMinutes(Math.round(h * 60))
-        return Day(at(fajr), at(sunrise), at(dhuhr), at(asr), at(maghrib), at(isha))
+        // Whole minutes, rounded to the safe side: Fajr and sunrise down (never late for the start of fasting), Maghrib and Isha up (never early for breaking the fast)
+        fun at(h: Double, mode: Int = 0): ZonedDateTime = date.atStartOfDay(zone).plusMinutes(
+            when (mode) { -1 -> floor(h * 60 + 1e-6).toLong(); 1 -> kotlin.math.ceil(h * 60 - 1e-6).toLong(); else -> Math.round(h * 60) }
+        )
+        return Day(at(fajr, -1), at(sunrise, -1), at(dhuhr), at(asr), at(maghrib, 1), at(isha, 1))
     }
 
     private fun rad(d: Double) = Math.toRadians(d)

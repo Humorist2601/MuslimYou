@@ -65,7 +65,7 @@ fun SkyTestBar(p: Pal, modifier: Modifier = Modifier) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(40.dp).clip(CircleShape).background(accent).clickable { SkyTest.playing = !SkyTest.playing },
+                Modifier.size(44.dp).clip(CircleShape).background(accent).clickable { SkyTest.playing = !SkyTest.playing },
                 contentAlignment = Alignment.Center,
             ) { Txt(if (SkyTest.playing) "II" else "Play", if (SkyTest.playing) 15 else 11, 800, Color(p.onPri)) }
             Slider(

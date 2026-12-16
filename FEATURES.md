@@ -20,6 +20,13 @@
 - "Phone's light or dark" colours still change with the time of day (light and dark versions of each part of the day)
 - About in Settings: credits for the landscape (Louis Coyle), verses, hadith and the Arabic font
 
+- App icon: the Nur star (two squares make the eight-point mushaf star, crescent and star in the centre), with a themed version
+- Sky mode switches dark and light sharply; every page recolours each minute; prayer times round to the safe side (Fajr and sunrise down, Maghrib and Isha up)
+- Fasting reminders for Arafah, Ashura and the six days of Shawwal; a fresh location is fetched when the stored one is over a day old
+- Quran page: only an upward swipe opens the sheet; Hadith search, saved list, tafseer and the verse of the day load in the background
+
+- Animated splash in the app's colours: the star builds itself, then its diamond becomes a see-through window onto the live Namaz page
+
 ## Next
 - Continue reading card
 
@@ -28,7 +35,6 @@
 - Azan alerts
 - Qibla
 - Quran: 16-line page view and verse-by-verse translation
-- App icon (the current crescent is a placeholder)
 
 - Sky: midnight (23:59 to 00:00) now blends smoothly into the next day; the faint ground line under the lake is gone; countdown label, number and chip are evenly spaced
 

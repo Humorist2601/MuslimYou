@@ -31,7 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -124,8 +123,12 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
     val code = if (lang == 0) Tafsir.ENGLISH else Tafsir.URDU
     val urdu = lang == 1
     val sur = QuranData.surahs[s]
-    val range = remember(s, a, lang) { Tafsir.range(context, code, s + 1, a + 1) ?: ((a + 1)..(a + 1)) }
-    val text = remember(s, a, lang) { Tafsir.get(context, code, s + 1, a + 1) }
+    // the tafseer file is read in the background, so turning to the next ayah never freezes the page
+    val loaded by androidx.compose.runtime.produceState<Pair<IntRange, String?>?>(null, s, a, lang) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { (Tafsir.range(context, code, s + 1, a + 1) ?: ((a + 1)..(a + 1))) to Tafsir.get(context, code, s + 1, a + 1) }
+    }
+    val range = loaded?.first ?: ((a + 1)..(a + 1))
+    val text = loaded?.second
     val blocks = remember(text, lang) { text?.let { tafsirBlocks(it, urdu) } ?: emptyList() }
     val listState = rememberLazyListState()
     val tafScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -190,7 +193,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                     item(key = "source") {
                         Txt(if (urdu) "Tafseer Ibn Kathir (Urdu)" else "Tafsir Ibn Kathir (abridged)", 12, 600, mut, Modifier.padding(top = 16.dp, bottom = 6.dp))
                     }
-                    if (blocks.isEmpty()) item(key = "none") { Txt("There is no tafseer for this ayah.", 16, 500, mut, Modifier.padding(top = 24.dp)) }
+                    if (blocks.isEmpty() && loaded != null) item(key = "none") { Txt("There is no tafseer for this ayah.", 16, 500, mut, Modifier.padding(top = 24.dp)) }
                     items(blocks.size, key = { "b$it$lang$s$a" }) { i ->
                         val b = blocks[i]
                         when (b.kind) {

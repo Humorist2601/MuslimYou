@@ -19,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
@@ -30,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
@@ -59,23 +57,42 @@ class MainActivity : ComponentActivity() {
 
             fun locate() {
                 val lm = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                val fix = lm.getProviders(true).mapNotNull {
+                val last = lm.getProviders(true).mapNotNull {
                     try { lm.getLastKnownLocation(it) } catch (e: SecurityException) { null }
                 }.maxByOrNull { it.time }
-                if (fix == null) {
-                    message = "Couldn't find your location. Pick your city from the list."
-                } else {
-                    val city = Cities.near(fix.latitude, fix.longitude)
-                    change(settings.copy(placeName = city?.name ?: "My location", lat = fix.latitude, lng = fix.longitude))
-                    message = null
+                fun use(fix: android.location.Location?) {
+                    if (fix == null) {
+                        message = "Couldn't find your location. Pick your city from the list."
+                    } else {
+                        val city = Cities.near(fix.latitude, fix.longitude)
+                        change(settings.copy(placeName = city?.name ?: "My location", lat = fix.latitude, lng = fix.longitude))
+                        message = null
+                    }
                 }
+                val stale = last == null || System.currentTimeMillis() - last.time > 24 * 60 * 60 * 1000L
+                val net = LocationManager.NETWORK_PROVIDER
+                if (stale && try { lm.isProviderEnabled(net) } catch (e: Exception) { false }) {
+                    // the stored fix is more than a day old (or there is none): ask once for a fresh one, and fall back to the old one
+                    try {
+                        androidx.core.location.LocationManagerCompat.getCurrentLocation(lm, net, null, androidx.core.content.ContextCompat.getMainExecutor(this)) { fresh -> use(fresh ?: last) }
+                    } catch (e: SecurityException) { use(last) }
+                } else use(last)
             }
 
             val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
                 if (granted) locate() else message = "Location is off for this app. Pick your city from the list."
             }
 
-            val nowZ = java.time.ZonedDateTime.now()
+            // the clock the whole palette follows: ticks at every minute, so the Quran, Hadith and Dua pages recolour with the sky too
+            var minuteTick by remember { mutableStateOf(0L) }
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                while (true) {
+                    val ms = System.currentTimeMillis()
+                    kotlinx.coroutines.delay(60_000L - ms % 60_000L + 50L)
+                    minuteTick = System.currentTimeMillis() / 60_000L
+                }
+            }
+            val nowZ = remember(minuteTick) { java.time.ZonedDateTime.now() }
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
             val pal = palAt(skyMin, if (settings.followSky) null else dark)
             // Namaz, Quran and Hadith sit side by side on one rail; the bar's pill follows the swipe
@@ -138,6 +155,8 @@ class MainActivity : ComponentActivity() {
                 },
             )
             if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
+            var splashDone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+            if (!splashDone) SplashOverlay(pal) { splashDone = true }
             }
           }
         }

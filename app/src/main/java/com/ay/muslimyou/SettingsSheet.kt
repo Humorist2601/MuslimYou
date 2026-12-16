@@ -7,19 +7,9 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import kotlinx.coroutines.CancellationException
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -40,7 +30,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -370,9 +359,9 @@ private fun SChoice(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, d
 private fun SStepper(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
     SRow(p, icon, index, tone, title, desc, null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("−", 20, 700, Color(p.on), Modifier.size(36.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Less" }.pressClick(0.9f, tick = true, onClick = onMinus).padding(top = 4.dp), TextAlign.Center)
+            Txt("−", 20, 700, Color(p.on), Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Less" }.pressClick(0.9f, tick = true, onClick = onMinus).padding(top = 8.dp), TextAlign.Center)
             Txt(value, 16, 700, Color(p.on), Modifier.padding(horizontal = 10.dp), TextAlign.Center)
-            Txt("+", 20, 700, Color(p.on), Modifier.size(36.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "More" }.pressClick(0.9f, tick = true, onClick = onPlus).padding(top = 4.dp), TextAlign.Center)
+            Txt("+", 20, 700, Color(p.on), Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "More" }.pressClick(0.9f, tick = true, onClick = onPlus).padding(top = 8.dp), TextAlign.Center)
         }
     }
 }

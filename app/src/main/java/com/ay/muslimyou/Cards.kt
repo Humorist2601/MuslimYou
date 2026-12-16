@@ -3,13 +3,9 @@ package com.ay.muslimyou
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,8 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -51,8 +45,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.ui.input.pointer.pointerInput
 
-private val arabicDigits = "٠١٢٣٤٥٦٧٨٩"
-private fun arabicNumber(n: Int) = n.toString().map { arabicDigits[it - '0'] }.joinToString("")
 
 @Composable
 private fun Arabic(text: String, size: Int, color: Color, modifier: Modifier = Modifier) = Text(

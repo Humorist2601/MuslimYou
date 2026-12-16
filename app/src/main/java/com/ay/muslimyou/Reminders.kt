@@ -25,6 +25,12 @@ internal fun fastReminders(now: LocalDateTime, hijriShift: Int): List<Reminder> 
     return buildList {
         if (allowed(hToday) && day(hToday) in 13..15) add(Reminder("A white day today", "Fasting the 13th, 14th and 15th of the month is recommended."))
         if (allowed(hTomorrow) && day(hTomorrow) in 13..13 && day(hToday) == 12) add(Reminder("White days begin tomorrow", "Fasting the 13th, 14th and 15th of the month is recommended."))
+        // the day of Arafah (9 Dhul Hijjah) and Ashura (10 Muharram, with the 9th or 11th), and the six days of Shawwal after Eid
+        if (month(hToday) == 12 && day(hToday) == 9) add(Reminder("The day of Arafah today", "Fasting the day of Arafah is recommended for those not on Hajj."))
+        else if (month(hTomorrow) == 12 && day(hTomorrow) == 9 && now.hour >= 15) add(Reminder("The day of Arafah tomorrow", "Fasting the day of Arafah is recommended for those not on Hajj."))
+        if (month(hToday) == 1 && day(hToday) in 9..10) add(Reminder(if (day(hToday) == 10) "Ashura today" else "The 9th of Muharram today", "Fasting Ashura, the 10th, is recommended, with the 9th or the 11th beside it."))
+        else if (month(hTomorrow) == 1 && day(hTomorrow) in 9..10 && now.hour >= 15) add(Reminder(if (day(hTomorrow) == 10) "Ashura tomorrow" else "The 9th of Muharram tomorrow", "Fasting Ashura, the 10th, is recommended, with the 9th or the 11th beside it."))
+        if (month(hToday) == 10 && day(hToday) in 2..24) add(Reminder("Six days of Shawwal", "Fasting six days in Shawwal after Ramadan is recommended; they need not be in a row."))
         val dow = now.dayOfWeek
         val monThu = { d: DayOfWeek -> d == DayOfWeek.MONDAY || d == DayOfWeek.THURSDAY }
         if (monThu(dow) && allowed(hToday) && now.hour < 18) add(Reminder("A sunnah fast today", "Deeds are presented to Allah on Mondays and Thursdays."))
