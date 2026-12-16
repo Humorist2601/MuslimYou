@@ -424,6 +424,11 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 }
                 // the home sections fold away while you type, and unfold when the box is empty again
                 item(key = "hero") { Reveal(showHome) { HeroCard(p, last, info.first, info.second, onOpen) } }
+                item(key = "mode") {
+                    Reveal(showHome) {
+                        SlideSwitch(p, listOf("Page by page", "Verse by verse"), if (verseMode) 1 else 0, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) { onMode(it == 1) }
+                    }
+                }
                 item(key = "paramap") { Reveal(showHome) { ParaMap(p, on, info.second, onOpen) } }
                 item(key = "suggest") {
                     Reveal(showHome && suggestions.isNotEmpty()) {

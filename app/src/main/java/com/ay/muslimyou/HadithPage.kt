@@ -465,7 +465,7 @@ private fun HChip(p: Pal, text: String, accent: Boolean) {
     }
 }
 
-private val HADITH_SHEET_ITEMS = listOf(BarItem("Books", MIcon.FORMAT_LIST_NUMBERED), BarItem("Number", MIcon.SEARCH), BarItem("Saved", MIcon.BOOKMARK))
+private val HADITH_SHEET_ITEMS = listOf(BarItem("Books", MIcon.FORMAT_LIST_NUMBERED), BarItem("Number", MIcon.SEARCH), BarItem("Saved", MIcon.BOOKMARK), BarItem("Settings", MIcon.TUNE))
 
 /** Where to go: the books of this collection, a number, and what you saved. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -504,6 +504,20 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                                 Txt("Go", 16, 700, Color(p.onPri))
                             }
                         }
+                    }
+                    3 -> Column(
+                        Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Txt("Text size", 16, 600, on)
+                            SlideSwitch(p, listOf("Small", "Medium", "Large"), Prefs.int("hadith", "size", 1).coerceIn(0, 2)) { Prefs.setInt("hadith", "size", it) }
+                        }
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Txt("Language", 16, 600, on)
+                            SlideSwitch(p, listOf("Arabic", "English", "Both"), Prefs.int("hadith", "lang", 2).coerceIn(0, 2)) { Prefs.setInt("hadith", "lang", it) }
+                        }
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "hadith", "Show the grade, keep the screen on, clear saved") }
                     }
                     else -> {
                         val list = remember(saved) {

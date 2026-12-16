@@ -126,7 +126,15 @@ private fun Level(
             Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     RoundTop(p, "Back") { if (searching) { searching = false; query = "" } else back?.onBackPressed() }
-                    Box(Modifier.weight(1f))
+                    // the big title shrinks away as you scroll and this one takes its place in the bar
+                    val bar = scrolls.getOrPut(screen) { androidx.compose.foundation.ScrollState(0) }
+                    Txt(
+                        screenTitle(screen), 20, 600, Color(p.on),
+                        Modifier.weight(1f).padding(start = 14.dp).graphicsLayer {
+                            val t = collapse(bar, 56.dp.toPx())
+                            alpha = ((t - 0.4f) / 0.6f).coerceIn(0f, 1f); translationY = (1f - t) * 10.dp.toPx()
+                        },
+                    )
                     if (screen == "main") RoundTop(p, "Search", lit = searching) { searching = !searching; if (!searching) query = "" }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -134,12 +142,23 @@ private fun Level(
                         screen, p, s, scrolls, locationOff, searching, query, { query = it }, message, onChange, onUseLocation, onClose,
                         { child = it }, { found -> if (found != "main") child = found; searching = false; query = "" },
                     )
+                    // the list fades into the top bar and into the screen's bottom edge, as on the other pages
+                    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp).background(edgeFadeBrush(Color(p.bg), solidAtBottom = false)))
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(edgeFadeBrush(Color(p.bg), solidAtBottom = true)).navigationBarsPadding().height(40.dp))
                 }
             }
         },
         reader = { child?.let { Level(it, p, s, scrolls, locationOff, message, onChange, onUseLocation, onClose) } },
     )
 }
+
+private fun screenTitle(name: String) = when (name) {
+    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
+    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
+}
+
+/** How far the big title has collapsed into the top bar: 0 at the top, 1 once scrolled 56 dp. */
+private fun collapse(scroll: androidx.compose.foundation.ScrollState, px: Float) = (scroll.value / px).coerceIn(0f, 1f)
 
 /** One screen of Settings with its title; each keeps its own scroll position, so the parent is still where you left it. */
 @Composable
@@ -151,11 +170,16 @@ private fun ScreenBody(
     val on = Color(p.on)
     val scroll = scrolls.getOrPut(shown) { androidx.compose.foundation.ScrollState(0) }
     Column(Modifier.fillMaxSize().verticalScroll(scroll).navigationBarsPadding()) {
-        val title = when (shown) {
-            "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
-            "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
-        }
-        Txt(title, 34, 600, on, Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp), wide = true)
+        Txt(
+            screenTitle(shown), 34, 600, on,
+            Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp).graphicsLayer {
+                val t = collapse(scroll, 56.dp.toPx())
+                alpha = 1f - t; scaleX = 1f - 0.18f * t; scaleY = scaleX
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+                translationY = -t * 10.dp.toPx()
+            },
+            wide = true,
+        )
         if (shown == "main") {
             AnimatedVisibility(searching, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { SearchField(p, query, onQuery) }
             if (searching) SearchResults(p, query, openFound)
@@ -526,6 +550,7 @@ private fun DuaSettings(p: Pal) {
         SToggle(p, MIcon.VOLUNTEER_ACTIVISM, 2, 2, "Transliteration", "The dua in Latin letters, under the Arabic", pref("dua", "translit", true)) { Prefs.setBool("dua", "translit", it) }
         SToggle(p, MIcon.ARTICLE, 3, 2, "Hide the narration", "Leave out lines such as \"Jabir said:\"", pref("dua", "short", true)) { Prefs.setBool("dua", "short", it) }
         SToggle(p, MIcon.TUNE, 4, 2, "Keep the screen on", "While a dua is open", pref("dua", "keepon", false)) { Prefs.setBool("dua", "keepon", it) }
+        SChoice(p, MIcon.TUNE, 0, 2, "Names text size", "The 99 names and the names of the Prophet", SIZES, Prefs.int("dua", "namesSize", 1)) { Prefs.setInt("dua", "namesSize", it) }
     }
     Section("Saved", p)
     JoinedGroup(p) {
