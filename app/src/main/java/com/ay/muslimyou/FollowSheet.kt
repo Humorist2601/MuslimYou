@@ -64,8 +64,8 @@ class SheetFollow(private val scope: CoroutineScope) {
         }
     }
     /** The finger lifted at [velocityY] px/s (down positive): a flick decides, else the nearer end. */
-    fun settle(velocityY: Float, onClosed: () -> Unit) {
-        val target = when { velocityY < -700f -> 1f; velocityY > 700f -> 0f; progress > .5f -> 1f; else -> 0f }
+    fun settle(velocityY: Float, onClosed: () -> Unit, flick: Float = 700f) {
+        val target = when { velocityY < -flick -> 1f; velocityY > flick -> 0f; progress > .5f -> 1f; else -> 0f }
         animateTo(target, 260) { if (target == 0f) onClosed() }
     }
 }
@@ -90,11 +90,14 @@ fun FollowSheet(f: SheetFollow, p: Pal, onClosed: () -> Unit, content: @Composab
                 return if (dy > 0f && source == NestedScrollSource.UserInput) { f.dragBy(dy); Offset(0f, dy) } else Offset.Zero
             }
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (f.progress < 1f) { f.settle(available.y, onClosed); return available }
+                // a list's own flick never closes the sheet; only a sheet that has been pulled part way settles, and a hard flick is needed to close it
+                if (f.progress < 1f) { f.settle(available.y, onClosed, flick = 1800f); return available }
                 return Velocity.Zero
             }
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
-                f.settle(available.y, onClosed); return available
+                // a list that ran out at its top with a fast flick must not close the sheet
+                if (f.progress < 1f) { f.settle(available.y, onClosed, flick = 1800f); return available }
+                return Velocity.Zero
             }
         }
     }
@@ -108,10 +111,14 @@ fun FollowSheet(f: SheetFollow, p: Pal, onClosed: () -> Unit, content: @Composab
                 .onSizeChanged { f.height = it.height.toFloat() }
                 .graphicsLayer { translationY = size.height * (1f - f.progress) }
                 .clip(SheetShape).background(Color(p.bg))
-                .nestedScroll(nested)
-                .draggable(rememberDraggableState { f.dragBy(it) }, Orientation.Vertical, onDragStopped = { v -> f.settle(v, onClosed) }),
+                .nestedScroll(nested),
         ) {
-            Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
+            // the handle strip takes the pull-down; the rest of the sheet only closes through a list scrolled to its top
+            Box(
+                Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp).height(40.dp)
+                    .draggable(rememberDraggableState { f.dragBy(it) }, Orientation.Vertical, onDragStopped = { v -> f.settle(v, onClosed) }),
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.3f)))
             }
             content()

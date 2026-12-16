@@ -113,40 +113,25 @@ private class DuaOpen(val list: List<Dua>, val title: String, val start: Int)
 @Composable
 private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) -> Unit) {
     var chosen by remember { mutableStateOf(if (o.start >= 0) o.start else null) }
-    // the page you open slides in over the one you leave, which only drifts left: both are solid, so nothing shows through
-    // (a fade made the two pages ghost into each other)
-    val spec = tween<androidx.compose.ui.unit.IntOffset>(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)
-    androidx.compose.animation.AnimatedContent(
-        targetState = chosen,
-        transitionSpec = {
-            if (targetState != null) {
-                (androidx.compose.animation.slideInHorizontally(spec) { it } togetherWith androidx.compose.animation.slideOutHorizontally(spec) { -it / 4 })
-                    .apply { targetContentZIndex = 1f }
-            } else {
-                (androidx.compose.animation.slideInHorizontally(spec) { -it / 4 } togetherWith androidx.compose.animation.slideOutHorizontally(spec) { it })
-                    .apply { targetContentZIndex = -1f }
+    // the list is a home and the dua page a reader over it, so going back from the page follows the finger like every other reader
+    ReaderHost(
+        base = p, readerOpen = chosen != null, onBarHidden = {}, onClosed = { chosen = null },
+        home = {
+            val context = LocalContext.current
+            val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            val saved = remember { savedNumbers(context) }
+            Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                        contentAlignment = Alignment.Center,
+                    ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(Color(p.on)) } }
+                }
+                DuaListTab(p, o.list, o.title, -1, saved) { chosen = it }
             }
         },
-        label = "duaListToReader",
-    ) { c ->
-    if (c == null) {
-        val context = LocalContext.current
-        val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-        val saved = remember { savedNumbers(context) }
-        Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
-                    contentAlignment = Alignment.Center,
-                ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(Color(p.on)) } }
-            }
-            DuaListTab(p, o.list, o.title, -1, saved) { chosen = it }
-        }
-    } else {
-        androidx.activity.compose.BackHandler { chosen = null }
-        DuaReader(p, o.list, o.title, c, onSwitch)
-    }
-    }
+        reader = { chosen?.let { c -> DuaReader(p, o.list, o.title, c, onSwitch) } },
+    )
 }
 
 /**
