@@ -118,6 +118,8 @@ object HadithData {
             name.startsWith("nasa") || name.startsWith("nisai") -> "nasai"
             name.contains("majah") || name.contains("maja") || name.startsWith("ibn") -> "ibnmajah"
             name.startsWith("malik") || name.startsWith("muw") -> "malik"
+            name.contains("quds") -> "qudsi"
+            name.startsWith("riy") || name.startsWith("ria") -> "riyad"
             name.startsWith("nawa") || name.startsWith("forty") || name.startsWith("arba") -> "nawawi"
             else -> return null
         }
@@ -129,7 +131,8 @@ object HadithData {
         val m = Regex("""^(.*?)[ ,]+(\d+)\b""").find(src) ?: return null
         val n = m.groupValues[1]
         val id = when {
-            n.startsWith("Riyad") || n.startsWith("Hadith Qudsi") -> return null
+            n.startsWith("Riyad") -> "riyad"
+            n.startsWith("Hadith Qudsi") || n.startsWith("Forty Hadith Qudsi") -> "qudsi"
             n.startsWith("Sahih al-Bukhari") -> "bukhari"
             n.startsWith("Sahih Muslim") -> "muslim"
             n.contains("Tirmidhi") -> "tirmidhi"

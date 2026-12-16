@@ -78,3 +78,4 @@
 - Settings: Cards on Namaz page, slide and fade between screens, predictive back, haptic ticks.
 - Quran reading mode (page by page or verse by verse) is chosen in Settings; the Quran page now starts with search then the hero card, like Dua and Hadith.
 - Quran home: the reading mode switch sits under the hero card; Hadith sheet has a Settings tab; Names sheet has a text size switch; Settings title collapses into the top bar and the list fades at top and bottom.
+- Hadith: Riyad as-Salihin (1,896) and Forty Hadith Qudsi (40) added; the daily hadith from them now opens in the reader.

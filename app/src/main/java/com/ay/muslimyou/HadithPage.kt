@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -123,6 +124,7 @@ fun HadithPage(p: Pal, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}) {
 private val ARABIC_NAMES = mapOf(
     "bukhari" to "صحيح البخاري", "muslim" to "صحيح مسلم", "abudawud" to "سنن أبي داود", "tirmidhi" to "جامع الترمذي",
     "nasai" to "سنن النسائي", "ibnmajah" to "سنن ابن ماجه", "malik" to "موطأ مالك", "nawawi" to "الأربعون النووية",
+    "riyad" to "رياض الصالحين", "qudsi" to "الأربعون القدسية",
 )
 
 @Composable
@@ -265,7 +267,7 @@ private fun CollectionTile(p: Pal, c: HCollection, modifier: Modifier, onClick: 
             .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
     ) {
         Text(
-            ARABIC_NAMES[c.id] ?: "", Modifier.fillMaxWidth().height(44.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            ARABIC_NAMES[c.id] ?: "", Modifier.fillMaxWidth().heightIn(min = 58.dp), maxLines = 1, overflow = TextOverflow.Visible,
             style = TextStyle(color = on, fontSize = 24.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
         )
         Text(c.name, Modifier.padding(top = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))

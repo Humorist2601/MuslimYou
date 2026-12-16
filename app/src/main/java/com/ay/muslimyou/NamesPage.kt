@@ -183,15 +183,14 @@ private fun NameCard(p: Pal, kind: NamesKind, e: NameEntry, saved: Boolean, onSa
             .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 130.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val grow = floatArrayOf(0.85f, 1f, 1.15f)[Prefs.int("dua", "namesSize", 1).coerceIn(0, 2)]
         Box(Modifier.clip(RoundedCornerShape(32.dp)).background(on.copy(alpha = 0.09f)).padding(horizontal = 36.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
             Text(
                 e.arabic, maxLines = 2,
-                style = TextStyle(color = on, fontSize = (50 * grow).sp, lineHeight = (90 * grow).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+                style = TextStyle(color = on, fontSize = 50.sp, lineHeight = 90.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
             )
         }
-        Txt(e.say, if (grow < 0.9f) 20 else 26, 700, on, Modifier.padding(top = 22.dp), align = TextAlign.Center)
-        Txt(e.meaning, if (grow < 0.9f) 16 else 20, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
+        Txt(e.say, 26, 700, on, Modifier.padding(top = 22.dp), align = TextAlign.Center)
+        Txt(e.meaning, 20, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
         if (e.source.isNotBlank()) {
             Box(Modifier.padding(top = 22.dp, bottom = 16.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
             Txt(e.source, 14, 500, mut, align = TextAlign.Center)
@@ -227,10 +226,6 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, saved: Set<String>, 
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
                 Txt(kind.title, 16, 700, on, Modifier.weight(1f))
                 Txt("${list.size} names", 12, 500, mut)
-            }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Txt("Text size", 14, 600, mut, Modifier.padding(start = 8.dp))
-                SlideSwitch(p, listOf("Small", "Medium", "Large"), Prefs.int("dua", "namesSize", 1).coerceIn(0, 2)) { Prefs.setInt("dua", "namesSize", it) }
             }
             LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = state, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
                 itemsIndexed(list) { i, e ->
