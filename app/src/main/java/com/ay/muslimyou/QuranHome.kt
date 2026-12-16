@@ -141,6 +141,8 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var reader by remember { mutableStateOf<Int?>(null) }
+    // the ayah to open at in verse mode when the way in is a surah or an ayah (a surah can start part way down its page)
+    var verseTarget by remember { mutableStateOf<Int?>(null) }
     // a request from another page (the Friday card) to open the Quran at a page: taken once this page is the one on screen
     val pageActive = LocalPageActive.current
     LaunchedEffect(reader) { if (reader == null) verseTarget = null }
@@ -150,8 +152,6 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     }
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
     // page by page (the Mushaf) or verse by verse; chosen on the home, remembered
-    // the ayah to open at in verse mode when the way in is a surah or an ayah (a surah can start part way down its page)
-    var verseTarget by remember { mutableStateOf<Int?>(null) }
     var verseMode by remember { mutableStateOf(quranPrefs(context).getBoolean("verseMode", false)) }
     val p = remember(base, theme) { quranPal(base, theme) }
     // where you stopped, kept live: the reader reports each page as it settles, so the home's hero card is already right while the reader is
