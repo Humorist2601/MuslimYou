@@ -42,9 +42,8 @@ fun FridayCard(p: Pal) = ReminderCard(p, "Friday reminder", reminders)
 /** The card itself: a label, then one reminder at a time to swipe through. A reminder with a surah has an Open button. */
 @Composable
 internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>) {
-    val light = Color(p.card).luminance() > 0.5f
-    val bg = Color(0xFF7FE0A8).copy(alpha = if (light) 0.34f else 0.16f).compositeOver(Color(p.card))
-    val accent = if (light) Color(0xFF1B7A48) else Color(0xFF7FE0A8)
+    val bg = Color(p.rem)
+    val accent = Color(p.onRem)
     val state = rememberPagerState { reminders.size }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg)) {
         SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)

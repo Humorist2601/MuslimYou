@@ -47,8 +47,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -95,16 +97,18 @@ internal fun QuranSheet(
 ) {
     val on = Color(p.on)
     var tab by remember { mutableStateOf(startTab) }
+    val sheetState = rememberFullSheetState()
+    val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onClose,
         shape = SheetShape,
-        sheetState = rememberFullSheetState(),
+        sheetState = sheetState,
         containerColor = Color(p.bg), contentColor = on,
     ) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
-                    0 -> AyahTab(p, ayah, page, page in bookmarks, opts.trans, opts.lang, onTafsir = { ayah?.let(onTafsir) }) { onToggleBookmark(page) }
+                    0 -> AyahTab(p, ayah, page, page in bookmarks, opts.trans, opts.lang, onTafsir = { ayah?.let { a -> scope.launch { sheetState.hide(); onTafsir(a) } } }) { onToggleBookmark(page) }
                     1 -> SurahsTab(p, page, onGo)
                     2 -> ParasTab(p, page, onGo)
                     3 -> SavedTab(p, bookmarks, onGo, onToggleBookmark)

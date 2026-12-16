@@ -152,6 +152,9 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
         // no bar on top: the strip above the page already names the surah, the page and the para. Back closes; the pill below, or any ayah, opens the sheet.
         // swiping up anywhere on the page opens the sheet, as the pill below does (the page has no vertical scroll of its own)
         val swipeUpPx = with(LocalDensity.current) { 56.dp.toPx() }
+        ReaderHost(
+            base = p, readerOpen = tafsirShown, onBarHidden = {}, onClosed = { tafsirShown = false },
+            home = {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().pointerInput(sheet == null) {
                 if (sheet != null) return@pointerInput
@@ -194,14 +197,12 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
                 onTafsir = { a -> sheet = null; tafsirAyah = a; tafsirShown = true },
             )
         }
-        androidx.compose.animation.AnimatedVisibility(
-            tafsirShown, Modifier.fillMaxSize(),
-            enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
-            exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
-        ) {
-            val ay = tafsirAyah ?: 0
-            TafsirPage(p, QuranData.surahOf(ay), QuranData.ayahInSurah(ay) - 1) { _, _ -> tafsirShown = false }
-        }
+            },
+            reader = {
+                val ay = tafsirAyah ?: 0
+                TafsirPage(p, QuranData.surahOf(ay), QuranData.ayahInSurah(ay) - 1) { _, _ -> }
+            },
+        )
     }
 }
 

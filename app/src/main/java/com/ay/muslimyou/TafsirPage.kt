@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,6 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -103,10 +105,10 @@ private fun chunkText(t: String, max: Int = 900): List<String> {
 /**
  * The tafseer of an ayah as a page of its own (Ibn Kathir, in Urdu or English): the ayah on top, one explanation (it can cover several ayahs),
  * headings and Arabic quotations set apart, and a bar to go to the previous or next explanation. [surah] and [ayah] count from 0.
- * [onClose] is told where you ended up, so that the reader can follow.
+ * [onMoved] is told where you are, so that the reader can follow when you go back (the host handles back, with the progressive gesture).
  */
 @Composable
-internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onClose: (Int, Int) -> Unit) {
+internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { quranPrefs(context) }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
@@ -137,7 +139,8 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onClose: (Int, Int) -> Un
             a = (Tafsir.range(context, code, ps + 1, n)?.first ?: n) - 1; s = ps
         }
     }
-    BackHandler { onClose(s, a) }
+    LaunchedEffect(s, a) { onMoved(s, a) }
+    val back = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val bodySize = if (urdu) size + 4 else size
     val lh = bodySize * (if (urdu) listOf(2.0f, 2.25f, 2.55f) else listOf(1.45f, 1.62f, 1.85f))[spacing.coerceIn(0, 2)]
     val shareText = "${sur.en} ${s + 1}:${if (range.first == range.last) "${range.first}" else "${range.first}-${range.last}"} · " +
@@ -146,7 +149,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onClose: (Int, Int) -> Un
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { onClose(s, a) },
+                    Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                     contentAlignment = Alignment.Center,
                 ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
@@ -214,16 +217,20 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onClose: (Int, Int) -> Un
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     DuaRound(p, null, "Next explanation", canNext, true, true) { goNext() }
-                    Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f)), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Txt(if (range.first == range.last) "Ayah ${range.first}" else "Ayahs ${range.first}–${range.last}", 15, 700, on)
-                    }
+                    Row(
+                        Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                            .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { panel = true },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+                    ) { Txt("${s + 1}:${if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"}", 17, 700, on) }
                     DuaRound(p, null, "Previous explanation", canPrev, false, true) { goPrev() }
-                    DuaRound(p, MIcon.TUNE, "Reading settings, copy and share", true, false) { panel = true }
+                    DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Ayahs, surahs and settings", true, false) { panel = true }
                 }
             }
         }
-        if (panel) TafsirSettingsSheet(
-            p, size, spacing, showAyah,
+        if (panel) TafsirSheet(
+            p, s, range, size, spacing, showAyah,
+            onAyah = { i -> a = i; panel = false },
+            onSurah = { i -> s = i; a = 0; panel = false },
             onSize = { size = it; prefs.edit().putInt("tafsirSize", it).apply() },
             onSpacing = { spacing = it; prefs.edit().putInt("tafsirSpacing", it).apply() },
             onShowAyah = { showAyah = it; prefs.edit().putBoolean("tafsirAyah", it).apply() },
@@ -232,47 +239,111 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onClose: (Int, Int) -> Un
     }
 }
 
-/** The page's settings in a bottom sheet, as in the other readers: text size, line spacing, the ayah on top, and Copy and Share for the text. */
+private val TAFSIR_SHEET_ITEMS = listOf(BarItem("Ayahs", MIcon.FORMAT_LIST_NUMBERED), BarItem("Surahs", MIcon.GRID_VIEW), BarItem("Settings", MIcon.TUNE))
+
+/** Ayahs of this surah, all surahs, and the page's settings, behind one bar as in the verse reader. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun TafsirSettingsSheet(
-    p: Pal, size: Int, spacing: Int, showAyah: Boolean, onSize: (Int) -> Unit, onSpacing: (Int) -> Unit, onShowAyah: (Boolean) -> Unit,
-    shareText: String, onClose: () -> Unit,
+private fun TafsirSheet(
+    p: Pal, s: Int, range: IntRange, size: Int, spacing: Int, showAyah: Boolean, onAyah: (Int) -> Unit, onSurah: (Int) -> Unit,
+    onSize: (Int) -> Unit, onSpacing: (Int) -> Unit, onShowAyah: (Boolean) -> Unit, shareText: String, onClose: () -> Unit,
 ) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
+    var tab by remember { mutableIntStateOf(0) }
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose, shape = SheetShape, sheetState = rememberFullSheetState(), containerColor = Color(p.bg), contentColor = on) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Txt("Text size", 16, 600, on)
-                    Txt("$size", 12, 500, mut)
+        Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                when (tab) {
+                    0 -> {
+                        val n = QuranData.surahs[s].count
+                        Column(Modifier.fillMaxSize()) {
+                            Txt("${QuranData.surahs[s].en} · $n ayahs", 15, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
+                            androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+                                androidx.compose.foundation.lazy.grid.GridCells.Adaptive(54.dp), Modifier.fillMaxSize().sheetFade(Color(p.bg)),
+                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                items((0 until n).toList()) { i ->
+                                    val here = (i + 1) in range
+                                    Box(
+                                        Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) Color(p.pri) else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
+                                        contentAlignment = Alignment.Center,
+                                    ) { Txt("${i + 1}", 15, 600, if (here) Color(p.onPri) else on) }
+                                }
+                            }
+                        }
+                    }
+                    1 -> LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items((0 until QuranData.surahs.size).toList()) { i ->
+                            val sr = QuranData.surahs[i]
+                            val here = i == s
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (here) on.copy(alpha = 0.14f) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Txt("${i + 1}", 14, 600, mut, Modifier.width(34.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Txt(sr.en, 16, 600, on)
+                                    Txt("${sr.count} ayahs", 12, 500, mut)
+                                }
+                                Text(
+                                    String(intArrayOf(sr.glyph, 0xE903), 0, 2),
+                                    style = TextStyle(color = mut, fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
+                                )
+                            }
+                        }
+                    }
+                    else -> Column(
+                        Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        TafsirSettings(p, size, spacing, showAyah, onSize, onSpacing, onShowAyah, shareText)
+                    }
                 }
-                Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size - 2).coerceAtLeast(14)) }.padding(horizontal = 18.dp, vertical = 10.dp))
-                Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size + 2).coerceAtMost(30)) }.padding(horizontal = 18.dp, vertical = 10.dp))
             }
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Txt("Line spacing", 16, 600, on)
-                SlideSwitch(p, listOf("Tight", "Easy", "Wide"), spacing) { onSpacing(it) }
-            }
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onShowAyah(!showAyah) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Txt("Show the ayah above", 16, 600, on)
-                    Txt("The Arabic of the ayah at the top of the page", 12, 500, mut)
-                }
-                Switch(showAyah, onShowAyah)
-            }
-            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
-                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Tafseer", shareText))
-                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-                })
-                DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
-                    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                })
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                PillBar(p, TAFSIR_SHEET_ITEMS, tab, null, onSelect = { tab = it })
             }
         }
+    }
+}
+
+@Composable
+private fun TafsirSettings(
+    p: Pal, size: Int, spacing: Int, showAyah: Boolean, onSize: (Int) -> Unit, onSpacing: (Int) -> Unit, onShowAyah: (Boolean) -> Unit, shareText: String,
+) {
+    val context = LocalContext.current
+    val on = Color(p.on); val mut = Color(p.mut)
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Txt("Text size", 16, 600, on)
+            Txt("$size", 12, 500, mut)
+        }
+        Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size - 2).coerceAtLeast(14)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+        Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size + 2).coerceAtMost(30)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Txt("Line spacing", 16, 600, on)
+        SlideSwitch(p, listOf("Tight", "Easy", "Wide"), spacing) { onSpacing(it) }
+    }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onShowAyah(!showAyah) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Txt("Show the ayah above", 16, 600, on)
+            Txt("The Arabic of the ayah at the top of the page", 12, 500, mut)
+        }
+        Switch(showAyah, onShowAyah)
+    }
+    Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
+            (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Tafseer", shareText))
+            Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+        })
+        DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
+            context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        })
     }
 }
 

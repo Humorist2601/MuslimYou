@@ -456,7 +456,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                                 item {
                                     Box(
                                         Modifier.clip(RoundedCornerShape(20.dp)).background(errorColor.copy(alpha = 0.16f)).clickable(onClick = onClearRecent)
-                                            .padding(horizontal = 20.dp, vertical = 10.dp).heightIn(min = 38.dp),
+                                            .height(56.dp).padding(horizontal = 20.dp),
                                         contentAlignment = Alignment.Center,
                                     ) { Txt("Clear", 14, 700, errorColor) }
                                 }
@@ -565,7 +565,8 @@ private fun Reveal(visible: Boolean, content: @Composable () -> Unit) {
 @Composable
 private fun PageChip(page: Int, on: Color, onOpen: (Int) -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.08f)).clickable { onOpen(page) }.padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.08f)).clickable { onOpen(page) }.height(56.dp).padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         Txt("Page $page", 14, 700, on)
         Txt(QuranData.surahs[QuranData.pageInfo(page).first].en, 12, 500, on.copy(alpha = 0.65f))

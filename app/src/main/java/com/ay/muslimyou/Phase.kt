@@ -7,6 +7,8 @@ enum class Phase(
     val skyTop: Long, val skyMid: Long, val skyLow: Long,
     val bg: Long, val card: Long, val on: Long, val mut: Long,
     val pri: Long, val onPri: Long, val cont: Long, val onCont: Long,
+    /** The reminder card: the tertiary container of the scene (its text colour is [onRem]). */
+    val rem: Long = cont, val onRem: Long = onCont,
 ) {
     Night(0xFF050818, 0xFF0E1538, 0xFF222B57, 0xFF0C1024, 0xFF171C36, 0xFFE4E6FA, 0xFFB4B9DA, 0xFFBCC5FF, 0xFF17205A, 0xFF252D62, 0xFFE0E3FF),
     Fajr(0xFF232A66, 0xFF6A4F8E, 0xFFE58F86, 0xFF17122B, 0xFF251E40, 0xFFEFE7FA, 0xFFC3B5D8, 0xFFF3B9C9, 0xFF4A1830, 0xFF46305F, 0xFFF6E2FF),
@@ -48,6 +50,8 @@ class Pal(
     val skyTop: Long, val skyMid: Long, val skyLow: Long,
     val bg: Long, val card: Long, val on: Long, val mut: Long,
     val pri: Long, val onPri: Long, val cont: Long, val onCont: Long,
+    /** The reminder card: the tertiary container of the scene (its text colour is [onRem]). */
+    val rem: Long = cont, val onRem: Long = onCont,
 )
 
 /** A moment on the sky clock with the real colours of the sky then: near the top, in the middle, and at the horizon. */
@@ -132,13 +136,13 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
     val mid = mixRgb(0xFF000000.toInt() or a.mid, 0xFF000000.toInt() or b.mid, f)
     val low = mixRgb(0xFF000000.toInt() or a.low, 0xFF000000.toInt() or b.low, f)
 
-    // the hue of the sky: top, middle and horizon, the richer ones counting more
-    val parts = listOf(top to .25f, mid to .45f, low to .30f).map { (c, w) -> val (hh, ss) = hueSat(c); Triple(hh, ss, w * (.25f + ss)) }
-    val wsum = parts.sumOf { it.third.toDouble() }.toFloat()
-    val x = parts.sumOf { (Math.cos(Math.toRadians(it.first.toDouble())) * it.third) }
-    val y = parts.sumOf { (Math.sin(Math.toRadians(it.first.toDouble())) * it.third) }
-    val h = ((Math.toDegrees(Math.atan2(y, x)).toFloat() + 360f) % 360f)
-    val s = (parts.sumOf { (it.second * it.third).toDouble() }.toFloat() / wsum * 1.5f).coerceIn(.5f, .9f)
+    // Material 3 roles, coloured by the scene: the neutrals (surfaces, text) take the hue of the top of the sky at low chroma, the primary
+    // takes the horizon, the secondary (Now tile, verse card) the top of the sky, and the tertiary (reminder card) the horizon hue + 60 degrees
+    val (ht, st) = hueSat(top); val (hl, sl) = hueSat(low)
+    val sn = (st * .45f).coerceIn(.18f, .34f)
+    val sp = (sl * 1.2f + .1f).coerceIn(.55f, .85f)
+    val ss = (st * .7f).coerceIn(.3f, .5f)
+    val hq = (hl + 60f) % 360f
 
     val dim = (lum(top) + lum(mid) + lum(low)) / 3f
     val darkW = when (dark) { true -> 1f; false -> 0f; null -> 1f - sstep(.42f, .52f, dim) }
@@ -146,13 +150,15 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
     fun mixL(dk: Long, lt: Long) = mixRgb(dk.toInt(), lt.toInt(), 1f - darkW).toLong() and 0xFFFFFFFFL
     return Pal(
         skyTop = top.toLong() and 0xFFFFFFFFL, skyMid = mid.toLong() and 0xFFFFFFFFL, skyLow = low.toLong() and 0xFFFFFFFFL,
-        bg = mixL(hsl(h, s * .8f, .075f), hsl(h, s, .965f)),
-        card = mixL(hsl(h, s * .8f, .12f), hsl(h, s * .95f, .925f)),
-        on = mixL(hsl(h, s * .8f, .93f), hsl(h, s * .75f, .11f)),
-        mut = mixL(hsl(h, s * .5f, .76f), hsl(h, s * .4f, .36f)),
-        pri = mixL(hsl(h, s * .95f, .80f), hsl(h, s * .85f, .33f)),
-        onPri = mixL(hsl(h, s * .8f, .14f), 0xFFFFFFFFL),
-        cont = mixL(hsl(h, s * .85f, .22f), hsl(h, s, .87f)),
-        onCont = mixL(hsl(h, s * .9f, .90f), hsl(h, s * .9f, .14f)),
+        bg = mixL(hsl(ht, sn, .07f), hsl(ht, sn, .975f)),
+        card = mixL(hsl(ht, sn, .12f), hsl(ht, sn, .93f)),
+        on = mixL(hsl(ht, sn * .5f, .90f), hsl(ht, sn * .5f, .10f)),
+        mut = mixL(hsl(ht, sn * .8f, .78f), hsl(ht, sn * .8f, .30f)),
+        pri = mixL(hsl(hl, sp, .78f), hsl(hl, sp, .38f)),
+        onPri = mixL(hsl(hl, sp, .16f), 0xFFFFFFFFL),
+        cont = mixL(hsl(ht, ss, .28f), hsl(ht, ss, .89f)),
+        onCont = mixL(hsl(ht, ss, .90f), hsl(ht, ss, .12f)),
+        rem = mixL(hsl(hq, .40f, .26f), hsl(hq, .55f, .88f)),
+        onRem = mixL(hsl(hq, .65f, .82f), hsl(hq, .70f, .20f)),
     )
 }

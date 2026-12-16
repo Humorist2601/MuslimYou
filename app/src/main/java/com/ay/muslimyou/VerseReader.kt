@@ -129,6 +129,7 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
     var sheet by remember { mutableStateOf(false) }
     var tafsirOpen by remember { mutableStateOf(false) }
     var tafsirAt by remember { mutableIntStateOf(0) }
+    var tafsirEnd by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     val pager = rememberPagerState(initialPage = start.coerceIn(0, n - 1)) { n }
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -137,6 +138,11 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
     val atEnd = pager.currentPage >= n - 1
     val hasNextSurah = s < QuranData.surahs.size - 1
+    ReaderHost(
+        base = p, readerOpen = tafsirOpen, onBarHidden = {},
+        onBackStart = { tafsirEnd?.let { (ts, ta) -> if (ts == s) scope.launch { pager.scrollToPage(ta) } else onSwitch(ts, ta) } },
+        onClosed = { tafsirOpen = false },
+        home = {
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -190,15 +196,9 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
         onEnglish = { showEnglish = it; prefs.edit().putBoolean("venglish", it).apply() },
         onClose = { sheet = false },
     )
-    AnimatedVisibility(
-        tafsirOpen, Modifier.fillMaxSize(),
-        enter = slideInHorizontally(tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it }, exit = slideOutHorizontally(tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it },
-    ) {
-        TafsirPage(p, s, tafsirAt) { ts, ta ->
-            tafsirOpen = false
-            if (ts == s) scope.launch { pager.scrollToPage(ta) } else onSwitch(ts, ta)
-        }
-    }
+        },
+        reader = { TafsirPage(p, s, tafsirAt) { ts, ta -> tafsirEnd = ts to ta } },
+    )
 }
 
 private fun verseShare(context: Context, s: Int, a: Int, urdu: Boolean, english: Boolean): String {
