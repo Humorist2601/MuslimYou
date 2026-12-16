@@ -173,8 +173,8 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
                 }
                 // swiping up anywhere on the page pulls the sheet up with the finger; letting go finishes it either way
                 .draggable(
-                    Orientation.Vertical,
                     rememberDraggableState { dy -> if (sheet != null) follow.dragBy(dy) },
+                    Orientation.Vertical,
                     onDragStarted = { if (sheet == null) { follow.snapTo(0f); sheet = SheetReq(1, null) } },
                     onDragStopped = { v -> if (sheet != null) follow.settle(v) { sheet = null } },
                 ),

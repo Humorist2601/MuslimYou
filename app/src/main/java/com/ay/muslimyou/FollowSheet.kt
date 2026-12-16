@@ -109,7 +109,7 @@ fun FollowSheet(f: SheetFollow, p: Pal, onClosed: () -> Unit, content: @Composab
                 .graphicsLayer { translationY = size.height * (1f - f.progress) }
                 .clip(SheetShape).background(Color(p.bg))
                 .nestedScroll(nested)
-                .draggable(Orientation.Vertical, rememberDraggableState { f.dragBy(it) }, onDragStopped = { v -> f.settle(v, onClosed) }),
+                .draggable(rememberDraggableState { f.dragBy(it) }, Orientation.Vertical, onDragStopped = { v -> f.settle(v, onClosed) }),
         ) {
             Box(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.width(32.dp).height(4.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.3f)))
