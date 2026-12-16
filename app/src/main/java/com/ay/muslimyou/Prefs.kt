@@ -31,6 +31,12 @@ object Prefs {
         app?.getSharedPreferences(file, Context.MODE_PRIVATE)?.edit()?.putBoolean(key, v)?.apply()
     }
 
+    /** Puts a choice back to its starting value (it is read as unset again). */
+    fun remove(file: String, key: String) {
+        map.remove("$file/$key")
+        app?.getSharedPreferences(file, Context.MODE_PRIVATE)?.edit()?.remove(key)?.apply()
+    }
+
     fun setInt(file: String, key: String, v: Int) {
         map["$file/$key"] = v
         app?.getSharedPreferences(file, Context.MODE_PRIVATE)?.edit()?.putInt(key, v)?.apply()

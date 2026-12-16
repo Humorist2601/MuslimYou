@@ -9,7 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.// the animated splash (Splash.kt) takes over from the system one at once: no fade of Android's own splash over it
+        if (android.os.Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove() }
+        enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
@@ -35,6 +37,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Prefs.init(this)
+        PrayerAlerts.reschedule(this)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         setContent {
           // The same motion as Brief You: Material 3 Expressive springs for sheets, menus and anything that animates by the theme
@@ -53,6 +56,7 @@ class MainActivity : ComponentActivity() {
             fun change(s: Settings) {
                 settings = s
                 SettingsStore.save(this, s)
+                PrayerAlerts.reschedule(this)
             }
 
             fun locate() {

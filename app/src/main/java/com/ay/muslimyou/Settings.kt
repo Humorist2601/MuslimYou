@@ -14,6 +14,14 @@ data class Settings(
     val beforeSunset: Int = 20,
     val hijriShift: Int = 0,
     val followSky: Boolean = true,
+    /** Minutes added to each prayer's time (Fajr, Dhuhr, Asr, Maghrib, Isha); the mosque's own time can differ a little from the calculation. */
+    val fajrAdj: Int = 0,
+    val dhuhrAdj: Int = 0,
+    val asrAdj: Int = 0,
+    val maghribAdj: Int = 0,
+    val ishaAdj: Int = 0,
+    /** Where the sun does not go far enough below the horizon: 0 off, 1 middle of the night, 2 one seventh of the night, 3 by the angle. */
+    val highLat: Int = 3,
 )
 
 object SettingsStore {
@@ -33,6 +41,8 @@ object SettingsStore {
             beforeSunset = p.getInt("beforeSunset", d.beforeSunset),
             hijriShift = p.getInt("hijriShift", d.hijriShift),
             followSky = p.getBoolean("followSky", d.followSky),
+            fajrAdj = p.getInt("fajrAdj", 0), dhuhrAdj = p.getInt("dhuhrAdj", 0), asrAdj = p.getInt("asrAdj", 0),
+            maghribAdj = p.getInt("maghribAdj", 0), ishaAdj = p.getInt("ishaAdj", 0), highLat = p.getInt("highLat", d.highLat),
         )
     }
 
@@ -42,6 +52,8 @@ object SettingsStore {
             .putString("method", s.method.name).putBoolean("hanafi", s.hanafi)
             .putInt("afterSunrise", s.afterSunrise).putInt("beforeDhuhr", s.beforeDhuhr).putInt("beforeSunset", s.beforeSunset)
             .putInt("hijriShift", s.hijriShift).putBoolean("followSky", s.followSky)
+            .putInt("fajrAdj", s.fajrAdj).putInt("dhuhrAdj", s.dhuhrAdj).putInt("asrAdj", s.asrAdj)
+            .putInt("maghribAdj", s.maghribAdj).putInt("ishaAdj", s.ishaAdj).putInt("highLat", s.highLat)
             .apply()
     }
 }

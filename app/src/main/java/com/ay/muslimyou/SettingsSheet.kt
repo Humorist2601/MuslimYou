@@ -6,9 +6,12 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -142,8 +145,8 @@ private fun Level(
 }
 
 private fun screenTitle(name: String) = when (name) {
-    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
-    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
+    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Fine-tune times"; "reminders" -> "Prayer reminders"; "sources" -> "Sources and licences"
+    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "dev" -> "Developer"; else -> "Settings"
 }
 
 /** How far the big title has collapsed into the top bar: 0 at the top, 1 once scrolled 56 dp. */
@@ -172,18 +175,19 @@ private fun ScreenBody(
         if (shown == "main") {
             AnimatedVisibility(searching, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { SearchField(p, query, onQuery) }
             if (searching) SearchResults(p, query, openFound)
-            else MainSettings(p, s, locationOff, onUseLocation, go)
+            else MainSettings(p, s, locationOff, onUseLocation, onChange, go)
         } else when (shown) {
-            "namaz" -> NamazSettings(p, s, onChange, go)
+            "namaz" -> NamazSettings(p, s, message, locationOff, onChange, onUseLocation, go)
             "cards" -> CardsSettings(p)
-            "city" -> CitySettings(p, s, message, locationOff, onChange, onUseLocation)
-            "method" -> MethodSettings(p, s, onChange)
             "makruh" -> MakruhSettings(p, s, onChange)
+            "adjust" -> AdjustSettings(p, s, onChange)
+            "reminders" -> RemindersSettings(p)
             "quran" -> QuranSettings(p)
             "hadith" -> HadithSettings(p)
             "dua" -> DuaSettings(p)
             "colours" -> ColourSettings(p, s, onChange)
-            "about" -> AboutSettings(p)
+            "about" -> AboutSettings(p, go)
+            "sources" -> SourcesSettings(p)
             "dev" -> DevSettings(p, onClose)
         }
         Box(Modifier.height(32.dp))
@@ -220,9 +224,9 @@ private fun SearchField(p: Pal, query: String, onChange: (String) -> Unit) {
 private class Hit(val title: String, val path: String, val screen: String, val icon: MIcon)
 
 private val HITS = listOf(
-    Hit("Namaz", "Settings", "namaz", MIcon.MOSQUE), Hit("City", "Namaz", "city", MIcon.EXPLORE), Hit("Use my location", "Namaz · City", "city", MIcon.EXPLORE),
-    Hit("Calculation method", "Namaz", "method", MIcon.TUNE), Hit("Asr", "Namaz", "namaz", MIcon.WB_TWILIGHT), Hit("Makruh times", "Namaz", "makruh", MIcon.SHIELD),
-    Hit("Hijri date", "Namaz", "namaz", MIcon.BEDTIME), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
+    Hit("Namaz", "Settings", "namaz", MIcon.MOSQUE), Hit("City", "Namaz", "namaz", MIcon.EXPLORE), Hit("Use my location", "Namaz · City", "namaz", MIcon.EXPLORE),
+    Hit("Calculation method", "Namaz", "namaz", MIcon.TUNE), Hit("Asr", "Namaz", "namaz", MIcon.WB_TWILIGHT), Hit("Makruh times", "Namaz", "makruh", MIcon.SHIELD),
+    Hit("Hijri date", "Namaz", "namaz", MIcon.BEDTIME), Hit("Fine-tune times, minutes for each prayer", "Namaz", "adjust", MIcon.TUNE), Hit("Far north and south, high latitudes", "Namaz", "namaz", MIcon.EXPLORE), Hit("Reset settings", "Settings", "main", MIcon.CLOSE), Hit("Prayer reminders, notification at prayer time", "Namaz", "reminders", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Prayer reminders", "reminders", MIcon.MOSQUE), Hit("Sunrise reminder", "Prayer reminders", "reminders", MIcon.WB_TWILIGHT), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
     Hit("Verse of the day", "Cards on Namaz", "cards", MIcon.MENU_BOOK), Hit("Hadith of the day", "Cards on Namaz", "cards", MIcon.ARTICLE),
     Hit("Fasting reminders", "Cards on Namaz", "cards", MIcon.GRID_VIEW), Hit("Friday card", "Cards on Namaz", "cards", MIcon.GRID_VIEW),
     Hit("Quran", "Settings", "quran", MIcon.MENU_BOOK), Hit("Page by page or verse by verse", "Quran", "quran", MIcon.MENU_BOOK), Hit("Colour the marks", "Quran", "quran", MIcon.MENU_BOOK), Hit("Ruled lines", "Quran", "quran", MIcon.MENU_BOOK),
@@ -231,7 +235,7 @@ private val HITS = listOf(
     Hit("Hadith", "Settings", "hadith", MIcon.ARTICLE), Hit("Hadith language", "Hadith", "hadith", MIcon.ARTICLE), Hit("Show the grade", "Hadith", "hadith", MIcon.ARTICLE),
     Hit("Dua", "Settings", "dua", MIcon.VOLUNTEER_ACTIVISM), Hit("Transliteration", "Dua", "dua", MIcon.VOLUNTEER_ACTIVISM), Hit("Hide the narration", "Dua", "dua", MIcon.VOLUNTEER_ACTIVISM),
     Hit("Colours and sky", "Settings", "colours", MIcon.WB_TWILIGHT), Hit("Follow the sky", "Colours and sky", "colours", MIcon.WB_TWILIGHT), Hit("Sky animation", "Colours and sky", "colours", MIcon.WB_TWILIGHT),
-    Hit("Haptics", "Settings", "main", MIcon.TUNE), Hit("Sources and licences", "Settings", "about", MIcon.SHIELD), Hit("Developer, test tools", "Settings", "dev", MIcon.SHUFFLE),
+    Hit("Haptics", "Settings", "main", MIcon.TUNE), Hit("About", "Settings", "about", MIcon.FAVORITE), Hit("Source code", "About", "about", MIcon.ARTICLE), Hit("Sources and licences", "About", "sources", MIcon.SHIELD), Hit("Developer, test tools", "About", "dev", MIcon.SHUFFLE),
 )
 
 @Composable
@@ -378,7 +382,7 @@ private val LANGS3 = listOf("Urdu", "English", "Both")
 // ---------- the main page ----------
 
 @Composable
-private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocation: () -> Unit, go: (String) -> Unit) {
+private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocation: () -> Unit, onChange: (Settings) -> Unit, go: (String) -> Unit) {
     val context = LocalContext.current
     if (locationOff) {
         JoinedGroup(p) { SRow(p, MIcon.EXPLORE, 2, 1, "Location is off", "Prayer times use ${s.placeName}", onUseLocation) { Pill(p, "Turn on") } }
@@ -402,30 +406,163 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
         SRow(p, MIcon.WB_TWILIGHT, 0, 1, "Colours and sky", "${if (s.followSky) "Follow the sky" else "Phone light or dark"} · ${listOf("full animation", "battery saver", "still")[Prefs.int("settings", "sky", 0).coerceIn(0, 2)]}", { go("colours") }) { Chevron(p) }
         val hap = pref("settings", "haptics", true)
         SRow(p, MIcon.TUNE, 1, 1, "Haptics", "The tick on long press and in the readers", { Prefs.setBool("settings", "haptics", !hap) }) { AppSwitch(p, hap) }
-        SRow(p, MIcon.SHIELD, 3, 1, "Sources and licences", "Texts, fonts, sky artwork", { go("about") }) { Chevron(p) }
-        SRow(p, MIcon.SHUFFLE, 5, 1, "Developer", "Test tools", { go("dev") }) { Chevron(p) }
+        SRow(p, MIcon.FAVORITE, 3, 1, "About", "Version, sources and licences, developer tools", { go("about") }) { Chevron(p) }
     }
+    var reset by remember { mutableStateOf(false) }
+    Section("Reset", p)
+    JoinedGroup(p) { SRow(p, MIcon.CLOSE, 4, 1, "Reset settings", "Back to how the app started", { reset = true }) }
+    if (reset) ConfirmDialog(
+        p, MIcon.CLOSE, "Reset all settings?", "Namaz, Quran, Hadith, Dua, colours and cards go back to how they were at the start. Saved items and where you stopped reading are kept.",
+        "Reset", { resetSettings(onChange) }, { reset = false },
+    )
     val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
     if (version != null) Txt("Muslim You $version", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(top = 26.dp), TextAlign.Center)
+}
+
+/** Every choice in Settings back to its starting value; saved items (bookmarks, where you stopped) are not touched. */
+private fun resetSettings(onChange: (Settings) -> Unit) {
+    for (k in listOf("h12", "haptics", "sky", "cardVerse", "cardHadith", "cardFast", "cardFriday", "remind", "remindMode", "remindLead") + ALERT_TIMES.map { "rm_$it" }) Prefs.remove("settings", k)
+    for (k in listOf("verseMode", "mushafSize", "lang", "marks", "lines", "keepon", "vurdu", "venglish", "tafsirAyah", "tileNight", "tileKursi")) Prefs.remove("quran", k)
+    for (k in listOf("lang", "size", "grade", "keepon")) Prefs.remove("hadith", k)
+    for (k in listOf("translit", "short", "keepon", "size")) Prefs.remove("dua", k)
+    onChange(Settings())   // last: it saves and puts the reminder alarm back as it now is (off)
 }
 
 // ---------- a page each ----------
 
 @Composable
-private fun NamazSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit, go: (String) -> Unit) {
+private fun NamazSettings(p: Pal, s: Settings, message: String?, locationOff: Boolean, onChange: (Settings) -> Unit, onUseLocation: () -> Unit, go: (String) -> Unit) {
+    var dialog by remember { mutableStateOf("") }
     Section("Times", p)
     JoinedGroup(p) {
-        SRow(p, MIcon.EXPLORE, 0, 0, "City", s.placeName, { go("city") }) { Chevron(p) }
-        SRow(p, MIcon.TUNE, 1, 0, "Calculation method", s.method.label, { go("method") }) { Chevron(p) }
-        SChoice(p, MIcon.WB_TWILIGHT, 3, 0, "Asr", "Hanafi: shadow twice the object. Others: once", listOf("Hanafi", "Shafi'i, Maliki, Hanbali"), if (s.hanafi) 0 else 1) { onChange(s.copy(hanafi = it == 0)) }
+        SRow(p, MIcon.EXPLORE, 0, 0, "City", s.placeName, { dialog = "city" }) { Chevron(p) }
+        SRow(p, MIcon.TUNE, 1, 0, "Calculation method", s.method.label, { dialog = "method" }) { Chevron(p) }
+        SRow(p, MIcon.WB_TWILIGHT, 3, 0, "Asr", if (s.hanafi) "Hanafi" else "Shafi'i, Maliki, Hanbali", { dialog = "asr" }) { Chevron(p) }
         SRow(p, MIcon.SHIELD, 2, 0, "Makruh times", "${s.afterSunrise} min after sunrise · ${s.beforeDhuhr} before Dhuhr · ${s.beforeSunset} before sunset", { go("makruh") }) { Chevron(p) }
+        SRow(p, MIcon.TUNE, 5, 0, "Fine-tune times", adjustSummary(s), { go("adjust") }) { Chevron(p) }
+        SRow(p, MIcon.EXPLORE, 2, 0, "Far north and south", HIGH_LAT[s.highLat.coerceIn(0, 3)].first, { dialog = "lat" }) { Chevron(p) }
         SStepper(p, MIcon.BEDTIME, 4, 0, "Hijri date", "Move a day to match your moon sighting", (if (s.hijriShift > 0) "+" else "") + s.hijriShift,
             { onChange(s.copy(hijriShift = (s.hijriShift - 1).coerceAtLeast(-2))) }, { onChange(s.copy(hijriShift = (s.hijriShift + 1).coerceAtMost(2))) })
+    }
+    Section("Reminders", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.MOSQUE, 0, 2, "Prayer reminders", reminderSummary(), { go("reminders") }) { Chevron(p) }
     }
     Section("Display", p)
     JoinedGroup(p) {
         SChoice(p, MIcon.TUNE, 1, 1, "Clock", "How times are written", listOf("24 hour", "12 hour"), if (pref("settings", "h12", false)) 1 else 0) { Prefs.setBool("settings", "h12", it == 1) }
     }
+    when (dialog) {
+        "city" -> CityDialog(p, s, message, locationOff, onChange, onUseLocation, { dialog = "" })
+        "method" -> ChoiceDialog(
+            p, MIcon.TUNE, "Calculation method", "Pakistan usually follows Karachi. The angle is how far the sun is below the horizon at Fajr and Isha.",
+            Method.entries.map { it.label to angles(it) }, s.method.ordinal, { onChange(s.copy(method = Method.entries[it])) }, { dialog = "" },
+        )
+        "lat" -> ChoiceDialog(
+            p, MIcon.EXPLORE, "Far north and south",
+            "Where the sun does not sink far enough in summer, Fajr and Isha are kept within a share of the night. Other places are not changed.",
+            HIGH_LAT, s.highLat.coerceIn(0, 3), { onChange(s.copy(highLat = it)) }, { dialog = "" },
+        )
+        "asr" -> ChoiceDialog(
+            p, MIcon.WB_TWILIGHT, "Asr", "When the afternoon prayer begins.",
+            listOf("Hanafi" to "Shadow twice the object's length", "Shafi'i, Maliki, Hanbali" to "Shadow once the object's length"),
+            if (s.hanafi) 0 else 1, { onChange(s.copy(hanafi = it == 0)) }, { dialog = "" },
+        )
+    }
+}
+
+private val LEADS = listOf(0, 5, 10, 15)
+private fun leadLabel(m: Int) = if (m == 0) "At the time" else "$m min before"
+
+@Composable
+private fun reminderSummary(): String {
+    if (!pref("settings", "remind", false)) return "Off"
+    val azaan = PrayerAlerts.hasAzaan(LocalContext.current)
+    val mode = Prefs.int("settings", "remindMode", 2).let { if (it == 0 && !azaan) 2 else it }
+    return "On · ${listOf("azaan", "vibrate", "silent")[mode.coerceIn(0, 2)]} · ${leadLabel(Prefs.int("settings", "remindLead", 0)).replaceFirstChar { it.lowercase() }}"
+}
+
+/** A notification at each prayer time: silent, with a vibration, or with the azaan (once its recording is in the app). Sunrise is off until you turn it on. */
+@Composable
+private fun RemindersSettings(p: Pal) {
+    val context = LocalContext.current
+    val on = pref("settings", "remind", false)
+    var dialog by remember { mutableStateOf("") }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) { Prefs.setBool("settings", "remind", true); PrayerAlerts.reschedule(context) }
+    }
+    JoinedGroup(p) {
+        SToggle(p, MIcon.MOSQUE, 0, 2, "Remind me at prayer time", "A notification on your phone. Nothing leaves it.", on) { want ->
+            if (want && android.os.Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else { Prefs.setBool("settings", "remind", want); PrayerAlerts.reschedule(context) }
+        }
+    }
+    if (on) {
+        val azaan = PrayerAlerts.hasAzaan(context)
+        val modes = if (azaan) listOf(0, 1, 2) else listOf(1, 2)
+        val mode = PrayerAlerts.mode(context)
+        Section("Alert", p)
+        JoinedGroup(p) {
+            SRow(p, MIcon.TUNE, 1, 2, "Alert with", listOf("Azaan", "Vibrate", "Silent")[mode], { dialog = "mode" }) { Chevron(p) }
+            SRow(p, MIcon.BEDTIME, 2, 2, "Remind me", leadLabel(Prefs.int("settings", "remindLead", 0)), { dialog = "lead" }) { Chevron(p) }
+        }
+        Section("Times", p)
+        JoinedGroup(p) {
+            ALERT_TIMES.forEachIndexed { i, name ->
+                val icon = when (name) { "Fajr", "Sunrise" -> MIcon.WB_TWILIGHT; "Maghrib", "Isha" -> MIcon.BEDTIME; else -> MIcon.MOSQUE }
+                SToggle(p, icon, i, 0, name, if (name == "Sunrise") "Off until you turn it on" else null, pref("settings", "rm_$name", name != "Sunrise")) {
+                    Prefs.setBool("settings", "rm_$name", it); PrayerAlerts.reschedule(context)
+                }
+            }
+        }
+        Txt("Your phone's silent and do-not-disturb modes still apply. If reminders arrive late, allow the app to run without battery limits.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, top = 14.dp))
+        when (dialog) {
+            "mode" -> ChoiceDialog(
+                p, MIcon.TUNE, "Alert with", "How a reminder tells you.",
+                modes.map { m -> listOf("Azaan" to "The azaan sounds with the notification", "Vibrate" to "Vibrates, no sound", "Silent" to "A notification only, no sound or vibration")[m] },
+                modes.indexOf(mode).coerceAtLeast(0), { Prefs.setInt("settings", "remindMode", modes[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
+            )
+            "lead" -> ChoiceDialog(
+                p, MIcon.BEDTIME, "Remind me", "How long before the time.",
+                LEADS.map { leadLabel(it) to null }, LEADS.indexOf(Prefs.int("settings", "remindLead", 0)).coerceAtLeast(0),
+                { Prefs.setInt("settings", "remindLead", LEADS[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
+            )
+        }
+    }
+}
+
+private val HIGH_LAT = listOf<Pair<String, String?>>(
+    "Off" to "The times are used as worked out",
+    "Middle of the night" to "Fajr and Isha no more than half the night from sunrise and sunset",
+    "One seventh of the night" to "Fajr and Isha no more than a seventh of the night away",
+    "By the angle" to "A share of the night in proportion to the method's angle",
+)
+
+private fun adjustSummary(s: Settings): String {
+    val all = listOf("Fajr" to s.fajrAdj, "Dhuhr" to s.dhuhrAdj, "Asr" to s.asrAdj, "Maghrib" to s.maghribAdj, "Isha" to s.ishaAdj).filter { it.second != 0 }
+    return if (all.isEmpty()) "No changes" else all.joinToString(" · ") { "${it.first} ${if (it.second > 0) "+" else ""}${it.second}" }
+}
+
+/** A minute or more added to a prayer's time, or taken off it, to match the mosque you pray at. */
+@Composable
+private fun AdjustSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
+    Txt("Move a time by whole minutes to match your mosque. Sunrise is not moved.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    fun v(m: Int) = (if (m > 0) "+" else "") + "$m min"
+    fun step(m: Int, d: Int) = (m + d).coerceIn(-30, 30)
+    JoinedGroup(p) {
+        SStepper(p, MIcon.WB_TWILIGHT, 0, 0, "Fajr", null, v(s.fajrAdj), { onChange(s.copy(fajrAdj = step(s.fajrAdj, -1))) }, { onChange(s.copy(fajrAdj = step(s.fajrAdj, 1))) })
+        SStepper(p, MIcon.WB_TWILIGHT, 1, 0, "Dhuhr", null, v(s.dhuhrAdj), { onChange(s.copy(dhuhrAdj = step(s.dhuhrAdj, -1))) }, { onChange(s.copy(dhuhrAdj = step(s.dhuhrAdj, 1))) })
+        SStepper(p, MIcon.WB_TWILIGHT, 2, 0, "Asr", null, v(s.asrAdj), { onChange(s.copy(asrAdj = step(s.asrAdj, -1))) }, { onChange(s.copy(asrAdj = step(s.asrAdj, 1))) })
+        SStepper(p, MIcon.BEDTIME, 3, 0, "Maghrib", null, v(s.maghribAdj), { onChange(s.copy(maghribAdj = step(s.maghribAdj, -1))) }, { onChange(s.copy(maghribAdj = step(s.maghribAdj, 1))) })
+        SStepper(p, MIcon.BEDTIME, 4, 0, "Isha", null, v(s.ishaAdj), { onChange(s.copy(ishaAdj = step(s.ishaAdj, -1))) }, { onChange(s.copy(ishaAdj = step(s.ishaAdj, 1))) })
+    }
+}
+
+private fun angles(m: Method): String {
+    fun d(v: Double) = if (v % 1.0 == 0.0) v.toInt().toString() else v.toString()
+    return "Fajr ${d(m.fajr)}°, " + if (m.ishaMinutesAfterMaghrib > 0) "Isha ${m.ishaMinutesAfterMaghrib} min after Maghrib" else "Isha ${d(m.isha)}°"
 }
 
 @Composable
@@ -436,32 +573,6 @@ private fun CardsSettings(p: Pal) {
         SToggle(p, MIcon.ARTICLE, 5, 2, "Hadith of the day", "Opens the hadith", pref("settings", "cardHadith", true)) { Prefs.setBool("settings", "cardHadith", it) }
         SToggle(p, MIcon.BEDTIME, 1, 2, "Fasting reminders", "Mondays and Thursdays, white days", pref("settings", "cardFast", true)) { Prefs.setBool("settings", "cardFast", it) }
         SToggle(p, MIcon.MOSQUE, 0, 2, "Friday card", "Surah Al-Kahf and salawat", pref("settings", "cardFriday", true)) { Prefs.setBool("settings", "cardFriday", it) }
-    }
-}
-
-@Composable
-private fun CitySettings(p: Pal, s: Settings, message: String?, locationOff: Boolean, onChange: (Settings) -> Unit, onUseLocation: () -> Unit) {
-    JoinedGroup(p) {
-        SRow(p, MIcon.EXPLORE, 2, 0, "Use my location", message ?: if (locationOff) "Asks to allow approximate location" else "The city is set from where you are", onUseLocation) { Pill(p, "Use") }
-    }
-    Section("Cities", p)
-    JoinedGroup(p) {
-        Cities.all.forEachIndexed { i, c ->
-            SRow(p, null, i, 0, c.name, null, { onChange(s.copy(placeName = c.name, lat = c.lat, lng = c.lng)) }) {
-                if (c.name == s.placeName) Txt("Selected", 14, 600, Color(p.pri))
-            }
-        }
-    }
-}
-
-@Composable
-private fun MethodSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
-    JoinedGroup(p) {
-        Method.entries.forEachIndexed { i, m ->
-            SRow(p, null, i, 0, m.label, null, { onChange(s.copy(method = m)) }) {
-                if (m == s.method) Txt("Selected", 14, 600, Color(p.pri))
-            }
-        }
     }
 }
 
@@ -519,13 +630,13 @@ private fun HadithSettings(p: Pal) {
     }
     Section("Saved", p)
     JoinedGroup(p) {
-        SRow(p, MIcon.CLOSE, 0, 1, if (confirm == "last") "Tap again to clear" else "Clear continue reading", "Removes the Continue card", {
-            if (confirm == "last") { hp.edit().remove("last").apply(); confirm = "" } else confirm = "last"
-        })
+        SRow(p, MIcon.CLOSE, 0, 1, "Clear continue reading", "Removes the Continue card", { confirm = "last" })
+        SRow(p, MIcon.BOOKMARK, 2, 1, "Clear saved hadith", "${hp.getStringSet("bm", emptySet())?.size ?: 0} saved", { confirm = "bm" })
+    }
+    if (confirm == "last") ConfirmDialog(p, MIcon.CLOSE, "Clear continue reading?", "The Continue card on the Hadith page will be removed.", "Clear", { hp.edit().remove("last").apply() }, { confirm = "" })
+    if (confirm == "bm") {
         val n = hp.getStringSet("bm", emptySet())?.size ?: 0
-        SRow(p, MIcon.BOOKMARK, 2, 1, if (confirm == "bm") "Tap again to clear" else "Clear saved hadith", "$n saved", {
-            if (confirm == "bm") { hp.edit().remove("bm").apply(); confirm = "" } else confirm = "bm"
-        })
+        ConfirmDialog(p, MIcon.BOOKMARK, "Clear saved hadith?", "$n saved hadith will be removed from this phone. This cannot be undone.", "Clear", { hp.edit().remove("bm").apply() }, { confirm = "" })
     }
 }
 
@@ -542,27 +653,99 @@ private fun DuaSettings(p: Pal) {
     }
     Section("Saved", p)
     JoinedGroup(p) {
+        SRow(p, MIcon.BOOKMARK, 2, 1, "Clear saved duas", "${dp.getStringSet("bm", emptySet())?.size ?: 0} saved", { confirm = true })
+    }
+    if (confirm) {
         val n = dp.getStringSet("bm", emptySet())?.size ?: 0
-        SRow(p, MIcon.BOOKMARK, 2, 1, if (confirm) "Tap again to clear" else "Clear saved duas", "$n saved", {
-            if (confirm) { dp.edit().remove("bm").apply(); confirm = false } else confirm = true
-        })
+        ConfirmDialog(p, MIcon.BOOKMARK, "Clear saved duas?", "$n saved duas will be removed from this phone. This cannot be undone.", "Clear", { dp.edit().remove("bm").apply() }, { confirm = false })
     }
 }
 
 @Composable
 private fun ColourSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
+    var dialog by remember { mutableStateOf(false) }
     JoinedGroup(p) {
         SChoice(p, MIcon.WB_TWILIGHT, 0, 1, "Colours", "Follow the sky, or the phone's light and dark", listOf("Follow the sky", "Phone"), if (s.followSky) 0 else 1) { onChange(s.copy(followSky = it == 0)) }
-        SChoice(p, MIcon.CLOUD, 1, 1, "Sky animation", "The moving landscape on the Namaz page", listOf("Full", "Battery saver", "Still"), Prefs.int("settings", "sky", 0)) { Prefs.setInt("settings", "sky", it) }
+        SRow(p, MIcon.CLOUD, 1, 1, "Sky animation", listOf("Full", "Battery saver", "Still")[Prefs.int("settings", "sky", 0).coerceIn(0, 2)], { dialog = true }) { Chevron(p) }
     }
+    if (dialog) ChoiceDialog(
+        p, MIcon.CLOUD, "Sky animation", "The moving landscape on the Namaz page.",
+        listOf("Full" to "Smooth, uses the most battery", "Battery saver" to "About 9 frames a second", "Still" to "A new picture each minute"),
+        Prefs.int("settings", "sky", 0).coerceIn(0, 2), { Prefs.setInt("settings", "sky", it) }, { dialog = false },
+    )
 }
 
+/** Every text, font and picture the app uses, who made it, and whether its licence has been confirmed. Not confirmed is said plainly. */
 @Composable
-private fun AboutSettings(p: Pal) {
-    Column(Modifier.padding(horizontal = 28.dp, vertical = 4.dp)) {
-        Txt(PARA1, 14, 400, Color(p.mut))
-        Box(Modifier.height(12.dp))
-        Txt(PARA2, 14, 400, Color(p.mut))
+private fun SourcesSettings(p: Pal) {
+    val open = SOURCES.count { it.state == 1 }
+    if (open > 0) Txt(
+        "$open of ${SOURCES.size} sources have no confirmed licence yet. Settle them before sharing the app.", 14, 600, Color(p.onCont),
+        Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(p.cont)).padding(horizontal = 20.dp, vertical = 16.dp),
+    )
+    JoinedGroup(p) {
+        SOURCES.forEachIndexed { i, src ->
+            SRow(p, null, i, 1, src.name, src.what + (if (src.note != null) "\n" + src.note else ""), null) { LicenceChip(p, src.state, src.licence) }
+        }
+    }
+    Txt("Religious texts have not been checked by a scholar.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, top = 14.dp))
+}
+
+/** The licence as a small pill: green-ish for confirmed, amber for not confirmed. */
+@Composable
+private fun LicenceChip(p: Pal, state: Int, text: String) {
+    val color = if (state == 1) Color(0xFFFFB74D) else Color(p.pri)
+    Txt(if (state == 1) "Not confirmed" else text, 12, 600, color, Modifier.clip(CircleShape).background(color.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 5.dp))
+}
+
+private fun openUrl(context: Context, url: String) {
+    try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
+}
+
+/** About, as Brief You's: the logo on a big cookie that turns when touched, the name and version, then the groups. Developer tools are inside it. */
+@Composable
+private fun AboutSettings(p: Pal, go: (String) -> Unit) {
+    val context = LocalContext.current
+    val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
+    val turn = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val haptic = rememberHaptics()
+    val crescent = remember { androidx.compose.ui.graphics.vector.PathParser().parsePathString(CRESCENT).toPath() }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.size(150.dp).graphicsLayer { rotationZ = turn.value }.clip(MaterialShapes.Cookie12Sided.toShape()).background(Color(p.pri))
+                .pressClick(0.95f) {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    scope.launch { turn.animateTo(turn.value + 60f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 200f)) }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.size(76.dp).graphicsLayer { rotationZ = -turn.value }) {
+                val u = size.width / 42f
+                val pivot = androidx.compose.ui.geometry.Offset(54f, 54f)
+                androidx.compose.ui.graphics.drawscope.withTransform({ scale(u, u, pivot = androidx.compose.ui.geometry.Offset.Zero); translate(-33f, -33f) }) {
+                    drawRoundRect(Color(p.cont), androidx.compose.ui.geometry.Offset(33f, 33f), androidx.compose.ui.geometry.Size(42f, 42f), androidx.compose.ui.geometry.CornerRadius(6.5f))
+                    androidx.compose.ui.graphics.drawscope.withTransform({ rotate(45f, pivot = pivot) }) {
+                        drawRoundRect(Color(p.onPri), androidx.compose.ui.geometry.Offset(33f, 33f), androidx.compose.ui.geometry.Size(42f, 42f), androidx.compose.ui.geometry.CornerRadius(6.5f))
+                    }
+                    drawCircle(Color(p.pri), 14.5f, pivot)
+                    drawPath(crescent, Color(p.onPri))
+                    drawPath(STAR, Color(0xFFFFB47E))
+                }
+            }
+        }
+        Txt("Muslim You", 34, 600, Color(p.on), Modifier.padding(top = 16.dp), TextAlign.Center, wide = true)
+        if (version != null) Txt(version, 14, 600, Color(p.onCont), Modifier.padding(top = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color(p.cont)).padding(horizontal = 14.dp, vertical = 6.dp))
+    }
+    Section("About", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.ARTICLE, 0, 1, "Source code", "github.com/Humorist2601/MuslimYou", { openUrl(context, "https://github.com/Humorist2601/MuslimYou") })
+        SRow(p, MIcon.SHIELD, 1, 1, "Sources and licences", "Texts, fonts, sky artwork", { go("sources") }) { Chevron(p) }
+        SRow(p, MIcon.FAVORITE, 2, 1, "Based on Brief You", "The design, the dialogs and the navigation bar", { openUrl(context, "https://github.com/Humorist2601/BriefYou") })
+    }
+    Section("Developer", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.SHUFFLE, 5, 1, "Developer", "Test tools for the sky, Ramadan and Friday", { go("dev") }) { Chevron(p) }
     }
 }
 

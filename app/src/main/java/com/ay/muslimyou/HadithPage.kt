@@ -229,6 +229,11 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
             .clip(RoundedCornerShape(press.corner)).background(Color(p.pri))
             .clickable(interactionSource = press.interaction, indication = null, onClick = onClick),
     ) {
+        // the book's own Arabic name, large and faint, as the card's watermark (as the Quran card has the surah's calligraphy)
+        Text(
+            ARABIC_NAMES[c.id] ?: "", Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 62.dp), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
+            style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+        )
         Column(Modifier.padding(24.dp)) {
             Txt("Continue reading", 14, 600, onPri.copy(alpha = 0.8f))
             Txt(c.name, 26, 700, onPri, Modifier.padding(top = 2.dp))

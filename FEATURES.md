@@ -85,3 +85,8 @@
 - Quran reading mode (page by page or verse by verse) is chosen in Settings; the Quran page now starts with search then the hero card, like Dua and Hadith.
 - Quran home: the reading mode switch sits under the hero card; Hadith sheet has a Settings tab; Names sheet has a text size switch; Settings title collapses into the top bar and the list fades at top and bottom.
 - Hadith: Riyad as-Salihin (1,896) and Forty Hadith Qudsi (40) added; the daily hadith from them now opens in the reader.
+- Settings dialogs (blurred background): City (about 95 cities by country, search, use my location), Calculation method with the angles, Asr, Sky animation, and confirmation before clearing saved hadith, duas or the Continue card. About page like Brief You's with the turning logo, version, source code, sources and licences, and Developer inside.
+- Settings: fine-tune each prayer by minutes, a rule for far north and south (where Fajr or Isha cannot be worked out), and Reset settings.
+- Prayer reminders: a notification at each prayer time (Fajr, Dhuhr, Asr, Maghrib, Isha, and Sunrise if you turn it on), silent or with a vibration, a few minutes before if you like; azaan to come when a recording is added. Sources and licences page lists every source with its licence or "Not confirmed".
+- Azaan for prayer reminders: one recording for the prayers and a separate one for Fajr (both CC0).
+

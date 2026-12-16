@@ -44,7 +44,12 @@ import kotlinx.coroutines.launch
  */
 private val SystemSplashIconSize = 288.dp
 private val Ease = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
-private const val CRESCENT = "M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 0 1 0 59.65,57.77Z"
+internal val STAR = run {
+    val c = Offset(60f, 49.5f)
+    val pts = (0 until 10).map { i -> val a = -Math.PI / 2 + i * Math.PI / 5; val r = if (i % 2 == 0) 3.2 else 3.2 * 0.42; Offset((c.x + r * Math.cos(a)).toFloat(), (c.y + r * Math.sin(a)).toFloat()) }
+    androidx.compose.ui.graphics.Path().apply { moveTo(pts[0].x, pts[0].y); pts.drop(1).forEach { lineTo(it.x, it.y) }; close() }
+}
+internal const val CRESCENT = "M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 0 1 0 59.65,57.77Z"
 
 @Composable
 fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
@@ -58,6 +63,8 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
     val rose = remember { Animatable(0f) }
     val disc = remember { Animatable(0f) }
     val moon = remember { Animatable(0f) }
+    val spark = remember { Animatable(0f) }
+    val twist = remember { Animatable(40f) }
     val grow = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
@@ -69,6 +76,13 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
             launch { rose.animateTo(1f, tween(250)) }
             launch { delay(450); disc.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
             launch { delay(650); moon.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
+            launch {
+                // the small star pops in beside the crescent with a little twist, then settles
+                delay(800)
+                launch { twist.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
+                spark.animateTo(1.3f, tween(120))
+                spark.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = 400f))
+            }
             delay(1000)
             grow.animateTo(1f, tween(500, easing = Ease))
         }
@@ -105,6 +119,10 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
             }
             if (content > 0f && moon.value > 0f) {
                 withTransform({ val s = 0.6f + 0.4f * moon.value.coerceAtMost(1.2f); scale(s, s, pivot = pivot) }) { drawPath(crescent, front, alpha = content * moon.value.coerceIn(0f, 1f)) }
+            }
+            if (content > 0f && spark.value > 0f) {
+                val c = Offset(60f, 49.5f)
+                withTransform({ scale(spark.value, spark.value, pivot = c); rotate(twist.value, pivot = c) }) { drawPath(STAR, Color(0xFFFFB47E), alpha = content * spark.value.coerceIn(0f, 1f)) }
             }
         }
     }

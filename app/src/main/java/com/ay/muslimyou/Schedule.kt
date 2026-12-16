@@ -27,7 +27,21 @@ data class Moment(
 
 object Schedule {
     private fun dayFor(s: Settings, date: java.time.LocalDate, zone: ZoneId) =
-        PrayerTimes.day(date, s.lat, s.lng, zone, s.method, s.hanafi)
+        PrayerTimes.day(date, s.lat, s.lng, zone, s.method, s.hanafi, s.highLat).let {
+            it.copy(
+                fajr = it.fajr.plusMinutes(s.fajrAdj.toLong()), dhuhr = it.dhuhr.plusMinutes(s.dhuhrAdj.toLong()), asr = it.asr.plusMinutes(s.asrAdj.toLong()),
+                maghrib = it.maghrib.plusMinutes(s.maghribAdj.toLong()), isha = it.isha.plusMinutes(s.ishaAdj.toLong()),
+            )
+        }
+
+    /** Every time that can have a reminder, today's and tomorrow's, in order (the five prayers and sunrise). */
+    fun alertTimes(s: Settings, now: ZonedDateTime): List<Pair<String, ZonedDateTime>> {
+        val zone = now.zone
+        return listOf(now.toLocalDate(), now.toLocalDate().plusDays(1)).flatMap { d ->
+            val x = dayFor(s, d, zone)
+            listOf("Fajr" to x.fajr, "Sunrise" to x.sunrise, "Dhuhr" to x.dhuhr, "Asr" to x.asr, "Maghrib" to x.maghrib, "Isha" to x.isha)
+        }
+    }
 
     fun moment(s: Settings, now: ZonedDateTime): Moment {
         val zone = now.zone
