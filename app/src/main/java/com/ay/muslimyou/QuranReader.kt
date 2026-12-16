@@ -176,7 +176,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
                     rememberDraggableState { dy -> if (sheet != null) follow.dragBy(dy) },
                     Orientation.Vertical,
                     onDragStarted = { if (sheet == null) { follow.snapTo(0f); sheet = SheetReq(1, null) } },
-                    onDragStopped = { v -> if (sheet != null) follow.settle(v) { sheet = null } },
+                    onDragStopped = { v -> if (sheet != null) follow.settle(v, { sheet = null }) },
                 ),
         ) {
             Box(Modifier.weight(1f).fillMaxWidth()) {

@@ -244,7 +244,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             Daily.verse(LocalContext.current, now.toLocalDate()).let { v ->
                 VerseCard(v, p) {
                     val idx = QuranData.surahs[v.surah - 1].start + v.ayah - 1
-                    QuranOpen.pendingAyah = idx; QuranOpen.pending = QuranData.pageOfAyah(idx)
+                    QuranOpen.pendingAyah = idx; QuranOpen.pendingVerse = true; QuranOpen.pending = QuranData.pageOfAyah(idx)
                 }
             }
             Box(Modifier.height(12.dp))

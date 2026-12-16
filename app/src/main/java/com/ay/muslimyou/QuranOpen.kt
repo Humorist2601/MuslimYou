@@ -13,4 +13,7 @@ object QuranOpen {
 
     /** With [pending]: the ayah to open at in verse-by-verse mode (a surah starts part way down its page). */
     var pendingAyah by mutableStateOf<Int?>(null)
+
+    /** With [pending]: open in verse-by-verse mode whatever mode is chosen (the verse of the day). */
+    var pendingVerse by mutableStateOf(false)
 }

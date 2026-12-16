@@ -145,10 +145,12 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     var verseTarget by remember { mutableStateOf<Int?>(null) }
     // a request from another page (the Friday card) to open the Quran at a page: taken once this page is the one on screen
     val pageActive = LocalPageActive.current
-    LaunchedEffect(reader) { if (reader == null) verseTarget = null }
+    // opened from the verse of the day: verse by verse whatever mode is chosen, for this reading only
+    var forceVerse by remember { mutableStateOf(false) }
+    LaunchedEffect(reader) { if (reader == null) { verseTarget = null; forceVerse = false } }
     LaunchedEffect(QuranOpen.pending, pageActive) {
         val pg = QuranOpen.pending
-        if (pg != null && embedded && pageActive) { verseTarget = QuranOpen.pendingAyah; QuranOpen.pendingAyah = null; QuranOpen.pending = null; reader = pg }
+        if (pg != null && embedded && pageActive) { verseTarget = QuranOpen.pendingAyah; forceVerse = QuranOpen.pendingVerse; QuranOpen.pendingAyah = null; QuranOpen.pendingVerse = false; QuranOpen.pending = null; reader = pg }
     }
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
     // page by page (the Mushaf) or verse by verse; chosen on the home, remembered
@@ -277,7 +279,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                     }
                 },
             ) {
-                if (verseMode) {
+                if (verseMode || forceVerse) {
                     // opens at the ayah you stopped on when that is on the page asked for, else at the page's first ayah
                     val startAyah = remember {
                         val pg = reader ?: 0
