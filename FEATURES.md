@@ -69,3 +69,5 @@
 - Namaz page: a fasting reminder card (Monday and Thursday, white days); Quran page: swipe row of tiles (Al-Kahf on Fridays, Ayat al-Kursi after prayer, Al-Mulk, As-Sajdah and Baqarah 285-286 at night); Settings can show each of them
 
 - Quran: a Page by page / Verse by verse switch on the Quran home. Verse by verse reads one ayah a card (Arabic, Urdu, English) like the dua reader, with Ibn Kathir tafseer in Urdu and English in a sheet, a go-to list of ayahs and surahs, and Save, Copy and Share.
+
+- Switches are in the page's colours instead of Android's purple; a long press on a top bar glides smoothly to the top; tapping the bottom-bar icon of the page you are on does the same

@@ -84,14 +84,14 @@ private val APP_ITEMS = BAR_TABS.map { BarItem(it.label, it.mIcon) }
 
 @Composable
 fun FloatingBar(p: Pal, pagerState: PagerState, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) =
-    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier)
+    PillBar(p, APP_ITEMS, pagerState.currentPage, pagerState, onSelect, modifier, onReselect = { ToTop.ask(it) })
 
 /**
  * The bar itself, for any set of places. With a [pagerState] the pill also follows the pages while they are swiped; without one (the
  * Quran sheet's bar) the pill only moves by tap or drag, and [chosen] is the place showing.
  */
 @Composable
-fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, container: Boolean = true) {
+fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, container: Boolean = true, onReselect: (Int) -> Unit = {}) {
     val view = LocalView.current
     val count = items.size
     val selected = chosen.coerceIn(0, count - 1)
@@ -100,6 +100,7 @@ fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, 
     val scope = rememberCoroutineScope()
     val currentSelected by rememberUpdatedState(selected)
     val currentOnSelect by rememberUpdatedState(onSelect)
+    val currentOnReselect by rememberUpdatedState(onReselect)
     var dragging by remember { mutableStateOf(false) }
     // a page chosen on the bar (a tap, or a drag let go) moves the pill by itself and the pages then slide to it; only a swipe of the pages drives the pill
     var chosenOnBar by remember { mutableStateOf(false) }
@@ -190,7 +191,7 @@ fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, 
                     if (finished && target != current) {
                         chosenOnBar = true
                         currentOnSelect(target)
-                    }
+                    } else if (finished && target == current) currentOnReselect(target)
                 }
             },
     ) {

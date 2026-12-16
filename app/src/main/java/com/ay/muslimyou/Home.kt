@@ -116,6 +116,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     val context = LocalContext.current
     val scroll = rememberScrollState()
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 0) scroll.smoothToTop() }
     val statusTop = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
     // How far the page has scrolled, 0 to 1: the big countdown fades up and a compact header takes over.
     val collapsePx = with(LocalDensity.current) { 170.dp.toPx() }
@@ -254,7 +255,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     }
     // The compact header's background appears as the page scrolls; the countdown itself morphs into it.
     if (ff > 0f) {
-        Box(Modifier.fillMaxWidth().height(statusTop + 60.dp).graphicsLayer { alpha = ff }.background(Color(p.bg)).longPressToTop { homeScope.launch { scroll.animateScrollTo(0) } })
+        Box(Modifier.fillMaxWidth().height(statusTop + 60.dp).graphicsLayer { alpha = ff }.background(Color(p.bg)).longPressToTop { homeScope.launch { scroll.smoothToTop() } })
     }
     val left = Schedule.minutesLeft(now, m.nextAt)
     val chip = m.makruhUntil?.let { "Makruh time until ${it.format(clock)}" }

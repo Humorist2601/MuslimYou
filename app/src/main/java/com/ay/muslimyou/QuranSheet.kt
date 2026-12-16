@@ -307,16 +307,12 @@ private fun Group(title: String, p: Pal, content: @Composable ColumnScope.() -> 
 @Composable
 private fun SwitchRow(title: String, sub: String?, checked: Boolean, p: Pal, onChange: (Boolean) -> Unit) {
     val on = Color(p.on)
-    val track by animateColorAsState(if (checked) Color(p.pri) else on.copy(alpha = 0.2f), tween(200), label = "track")
-    val knob by animateDpAsState(if (checked) 22.dp else 2.dp, tween(200), label = "knob")
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
             Txt(title, 15, 600, on)
             if (sub != null) Txt(sub, 12, 500, Color(p.mut), Modifier.padding(top = 2.dp))
         }
-        Box(Modifier.width(48.dp).height(28.dp).clip(CircleShape).background(track)) {
-            Box(Modifier.offset(x = knob, y = 2.dp).size(24.dp).clip(CircleShape).background(if (checked) Color(p.onPri) else Color.White.copy(alpha = 0.92f)))
-        }
+        AppSwitch(p, checked)
     }
 }
 

@@ -189,14 +189,14 @@ private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, short: Boolea
                 Txt("Transliteration", 16, 600, on)
                 Txt("The dua in Latin letters, under the Arabic", 12, 500, mut)
             }
-            androidx.compose.material3.Switch(translit, onTranslit)
+            AppSwitch(p, translit)
         }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onShort(!short) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt("Hide the narration", 16, 600, on)
                 Txt("Leave out lines such as \"Jabir said:\" and show the dua itself", 12, 500, mut)
             }
-            androidx.compose.material3.Switch(short, onShort)
+            AppSwitch(p, short)
         }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

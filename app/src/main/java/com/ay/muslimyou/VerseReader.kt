@@ -382,7 +382,7 @@ private fun VerseToggle(p: Pal, title: String, note: String, value: Boolean, onC
             Txt(title, 16, 600, on)
             Txt(note, 12, 500, Color(p.mut))
         }
-        Switch(value, onChange)
+        AppSwitch(p, value)
     }
 }
 

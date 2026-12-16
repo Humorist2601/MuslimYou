@@ -132,6 +132,7 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
     LightStatusBar(bg.luminance() > 0.5f)
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 2) scroll.smoothToTop() }
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val open: (HOpen) -> Unit = { keyboard?.hide(); focus.clearFocus(); onOpen(it) }
@@ -153,7 +154,7 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                Modifier.fillMaxWidth().zIndex(1f).longPressToTop { scope.launch { scroll.animateScrollTo(0) } }
+                Modifier.fillMaxWidth().zIndex(1f).longPressToTop { scope.launch { scroll.smoothToTop() } }
                     .drawBehind {
                         val fade = 28.dp.toPx()
                         translate(top = size.height) { drawRect(edgeFadeBrush(bg, solidAtBottom = false, height = fade), size = Size(size.width, fade)) }

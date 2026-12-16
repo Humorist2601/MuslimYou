@@ -150,7 +150,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
         (if (urdu) "Tafseer Ibn Kathir (Urdu)" else "Tafsir Ibn Kathir (abridged)") + "\n\n" + (text ?: "")
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().longPressToTop { tafScope.launch { listState.animateScrollToItem(0) } }.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().longPressToTop { tafScope.launch { listState.smoothToTop() } }.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                     contentAlignment = Alignment.Center,
@@ -341,7 +341,7 @@ private fun TafsirSettings(
             Txt("Show the ayah above", 16, 600, on)
             Txt("The Arabic of the ayah at the top of the page", 12, 500, mut)
         }
-        Switch(showAyah, onShowAyah)
+        AppSwitch(p, showAyah)
     }
     Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {

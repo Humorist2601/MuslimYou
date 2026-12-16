@@ -339,10 +339,11 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
     LightStatusBar(bg.luminance() > 0.5f)
     val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 1) homeList.smoothToTop() }
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                Modifier.fillMaxWidth().zIndex(1f).longPressToTop { homeScope.launch { homeList.animateScrollToItem(0) } }
+                Modifier.fillMaxWidth().zIndex(1f).longPressToTop { homeScope.launch { homeList.smoothToTop() } }
                     .drawBehind {
                         // the list fades in under the header (Brief You: 28 dp S-curve), drawn over the list
                         val fade = 28.dp.toPx()
