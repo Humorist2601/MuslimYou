@@ -98,6 +98,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
+import java.time.Duration
+import java.time.ZonedDateTime
 import java.time.LocalDateTime
 
 internal fun quranPrefs(c: Context) = c.getSharedPreferences("quran", Context.MODE_PRIVATE)
@@ -144,6 +146,8 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
         if (pg != null && embedded && pageActive) { QuranOpen.pending = null; reader = pg }
     }
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
+    // page by page (the Mushaf) or verse by verse; chosen on the home, remembered
+    var verseMode by remember { mutableStateOf(quranPrefs(context).getBoolean("verseMode", false)) }
     val p = remember(base, theme) { quranPal(base, theme) }
     // where you stopped, kept live: the reader reports each page as it settles, so the home's hero card is already right while the reader is
     // still closing (read from the saved page only after the reader had gone, the old verse showed for a moment)
@@ -249,7 +253,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                     if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
-            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader, lastPage, recentTick)
+            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, reader, lastPage, recentTick, verseMode) { verseMode = it; quranPrefs(context).edit().putBoolean("verseMode", it).apply() }
         }
         if (reader != null) {
             // the screen you leave: shrinks to 90%, slides right from the left edge, follows the finger; after you let go it grows back
@@ -267,7 +271,23 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                         shape = RoundedCornerShape(cornerDp); clip = true
                     }
                 },
-            ) { QuranReader(p, startPage = reader ?: 0, onTheme = { theme = it }, onPage = { lastPage = it }) }
+            ) {
+                if (verseMode) {
+                    // opens at the ayah you stopped on when that is on the page asked for, else at the page's first ayah
+                    val startAyah = remember {
+                        val pg = reader ?: 0
+                        val saved = quranPrefs(context).getInt("verse", -1)
+                        if (!QuranData.isLoaded) QuranData.load(context)
+                        if (pg == 0) (if (saved >= 0) saved else QuranData.firstAyahOfPage(quranPrefs(context).getInt("page", 1)))
+                        else if (saved >= 0 && QuranData.pageOfAyah(saved) == pg) saved else QuranData.firstAyahOfPage(pg)
+                    }
+                    VerseReader(p, startAyah) { ay ->
+                        val pg = QuranData.pageOfAyah(ay)
+                        quranPrefs(context).edit().putInt("verse", ay).putInt("page", pg).apply()
+                        lastPage = pg
+                    }
+                } else QuranReader(p, startPage = reader ?: 0, onTheme = { theme = it }, onPage = { lastPage = it })
+            }
         }
     }
 }
@@ -275,6 +295,8 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
 private class Goto(val title: String, val sub: String, val page: Int)
 
 /** What a typed destination means: "2:255", "page 50", a surah's number or part of its name. */
+private class Suggest(val label: String, val name: String, val page: Int, val glyph: Int?)
+
 private fun gotoFor(q: String): List<Goto> {
     val out = ArrayList<Goto>()
     Regex("""^(\d{1,3})\s*[:.]\s*(\d{1,3})$""").find(q)?.let { m ->
@@ -299,7 +321,7 @@ private fun gotoFor(q: String): List<Goto> {
 private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
 @Composable
-private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, readerOpen: Int?, lastPage: Int, recentTick: Int) {
+private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, readerOpen: Int?, lastPage: Int, recentTick: Int, verseMode: Boolean, onMode: (Boolean) -> Unit) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(QuranData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -352,11 +374,25 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 }
             }
             val info = QuranData.pageInfo(last)
-            val now = remember { LocalDateTime.now() }
-            // two quiet suggestions that depend on the day and the hour
+            // quiet suggestions that depend on the day and the hour; worked out again each time this page comes back on screen
+            val pageActive = LocalPageActive.current
+            val now = remember(pageActive, readerOpen) { LocalDateTime.now() }
+            val afterPrayer = remember(pageActive, readerOpen) {
+                FastTest.afterPrayer || run {
+                    val zn = ZonedDateTime.now()
+                    val m = Schedule.moment(SettingsStore.load(context), zn)
+                    Prayer.entries.any { pr -> val t = m.at(pr); !t.isAfter(zn) && Duration.between(t, zn).toMinutes() < 30 }
+                }
+            }
             val suggestions = buildList {
-                if (now.dayOfWeek == DayOfWeek.FRIDAY) add("Al-Kahf" to 17)
-                if (now.hour >= 20 || now.hour < 4) add("Al-Mulk" to 66)
+                fun ayah(name: String, label: String, s: Int, a: Int) = Suggest(label, name, QuranData.pageOfAyah(QuranData.surahs[s - 1].start + a - 1), null)
+                if (FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY) add(Suggest("Friday", "Al-Kahf", QuranData.surahs[17].page, QuranData.surahs[17].glyph))
+                if (afterPrayer) add(ayah("Ayat al-Kursi", "After prayer", 2, 255))
+                if (FastTest.night || now.hour >= 20 || now.hour < 4) {
+                    add(Suggest("Before sleep", "Al-Mulk", QuranData.surahs[66].page, QuranData.surahs[66].glyph))
+                    add(Suggest("Before sleep", "As-Sajdah", QuranData.surahs[31].page, QuranData.surahs[31].glyph))
+                    add(ayah("Baqarah 285-286", "At night", 2, 285))
+                }
             }
 
             val showHome = q.isEmpty()
@@ -366,25 +402,40 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                         (goto.firstOrNull()?.page ?: found.singleOrNull()?.let { QuranData.surahs[it].page })?.let(onOpen)
                     }
                 }
+                item(key = "mode") {
+                    Reveal(showHome) {
+                        Row(
+                            Modifier.padding(horizontal = 20.dp, vertical = 10.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(4.dp),
+                        ) {
+                            listOf("Page by page", "Verse by verse").forEachIndexed { i, label ->
+                                val sel = (i == 1) == verseMode
+                                Box(
+                                    Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (sel) Color(p.pri) else Color.Transparent)
+                                        .clickable { onMode(i == 1) }.padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
+                            }
+                        }
+                    }
+                }
                 // the home sections fold away while you type, and unfold when the box is empty again
                 item(key = "hero") { Reveal(showHome) { HeroCard(p, last, info.first, info.second, onOpen) } }
                 item(key = "paramap") { Reveal(showHome) { ParaMap(p, on, info.second, onOpen) } }
                 item(key = "suggest") {
                     Reveal(showHome && suggestions.isNotEmpty()) {
-                        Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            suggestions.forEach { (name, idx) ->
-                                val day = if (name == "Al-Kahf") "Friday" else "Tonight"
+                        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(suggestions) { sg ->
                                 Row(
-                                    Modifier.weight(1f).clip(RoundedCornerShape(24.dp)).background(Color(p.cont))
-                                        .clickable { onOpen(QuranData.surahs[idx].page) }.padding(horizontal = 16.dp, vertical = 14.dp),
+                                    Modifier.width(if (sg.glyph != null) 168.dp else 160.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.cont))
+                                        .clickable { onOpen(sg.page) }.padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
-                                        Txt(day, 12, 500, Color(p.onCont).copy(alpha = 0.75f))
-                                        Txt(name, 15, 700, Color(p.onCont))
+                                        Txt(sg.label, 12, 500, Color(p.onCont).copy(alpha = 0.75f))
+                                        Txt(sg.name, 15, 700, Color(p.onCont))
                                     }
-                                    Text(
-                                        String(intArrayOf(QuranData.surahs[idx].glyph, 0xE903), 0, 2),
+                                    if (sg.glyph != null) Text(
+                                        String(intArrayOf(sg.glyph, 0xE903), 0, 2),
                                         style = TextStyle(color = Color(p.onCont), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
                                     )
                                 }

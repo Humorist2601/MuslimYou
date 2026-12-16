@@ -12,6 +12,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -112,7 +113,20 @@ private class DuaOpen(val list: List<Dua>, val title: String, val start: Int)
 @Composable
 private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) -> Unit) {
     var chosen by remember { mutableStateOf(if (o.start >= 0) o.start else null) }
-    val c = chosen
+    val spec = tween<androidx.compose.ui.unit.IntOffset>(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    androidx.compose.animation.AnimatedContent(
+        targetState = chosen,
+        transitionSpec = {
+            if (targetState != null) {
+                (androidx.compose.animation.slideInHorizontally(spec) { it / 3 } + androidx.compose.animation.fadeIn(tween(280))) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally(spec) { -it / 6 } + androidx.compose.animation.fadeOut(tween(200)))
+            } else {
+                (androidx.compose.animation.slideInHorizontally(spec) { -it / 6 } + androidx.compose.animation.fadeIn(tween(280))) togetherWith
+                    (androidx.compose.animation.slideOutHorizontally(spec) { it / 3 } + androidx.compose.animation.fadeOut(tween(200)))
+            }
+        },
+        label = "duaListToReader",
+    ) { c ->
     if (c == null) {
         val context = LocalContext.current
         val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -120,7 +134,7 @@ private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) 
         Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                    Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                     contentAlignment = Alignment.Center,
                 ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(Color(p.on)) } }
             }
@@ -129,6 +143,7 @@ private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) 
     } else {
         androidx.activity.compose.BackHandler { chosen = null }
         DuaReader(p, o.list, o.title, c, onSwitch)
+    }
     }
 }
 
@@ -350,7 +365,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
@@ -358,7 +373,10 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                 Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth((pager.currentPage + 1f) / list.size.coerceAtLeast(1)).height(3.dp).clip(CircleShape).background(Color(p.pri)))
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i ->
                 val d = list[i]
                 DuaCard(p, d, translit, arSize, short, d.number in saved, onSave = { saved = toggleSaved(context, d.number) })
@@ -446,7 +464,7 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, short: Boole
             .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
     ) {
         Txt(d.title, 21, 700, on)
-        if (d.names.isNotEmpty()) Txt(d.chapter, 13, 500, mut, Modifier.padding(top = 2.dp))
+        if (d.title != d.chapter) Txt(d.chapter, 13, 500, mut, Modifier.padding(top = 2.dp))
         Text(
             if (short) d.arabicShort else d.arabic, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
             style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),

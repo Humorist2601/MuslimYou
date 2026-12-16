@@ -122,7 +122,7 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
@@ -143,32 +143,26 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
             }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
-                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp)
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
                     .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // read from right to left like the Arabic: the next name is to the left, so Next sits on the left
                 DuaRound(p, null, "Next name", pager.currentPage < list.size - 1, true, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
-                DuaRound(p, MIcon.SHUFFLE, "A random name", true, false) { scope.launch { pager.animateScrollToPage(list.indices.filter { it != pager.currentPage }.random()) } }
-                DuaRound(p, MIcon.SHUFFLE, "A random name", list.size > 1, false) {
-                    var r = pager.currentPage
-                    while (r == pager.currentPage) r = kotlin.random.Random.nextInt(list.size)
-                    scope.launch { pager.animateScrollToPage(r) }
-                }
                 // a random name: a quick way to browse
                 Row(
-                    Modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
                         .semantics { contentDescription = "Go to a random name" }
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             var r = pager.currentPage
                             while (list.size > 1 && r == pager.currentPage) r = kotlin.random.Random.nextInt(list.size)
                             scope.launch { pager.animateScrollToPage(r) }
-                        }.padding(horizontal = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        },
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
                 ) {
-                    Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SHUFFLE, on) }
-                    Txt("Random", 15, 700, on)
+                    Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.SHUFFLE, on) }
+                    Txt("Random", 13, 700, on, Modifier.padding(start = 5.dp))
                 }
                 DuaRound(p, null, "Previous name", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "All the names", true, false) { sheet = true }

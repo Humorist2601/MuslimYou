@@ -10,7 +10,9 @@ class DuaBlock(val kind: Char, val text: String)
 class Dua(val number: String, val chapter: String, val arabic: String, val blocks: List<DuaBlock>, val reference: String, val group: String) {
     /** The names people know it by (Ayatul Kursi, Dua-e-Istikhara...), first one shown; empty for most. See DuaData.NAMES. */
     var names: List<String> = emptyList(); internal set
-    val title: String get() = names.firstOrNull() ?: chapter
+    /** Set for the duas of a chapter that holds several (the 25 of "In the morning and evening"): the first words of the dua, so each has its own title. */
+    var distinct: String? = null; internal set
+    val title: String get() = names.firstOrNull() ?: distinct ?: chapter
     /** The Arabic without the narrator's introduction ("Jabir said: ...") when the dua itself is quoted after it; else unchanged. */
     val arabicShort: String by lazy { DuaData.trimArabic(arabic) }
     /** The transliteration and English without lines such as "The Prophet (ﷺ) used to say:"; never empty. */
@@ -85,7 +87,29 @@ object DuaData {
      * Which duas sit under each situation was chosen from the chapter titles (by Hisn number), not by a scholar: see HANDOVER.md.
      * A number the dataset lacks is skipped, so the counts shown are always what is really there.
      */
+    /** The first words of the English of a dua, ended at a word, for a title of its own. */
+    private fun gist(d: Dua): String {
+        var t = d.blocksShort.firstOrNull { it.kind == 'e' }?.text ?: d.english
+        t = t.replace(Regex("""\s+"""), " ").trim().trimStart('"', '\u201C', '\'', '(', '[', ' ').replace(Regex("""^\[?\d+\]?\s*"""), "")
+        val end = t.indexOfFirst { it == '.' || it == '!' || it == '?' || it == ':' }.let { if (it in 12..60) it else -1 }
+        if (end > 0) return t.substring(0, end).trim()
+        if (t.length <= 52) return t.trimEnd(',', ';', ' ')
+        val cut = t.lastIndexOf(' ', 52).let { if (it < 20) 52 else it }
+        return t.substring(0, cut).trimEnd(',', ';', ' ', '-') + "\u2026"
+    }
+
     private fun build(gs: List<DuaGroup>) {
+        // a chapter with several duas has one title for all of them: give each its own, from its first words
+        for (g in gs) for ((_, same) in g.items.groupBy { it.chapter }) {
+            if (same.size < 2) continue
+            val used = HashMap<String, Int>()
+            for (d in same) {
+                if (d.names.isNotEmpty()) continue
+                val base = gist(d).ifBlank { d.chapter }
+                val n = (used[base] ?: 0) + 1; used[base] = n
+                d.distinct = if (n == 1) base else "$base ($n)"
+            }
+        }
         fun nums(vararg n: Any): List<Dua> = n.flatMap { if (it is IntRange) it.toList() else listOf(it as Int) }.mapNotNull { byNumber[it.toString()] }
         fun g(id: String) = gs.first { it.id == id }
         situations = listOf(

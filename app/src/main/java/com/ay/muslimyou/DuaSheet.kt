@@ -106,10 +106,11 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         androidx.compose.material3.Text(
-                            d.title, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            d.title, maxLines = if (d.distinct != null) 2 else 1, overflow = TextOverflow.Ellipsis,
                             style = androidx.compose.ui.text.TextStyle(color = on, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontFamily = Sans),
                         )
-                        androidx.compose.material3.Text(
+                        // a dua with a title of its own (from its first words) needs no second line saying the same
+                        if (d.distinct == null) androidx.compose.material3.Text(
                             d.english.ifBlank { "Hisn al-Muslim ${d.number}" }, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = androidx.compose.ui.text.TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans),
                         )

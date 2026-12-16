@@ -39,7 +39,7 @@
 - Home: the countdown now waits until the sunrise pill touches it before shrinking into the header; tapping a time slides it to the left of its own row
 - App colours are worked out from the sky itself at every minute (hue and richness), so they follow the real sky from Fajr rose to noon blue-green to sunset amber to ink-blue night, instead of eight fixed sets
 - Home: in Ramadan the Fajr and Maghrib cells are renamed Sehri and Iftar, and on Fridays Dhuhr becomes Jumu'ah (with a mosque icon); each renamed cell has its own soft tint, and the countdown says Sehri ends in, Iftar in or Jumu'ah in. Settings has switches to pretend it is Ramadan or Friday
-- Home: on Fridays a green card under the prayer times shows one reminder at a time (swipe for the next; 8 reminders, and al-Kahf and al-Mulk have an Open button that opens the surah in the Quran) with the slow star pattern; the countdown uses the wide font (reminder wording needs checking)
+- Home: on Fridays a green card under the prayer times shows one reminder at a time (swipe for the next; 4 reminders, and the al-Kahf one has an Open button that opens the surah in the Quran) with the slow star pattern; the countdown uses the wide font (reminder wording needs checking)
 - Qibla button at top right opens a bottom sheet with a live compass dial, bearing and distance to the Kaaba (Qibla.kt); the Qibla tab opens it too
 - Qibla sheet redesigned: star-pattern cookie dial that calms and turns green when facing the Qibla, big degrees-to-turn, fixed height (no jump)
 - Quran tab opens a full-page reader: the 16-line IndoPak mushaf (548 pages), swiped like a book (page 1 on the right), with surah banners, a Go to sheet (surahs and paras) and the last page remembered. Needs checking against a printed mushaf
@@ -62,3 +62,7 @@
 - Reader uses the app's accent in every page colour; the page number is in the app font and the names sit clear of the first line
 
 - Dua page: Hisn al-Muslim in 13 categories with Arabic, transliteration and English; search, time-of-day card, saved duas, a tap counter, copy and share; a "How are you feeling?" row of situations (worried, afraid, in debt, unwell, doubts, forgiveness, travelling) and categories under four headings; Names of Allah (99) and of the Prophet (99, the sourced ones first); a searchable dua list with the list button on the right; an option to hide the narration lines. Categories, situations, Saved and the time-of-day card open a list of their duas first; tap one to read it, Back returns to the list
+
+- Namaz page: a fasting reminder card (Monday and Thursday, white days); Quran page: swipe row of tiles (Al-Kahf on Fridays, Ayat al-Kursi after prayer, Al-Mulk, As-Sajdah and Baqarah 285-286 at night); Settings can show each of them
+
+- Quran: a Page by page / Verse by verse switch on the Quran home. Verse by verse reads one ayah a card (Arabic, Urdu, English) like the dua reader, with Ibn Kathir tafseer in Urdu and English in a sheet, a go-to list of ayahs and surahs, and Save, Copy and Share.

@@ -118,6 +118,9 @@ object QuranData {
         return null
     }
 
+    /** The first ayah (counted from the book's start) of a page. */
+    fun firstAyahOfPage(page: Int): Int = firstAyahRow(page.coerceIn(1, PAGES))?.first?.coerceAtLeast(0) ?: 0
+
     /** The page (from 1) an ayah (counted from the book's start) is on. */
     fun pageOfAyah(ayah: Int): Int {
         var best = 1

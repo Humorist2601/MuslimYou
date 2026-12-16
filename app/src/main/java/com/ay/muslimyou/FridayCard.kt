@@ -25,23 +25,23 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
 /** [surah] is the index in QuranData.surahs of a surah the reminder can open (null for the others). */
-private class Reminder(val title: String, val note: String, val surah: Int? = null, val open: String = "")
+internal class Reminder(val title: String, val note: String, val surah: Int? = null, val open: String = "")
 
 // The wording is plain and the practices are the commonly taught Friday sunnahs; unchecked by a scholar, see HANDOVER.md.
 private val reminders = listOf(
-    Reminder("Read Surah al-Kahf today", "Read it any time on Friday.", 17, "Open"),
+    Reminder("Read Surah al-Kahf today", "A Friday habit many keep. Read it any time on Friday.", 17, "Open"),
     Reminder("Take ghusl and wear fragrance", "Before leaving for Jumu'ah."),
-    Reminder("Wear your best clothes and use miswak", "Prepare for Jumu'ah as you would for a guest."),
     Reminder("Go early to Jumu'ah", "The earlier you arrive, the greater the reward."),
     Reminder("Send salawat on the Prophet", "Often on Friday."),
-    Reminder("Listen to the khutbah in silence", "Even a whispered word can spoil its reward."),
-    Reminder("Make dua in the last hour of the day", "An hour when dua is accepted; many say the last."),
-    Reminder("Read Surah al-Mulk tonight", "A habit before sleep, any night.", 66, "Open"),
 )
 
 /** On Fridays, a card under the prayer times that shows one reminder at a time; swipe for the next. */
 @Composable
-fun FridayCard(p: Pal) {
+fun FridayCard(p: Pal) = ReminderCard(p, "Friday reminder", reminders)
+
+/** The card itself: a label, then one reminder at a time to swipe through. A reminder with a surah has an Open button. */
+@Composable
+internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>) {
     val light = Color(p.card).luminance() > 0.5f
     val bg = Color(0xFF7FE0A8).copy(alpha = if (light) 0.34f else 0.16f).compositeOver(Color(p.card))
     val accent = if (light) Color(0xFF1B7A48) else Color(0xFF7FE0A8)
@@ -49,7 +49,7 @@ fun FridayCard(p: Pal) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg)) {
         SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-            Txt("Friday reminder", 12, 500, accent, Modifier.padding(horizontal = 20.dp))
+            Txt(label, 12, 500, accent, Modifier.padding(horizontal = 20.dp))
             HorizontalPager(state, Modifier.fillMaxWidth().padding(top = 4.dp)) { i ->
                 val r = reminders[i]
                 val page = r.surah?.let { QuranData.surahs.getOrNull(it)?.page }

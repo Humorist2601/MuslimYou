@@ -36,6 +36,7 @@ import androidx.core.view.WindowCompat
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -173,6 +174,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
         Column(
             Modifier.fillMaxWidth()
                 .onGloballyPositioned { cardTop = it.boundsInRoot().top }
+                // at least as tall as the screen below the top bar, so the page can always scroll until this sheet touches the bar, however short the verse and hadith are
+                .heightIn(min = maxHeight - with(LocalDensity.current) { barBottomPx.toDp() })
                 .clip(RoundedCornerShape(topStart = cardCorner, topEnd = cardCorner)).background(Color(p.bg))
                 .padding(12.dp).navigationBarsPadding(),
         ) {
@@ -229,6 +232,11 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             if (friday) {
                 Box(Modifier.height(12.dp))
                 FridayCard(p)
+            }
+            val fasts = remember(now.toLocalDate(), now.hour / 3, s.hijriShift, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift) }
+            if (fasts.isNotEmpty()) {
+                Box(Modifier.height(12.dp))
+                key(fasts.map { it.title }) { ReminderCard(p, "Reminder", fasts) }
             }
             Box(Modifier.height(12.dp))
             VerseCard(Daily.verse(LocalContext.current, now.toLocalDate()), p)

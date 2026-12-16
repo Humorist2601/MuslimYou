@@ -86,10 +86,15 @@ fun SettingsSheet(
             Box(Modifier.height(6.dp))
             Txt("Quran: IndoPak text and 16-line page layout from the Quran Revision Companion app (MIT). Urdu translation: Junagarhi, from Tanzil (tanzil.net). Verses: English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty, Hadith Qudsi and Riyad as-Salihin. Duas: Hisn al-Muslim by Sa'id al-Qahtani, text from the Hugging Face dataset M-AI-C/hisnulmuslim (licence not yet confirmed). Fonts: Digital Khatt IndoPak, surah-name and Bismillah calligraphy, Mehr Nastaliq (licences not yet confirmed).", 13, 400, Color(p.mut))
 
-            Heading("Test Ramadan and Friday", accent)
+            Heading("Test Ramadan, Friday and reminders", accent)
             Txt("Pretend it is Ramadan to see Fajr and Maghrib renamed Sehri and Iftar, or Friday to see Dhuhr renamed Jumu'ah and the Friday card. Off again when the app restarts.", 13, 400, Color(p.mut))
             Choice("Pretend it is Ramadan", FastTest.ramadan, on, accent) { FastTest.ramadan = !FastTest.ramadan }
             Choice("Pretend it is Friday", FastTest.friday, on, accent) { FastTest.friday = !FastTest.friday }
+            Txt("Reminders: the Namaz page fasting cards, and the tiles on the Quran page.", 13, 400, Color(p.mut))
+            Choice("Show the \"sunnah fast tomorrow\" card", FastTest.fast, on, accent) { FastTest.fast = !FastTest.fast }
+            Choice("Show the white days card", FastTest.white, on, accent) { FastTest.white = !FastTest.white }
+            Choice("Quran page: night tiles (Al-Mulk, As-Sajdah, Baqarah 285-286)", FastTest.night, on, accent) { FastTest.night = !FastTest.night }
+            Choice("Quran page: Ayat al-Kursi after prayer tile", FastTest.afterPrayer, on, accent) { FastTest.afterPrayer = !FastTest.afterPrayer }
 
             Heading("Test the sky", accent)
             Txt("Shows a small bar on Home to set the time of day, play a whole day in seconds, and pick the moon. Off again when the app restarts.", 13, 400, Color(p.mut))
