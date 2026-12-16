@@ -152,11 +152,11 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().longPressToTop { tafScope.launch { listState.smoothToTop() } }.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                    Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.pressClick(0.9f) { back?.onBackPressed() },
                     contentAlignment = Alignment.Center,
                 ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
                 Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Txt("Tafseer", 17, 700, on)
+                    Txt("Tafseer", 20, 600, on)
                     Txt("${sur.en} · $rangeText", 12, 500, mut)
                 }
             }
@@ -180,7 +180,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                     }
                     if (range.last > range.first) item(key = "chip") {
                         Row(
-                            Modifier.padding(top = 12.dp).clip(RoundedCornerShape(14.dp)).background(Color(p.pri).copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 5.dp),
+                            Modifier.padding(top = 12.dp).clip(RoundedCornerShape(16.dp)).background(Color(p.pri).copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 5.dp),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Canvas(Modifier.size(16.dp)) { drawMIcon(MIcon.MENU_BOOK, Color(p.pri)) }
@@ -190,12 +190,12 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                     item(key = "source") {
                         Txt(if (urdu) "Tafseer Ibn Kathir (Urdu)" else "Tafsir Ibn Kathir (abridged)", 12, 600, mut, Modifier.padding(top = 16.dp, bottom = 6.dp))
                     }
-                    if (blocks.isEmpty()) item(key = "none") { Txt("There is no tafseer for this ayah.", 15, 500, mut, Modifier.padding(top = 24.dp)) }
+                    if (blocks.isEmpty()) item(key = "none") { Txt("There is no tafseer for this ayah.", 16, 500, mut, Modifier.padding(top = 24.dp)) }
                     items(blocks.size, key = { "b$it$lang$s$a" }) { i ->
                         val b = blocks[i]
                         when (b.kind) {
                             1 -> Text(b.text, Modifier.padding(top = 18.dp, bottom = 4.dp), style = TextStyle(color = on, fontSize = (bodySize + 2).sp, fontWeight = FontWeight.Bold, fontFamily = Sans, lineHeight = ((bodySize + 2) * 1.3f).sp))
-                            2 -> Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(p.pri).copy(alpha = 0.1f))) {
+                            2 -> Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(p.pri).copy(alpha = 0.1f))) {
                                 Box(Modifier.matchParentSizeBar(Color(p.pri)))
                                 Text(
                                     b.text, Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
@@ -216,12 +216,12 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                 Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
                 Row(
                     Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
-                        .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                        .clip(RoundedCornerShape(32.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     DuaRound(p, null, "Next explanation", canNext, true, true) { goNext() }
                     Row(
-                        Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                        Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f))
                             .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { panel = true },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
                     ) {
@@ -266,7 +266,7 @@ private fun TafsirSheet(
                     0 -> {
                         val n = QuranData.surahs[s].count
                         Column(Modifier.fillMaxSize()) {
-                            Txt("${QuranData.surahs[s].en} · $n ayahs", 15, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
+                            Txt("${QuranData.surahs[s].en} · $n ayahs", 16, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
                             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                                 androidx.compose.foundation.lazy.grid.GridCells.Adaptive(54.dp), Modifier.fillMaxSize().sheetFade(Color(p.bg)),
                                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
@@ -277,7 +277,7 @@ private fun TafsirSheet(
                                     Box(
                                         Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) Color(p.pri) else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
                                         contentAlignment = Alignment.Center,
-                                    ) { Txt("${i + 1}", 15, 600, if (here) Color(p.onPri) else on) }
+                                    ) { Txt("${i + 1}", 16, 600, if (here) Color(p.onPri) else on) }
                                 }
                             }
                         }
@@ -287,7 +287,7 @@ private fun TafsirSheet(
                             val sr = QuranData.surahs[i]
                             val here = i == s
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (here) on.copy(alpha = 0.14f) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (here) on.copy(alpha = 0.14f) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -329,8 +329,8 @@ private fun TafsirSettings(
             Txt("Text size", 16, 600, on)
             Txt("$size", 12, 500, mut)
         }
-        Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size - 2).coerceAtLeast(14)) }.padding(horizontal = 18.dp, vertical = 10.dp))
-        Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size + 2).coerceAtMost(30)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+        Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size - 2).coerceAtLeast(14)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+        Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size + 2).coerceAtMost(30)) }.padding(horizontal = 18.dp, vertical = 10.dp))
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Txt("Line spacing", 16, 600, on)

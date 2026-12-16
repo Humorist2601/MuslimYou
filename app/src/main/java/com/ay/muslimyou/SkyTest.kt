@@ -77,7 +77,7 @@ fun SkyTestBar(p: Pal, modifier: Modifier = Modifier) {
                     thumbColor = accent, activeTrackColor = accent, inactiveTrackColor = accent.copy(alpha = 0.25f),
                 ),
             )
-            Txt(SkyTest.label(), 15, 700, on)
+            Txt(SkyTest.label(), 16, 700, on)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Dawn" to 332f, "Sunrise" to 420f, "Noon" to 720f, "Sunset" to 1010f, "Night" to 1230f).forEach { (name, at) ->
@@ -88,7 +88,7 @@ fun SkyTestBar(p: Pal, modifier: Modifier = Modifier) {
                 ) { Txt(name, 12, 600, on) }
             }
         }
-        SkyDebug.error?.let { Txt(it, 11, 400, on) }
+        SkyDebug.error?.let { Txt(it, 12, 400, on) }
         Stepper(
             "A day lasts", "${SkyTest.daySeconds} s", on, accent,
             { SkyTest.daySeconds = SkyTest.lengths.getOrElse(SkyTest.lengths.indexOf(SkyTest.daySeconds) - 1) { SkyTest.lengths.first() } },

@@ -109,7 +109,7 @@ private fun StepButton(sign: String, accent: Color, color: Color, onClick: () ->
     Box(
         Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Txt(sign, 22, 700, color) }
+    ) { Txt(sign, 20, 700, color) }
 }
 
 /** The app's own switch, in the page's colours (the system one shows Android's default purple). Tapping the row around it is the caller's job. */

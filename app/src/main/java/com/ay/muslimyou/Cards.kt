@@ -100,7 +100,7 @@ fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("Verse of the day", 15, 700, on, Modifier.weight(1f))
+            Txt("Verse of the day", 16, 700, on, Modifier.weight(1f))
             val context = LocalContext.current
             ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.surah}:${v.ayah}") {
                 ShareCard.share(
@@ -115,7 +115,7 @@ fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
             Box(Modifier.height(10.dp))
             Txt(v.english, 16, 400, on, Modifier.fillMaxWidth(), TextAlign.Center)
             Box(Modifier.height(8.dp))
-            Txt("Surah ${v.surahName}, ${v.surah}:${v.ayah}", 13, 400, on.copy(alpha = 0.8f), Modifier.fillMaxWidth(), TextAlign.Center)
+            Txt("Surah ${v.surahName}, ${v.surah}:${v.ayah}", 14, 400, on.copy(alpha = 0.8f), Modifier.fillMaxWidth(), TextAlign.Center)
         }
     }
     }
@@ -132,7 +132,7 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("Hadith of the day", 15, 700, Color(p.pri), Modifier.weight(1f))
+            Txt("Hadith of the day", 16, 700, Color(p.pri), Modifier.weight(1f))
             val context = LocalContext.current
             ShareButton(Color(p.pri), "${h.arabic}\n\n${h.english}\n\n${h.source}") {
                 ShareCard.share(context, h.arabic, listOf(ShareCard.Part(h.english, false)), h.source, null)
@@ -142,9 +142,9 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
             Box(Modifier.height(8.dp))
             Arabic(h.arabic, 22, on, Modifier.fillMaxWidth())
             Box(Modifier.height(10.dp))
-            Txt(h.english, 15, 400, on, Modifier.fillMaxWidth(), TextAlign.Start)
+            Txt(h.english, 16, 400, on, Modifier.fillMaxWidth(), TextAlign.Start)
             Box(Modifier.height(8.dp))
-            Txt(h.source, 13, 400, Color(p.mut), Modifier.fillMaxWidth(), TextAlign.Center)
+            Txt(h.source, 14, 400, Color(p.mut), Modifier.fillMaxWidth(), TextAlign.Center)
         }
     }
     }

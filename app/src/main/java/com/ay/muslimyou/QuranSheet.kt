@@ -121,8 +121,8 @@ private val SHEET_ITEMS = listOf(
 
 @Composable
 private fun NumberBadge(n: Int, on: Color, lit: Color? = null, onLit: Color = Color.Unspecified) {
-    Box(Modifier.size(38.dp).clip(CircleShape).background(lit ?: on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
-        Txt("$n", 13, 700, if (lit != null) onLit else on.copy(alpha = 0.8f))
+    Box(Modifier.size(44.dp).clip(CircleShape).background(lit ?: on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
+        Txt("$n", 14, 700, if (lit != null) onLit else on.copy(alpha = 0.8f))
     }
 }
 
@@ -144,7 +144,7 @@ private fun SurahsTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
                 val s = QuranData.surahs[i]
                 val cur = i == here
                 Row(
-                    Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
+                    Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
                         .clickable { onGo(s.page) }.padding(horizontal = 10.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -178,8 +178,8 @@ private fun ParasTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
                     .clickable { onGo(para.page) }.padding(16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Txt("Para ${i + 1}", 13, 700, if (cur) Color(p.onPri) else mut, Modifier.weight(1f))
-                    Txt("page ${para.page}", 11, 500, if (cur) Color(p.onPri).copy(alpha = 0.8f) else mut)
+                    Txt("Para ${i + 1}", 14, 700, if (cur) Color(p.onPri) else mut, Modifier.weight(1f))
+                    Txt("page ${para.page}", 12, 500, if (cur) Color(p.onPri).copy(alpha = 0.8f) else mut)
                 }
                 Text(
                     para.name, Modifier.fillMaxWidth().padding(top = 8.dp), maxLines = 1,
@@ -199,7 +199,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
     if (list.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Canvas(Modifier.size(44.dp)) { drawBookmark(on.copy(alpha = 0.35f), false) }
-            Txt("Nothing saved yet", 17, 700, on, Modifier.padding(top = 14.dp))
+            Txt("Nothing saved yet", 16, 700, on, Modifier.padding(top = 14.dp))
             Txt("Touch the page number at the top of a page, or use Save in the Ayah tab, to keep your place.", 14, 500, mut, Modifier.padding(top = 6.dp), align = TextAlign.Center)
         }
         return
@@ -216,7 +216,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
                     Txt("Page $pg", 16, 700, on)
                     Txt("${QuranData.surahs[info.first].en} · para ${info.second}", 12, 500, mut)
                 }
-                Txt("Remove", 13, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onRemove(pg) }.padding(horizontal = 12.dp, vertical = 8.dp))
+                Txt("Remove", 14, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onRemove(pg) }.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
     }
@@ -251,14 +251,14 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
         }
         Group("More", p) { MoreInSettings(p, "quran", "Marks, ruled lines, translation, text size, keep the screen on") }
         Group("Translation size", p) {
-            Row(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.06f)).padding(4.dp)) {
+            Row(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.06f)).padding(4.dp)) {
                 listOf("Small", "Medium", "Large").forEachIndexed { i, label ->
                     val sel = o.trans == i
                     Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (sel) Color(p.pri) else Color.Transparent)
+                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (sel) Color(p.pri) else Color.Transparent)
                             .clickable { onOpts(o.copy(trans = i)) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Txt(label, 13, 600, if (sel) Color(p.onPri) else on) }
+                    ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
                 }
             }
         }
@@ -268,7 +268,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Txt("Clear recent pages", 15, 600, on)
+                    Txt("Clear recent pages", 16, 600, on)
                     Txt("Your place and your saved pages stay", 12, 500, mut, Modifier.padding(top = 2.dp))
                 }
             }
@@ -280,8 +280,8 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
 @Composable
 private fun Group(title: String, p: Pal, content: @Composable ColumnScope.() -> Unit) {
     Column {
-        Txt(title, 13, 600, Color(p.mut), Modifier.padding(start = 10.dp, bottom = 8.dp))
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(p.on).copy(alpha = 0.06f)), content = content)
+        Txt(title, 14, 600, Color(p.mut), Modifier.padding(start = 10.dp, bottom = 8.dp))
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(p.on).copy(alpha = 0.06f)), content = content)
     }
 }
 
@@ -290,7 +290,7 @@ private fun SwitchRow(title: String, sub: String?, checked: Boolean, p: Pal, onC
     val on = Color(p.on)
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
-            Txt(title, 15, 600, on)
+            Txt(title, 16, 600, on)
             if (sub != null) Txt(sub, 12, 500, Color(p.mut), Modifier.padding(top = 2.dp))
         }
         AppSwitch(p, checked)
@@ -305,7 +305,7 @@ private fun ActionTile(label: String, active: Boolean, p: Pal, modifier: Modifie
     val fg = if (active) Color(p.onPri) else on
     val haptic = LocalHapticFeedback.current
     Column(
-        modifier.clip(RoundedCornerShape(22.dp)).background(if (active) Color(p.pri) else on.copy(alpha = 0.07f))
+        modifier.clip(RoundedCornerShape(24.dp)).background(if (active) Color(p.pri) else on.copy(alpha = 0.07f))
             .pointerInput(onHold != null) {
                 detectTapGestures(
                     onTap = { onClick() },
@@ -326,7 +326,7 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
     val on = Color(p.on); val mut = Color(p.mut)
     if (ayah == null) {
         Column(Modifier.fillMaxSize().padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Txt("Touch an ayah", 17, 700, on)
+            Txt("Touch an ayah", 16, 700, on)
             Txt("Touch any ayah on a page to read its translation here, copy it or share it.", 14, 500, mut, Modifier.padding(top = 6.dp), align = TextAlign.Center)
         }
         return
@@ -340,8 +340,8 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
     Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Txt(QuranData.surahs[surah].en, 22, 700, on)
-                Txt("Ayah $number · page $page · para ${QuranData.paraOfPage(page)}", 13, 500, mut)
+                Txt(QuranData.surahs[surah].en, 20, 700, on)
+                Txt("Ayah $number · page $page · para ${QuranData.paraOfPage(page)}", 14, 500, mut)
             }
             Text(String(intArrayOf(QuranData.surahs[surah].glyph, 0xE903), 0, 2), style = TextStyle(color = Color(p.pri), fontSize = 26.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl))
         }
@@ -363,7 +363,7 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
             style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (tSize - 2).sp, lineHeight = ((tSize - 2) * 1.55f).sp, fontFamily = Sans),
         )
         Row(
-            Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
+            Modifier.padding(top = 18.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

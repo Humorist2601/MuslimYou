@@ -182,8 +182,8 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Txt("Qibla", 22, 600, on, Modifier.weight(1f))
-                Txt(s.placeName, 13, 600, mut)
+                Txt("Qibla", 20, 600, on, Modifier.weight(1f))
+                Txt(s.placeName, 14, 600, mut)
             }
             Box(Modifier.widthIn(max = 390.dp).fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
                 Dial(heading, bearing.toFloat(), accent, go, wobble, p, Modifier.fillMaxSize())
@@ -197,7 +197,7 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
                         Txt("This phone has no compass sensor. Use this bearing with a compass.", 14, 500, mut, align = TextAlign.Center)
                     }
                     aligned -> {
-                        Txt("Facing the Qibla", 36, 800, accent, align = TextAlign.Center)
+                        Txt("Facing the Qibla", 44, 800, accent, align = TextAlign.Center)
                         Txt("Stay as you are to pray", 16, 600, accent)
                     }
                     else -> {

@@ -38,3 +38,10 @@ Changeable in settings. Default: University of Islamic Sciences, Karachi, with H
 
 ## Makruh times (defaults, adjustable; not a ruling)
 Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset until sunset.
+
+## Tokens (0.1.91)
+- Corners: 6 (inside a joined group), 16 (small cards, fields), 24 (cards, group outside), 32 (sheets, big tiles), full round (buttons, pills).
+- Text: 12 small line, 14 secondary, 16 body and row titles, 20 reader titles (weight 600), 26 page titles on the home pages, 34 wide Settings title, 44 clock.
+- Round buttons are 44 dp; the edge gutter is 20 dp.
+- Press: `pressClick` squeezes to 0.9 on round buttons and 0.96-0.98 on rows.
+- Settings rows: icon on a cookie shape (accent, neutral or reminder tint), 16 sp title, 14 sp live line.

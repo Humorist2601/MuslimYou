@@ -123,7 +123,7 @@ private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) 
             Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(
-                        Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                        Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.pressClick(0.9f) { back?.onBackPressed() },
                         contentAlignment = Alignment.Center,
                     ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(Color(p.on)) } }
                 }
@@ -182,7 +182,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                 Text("الدعاء", Modifier.padding(end = 12.dp), style = TextStyle(color = mut, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
             }
             if (!ready) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Txt("Opening the duas…", 15, 500, mut) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Txt("Opening the duas…", 16, 500, mut) }
                 return@Column
             }
             var query by remember { mutableStateOf("") }
@@ -231,10 +231,10 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                     if (results.isEmpty() && found.isEmpty()) item(key = "none") { Txt("No dua matches \"$q\"", 15, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) }
                     items(results, key = { it.number }) { d ->
                         Column(
-                            Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
-                                .background(on.copy(alpha = 0.07f)).clickable { openDua(d) }.padding(horizontal = 18.dp, vertical = 14.dp),
+                            Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .background(on.copy(alpha = 0.07f)).pressClick(0.98f) { openDua(d) }.padding(horizontal = 18.dp, vertical = 14.dp),
                         ) {
-                            Txt(d.title, 15, 600, on)
+                            Txt(d.title, 16, 600, on)
                             Text(
                                 d.english.ifBlank { d.chapter }, Modifier.padding(top = 4.dp), maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(color = mut, fontSize = 13.sp, fontFamily = Sans),
@@ -255,13 +255,13 @@ private fun SituationChip(p: Pal, s: DuaSituation, onClick: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     Column(
         Modifier.width(104.dp).height(86.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))
-            .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
+            .pressClick(0.96f) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Canvas(Modifier.size(22.dp)) { drawMIcon(s.icon, Color(p.pri)) }
         Column {
             Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontFamily = Sans))
-            Txt("${s.items.size} duas", 11, 500, Color(p.mut))
+            Txt("${s.items.size} duas", 12, 500, Color(p.mut))
         }
     }
 }
@@ -273,7 +273,7 @@ private fun DuaHero(p: Pal, group: DuaGroup, onOpen: () -> Unit) {
     val onPri = Color(p.onPri)
     val hour = remember { LocalDateTime.now().hour }
     val title = when { hour < 12 -> "Morning adhkar"; hour >= 15 -> "Evening adhkar"; else -> "Morning and evening adhkar" }
-    val press = rememberPressFeel(rest = 36.dp, held = 20.dp, bumps = 9, squeezeTo = 0.98f)
+    val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
     Box(
         with(press) { Modifier.padding(horizontal = 20.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
             .clip(RoundedCornerShape(press.corner))
@@ -281,8 +281,8 @@ private fun DuaHero(p: Pal, group: DuaGroup, onOpen: () -> Unit) {
             .clickable(interactionSource = press.interaction, indication = null, onClick = onOpen),
     ) {
         Column(Modifier.padding(24.dp)) {
-            Txt("For this time of day", 13, 600, onPri.copy(alpha = 0.8f))
-            Txt(title, 28, 700, onPri, Modifier.padding(top = 2.dp))
+            Txt("For this time of day", 14, 600, onPri.copy(alpha = 0.8f))
+            Txt(title, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("${group.items.size} duas, from the Hisn al-Muslim", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -358,11 +358,11 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.pressClick(0.9f) { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                Txt(title, 17, 700, on)
+                Txt(title, 20, 600, on)
                 Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
         }
@@ -378,7 +378,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
-                    .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                    .clip(RoundedCornerShape(32.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 DuaRound(p, null, "Previous dua", pager.currentPage > 0, false) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
@@ -413,7 +413,7 @@ internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, pri
     Box(
         Modifier.size(52.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(CircleShape)
             .background(if (primary) Color(p.pri) else on.copy(alpha = 0.1f))
-            .semantics { contentDescription = label }.clickable(enabled = enabled) { if (icon != null) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
+            .semantics { contentDescription = label }.pressClick(0.9f, enabled) { if (icon != null) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) Canvas(Modifier.size(24.dp)) { drawMIcon(icon, fg) }
@@ -429,7 +429,7 @@ internal fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Un
     var pressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (pressed) 0.95f else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow), label = "counter")
     Row(
-        Modifier.fillMaxWidth().height(52.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(26.dp))
+        Modifier.fillMaxWidth().height(52.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(RoundedCornerShape(24.dp))
             .background(on.copy(alpha = 0.1f))
             .semantics { contentDescription = "Counter, $count. Tap to count, hold to reset" }
             .pointerInput(count) {
@@ -441,8 +441,8 @@ internal fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Un
             },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
     ) {
-        Txt("$count", 22, 800, on)
-        if (count == 0) Txt("tap", 13, 500, Color(p.mut), Modifier.padding(start = 8.dp))
+        Txt("$count", 20, 800, on)
+        if (count == 0) Txt("tap", 14, 500, Color(p.mut), Modifier.padding(start = 8.dp))
     }
 }
 
@@ -456,8 +456,8 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, short: Boole
             .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
             .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
     ) {
-        Txt(d.title, 21, 700, on)
-        if (d.title != d.chapter) Txt(d.chapter, 13, 500, mut, Modifier.padding(top = 2.dp))
+        Txt(d.title, 20, 700, on)
+        if (d.title != d.chapter) Txt(d.chapter, 14, 500, mut, Modifier.padding(top = 2.dp))
         Text(
             if (short) d.arabicShort else d.arabic, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
             style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
@@ -470,7 +470,7 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, short: Boole
                 else -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
             }
         }
-        Txt("Hisn al-Muslim ${d.number}", 13, 700, mut, Modifier.padding(top = 6.dp))
+        Txt("Hisn al-Muslim ${d.number}", 14, 700, mut, Modifier.padding(top = 6.dp))
         if (d.reference.isNotBlank()) Text(d.reference, Modifier.padding(top = 2.dp), style = TextStyle(color = mut, fontSize = 12.5.sp, lineHeight = 18.sp, fontFamily = Sans))
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)

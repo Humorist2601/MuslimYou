@@ -59,14 +59,14 @@ internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>) {
                     verticalAlignment = Alignment.Top,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Txt(r.title, 19, 700, Color(p.on))
-                        Txt(r.note, 13, 400, Color(p.mut))
+                        Txt(r.title, 20, 700, Color(p.on))
+                        Txt(r.note, 14, 400, Color(p.mut))
                     }
                     if (page != null) {
                         Box(
                             Modifier.padding(start = 10.dp, top = 2.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.22f))
                                 .clickable { QuranOpen.pendingAyah = r.surah?.let { QuranData.surahs[it].start }; QuranOpen.pending = page }.padding(horizontal = 14.dp, vertical = 8.dp),
-                        ) { Txt(r.open, 13, 700, accent) }
+                        ) { Txt(r.open, 14, 700, accent) }
                     }
                 }
             }

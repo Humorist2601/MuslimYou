@@ -200,3 +200,12 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - The reading sheets keep only what you change while reading (sizes, spacing, Quran page colour, history) and a "More in Settings" row (`MoreInSettings(p, page, sub)`, which sets `SettingsOpen.request`; MainActivity then shows Settings at that page).
 - Haptics off replaces `LocalHapticFeedback` for all of Compose (rememberHaptics in Prefs.kt); the bar's own `view.performHapticFeedback` ticks still fire.
 - Not built yet: sharp dark/light switch in sky mode, minute colour refresh, background loading, compass fix, safe rounding, extra fasting reminders, fresh location, accessibility, DESIGN.md update, ayah numbering clean-up. "Show seconds" was dropped: the countdown has no seconds.
+
+## 0.1.91 notes (design pass and the Settings page)
+- Tokens: corners are 6, 16, 24, 32 or fully round (old 22/26 became 24, 18/20/14/12 became 16, 36/44 became 32; 28 and 8 are still used in a few places). Text sizes on `Txt` are 12, 14, 16, 20, 26, 34 (Settings title) and 44. Round bar buttons are 44 dp.
+- Reader titles are 20 sp / weight 600 on every reader (Dua, Hadith, Names, Tafseer, Verse reader, Qibla).
+- `Modifier.pressClick(squeezeTo, enabled, onClick)` (PressFeel.kt) is the click with a springy squeeze. Used on back buttons, DuaRound, Dua/Hadith/Quran rows and tiles, and every Settings row.
+- Settings is now a full-screen page, `SettingsPage` in SettingsSheet.kt (file name kept), shown by MainActivity inside an `AnimatedVisibility` that slides in from the right. It hides the floating bar. Screens: main, namaz (+ city, method, makruh), quran, hadith, dua, colours, about, dev. Back goes up one level, then closes. Search runs over the static `HITS` list: add a `Hit` when adding a setting.
+- `JoinedGroup` draws the joined cards (24 outside, 6 inside, 3 dp gap) behind rows that report their top and height. `SRow`, `SToggle`, `SChoice`, `SStepper` are the row kinds; `Tile` is the cookie-shaped icon.
+- `SettingsOpen.request = "quran"` (etc.) still opens a given page, used by `MoreInSettings`.
+- Not built yet from the analysis: sharp dark/light sky switch, minute palette refresh, background loading, upward-only Quran sheet swipe, compass remap, safe prayer rounding, extra fasting reminders, fresh location, accessibility labels, backup off, unused imports, ayah numbering.

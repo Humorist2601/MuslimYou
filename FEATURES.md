@@ -73,3 +73,5 @@
 - Switches are in the page's colours instead of Android's purple; a long press on a top bar glides smoothly to the top; tapping the bottom-bar icon of the page you are on does the same
 
 - Settings is now a page of rows, one page each for Namaz, Quran, Hadith and Dua (plus Colours, Sky animation, Haptics, Sources and Developer): 12 or 24 hour clock, hide any Namaz card, Quran text size and tiles, Hadith language (Arabic, English or both), text size, grade and keep-screen-on, Dua keep-screen-on, clear saved. The reading sheets keep sizes and a "More in Settings" link
+- Settings is a page of its own (search, attention card for location, joined cards with cookie icons, a page each for Namaz, Quran, Hadith, Dua, Colours and sky, Sources, Developer).
+- Press feel on back buttons, list rows and Settings rows.

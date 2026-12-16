@@ -354,7 +354,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             ) {
                 if (onClose == null) Spacer(Modifier.width(12.dp)) else Box(
                     Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f))
-                        .semantics { contentDescription = "Back" }.clickable(onClick = onClose),
+                        .semantics { contentDescription = "Back" }.pressClick(0.9f, onClick = onClose),
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.size(20.dp)) {
@@ -366,7 +366,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 Text("القرآن الكريم", Modifier.padding(end = if (onClose == null) 12.dp else 8.dp), style = TextStyle(color = mut, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
             }
             if (!ready) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Txt("Opening the Quran…", 15, 500, mut) }
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Txt("Opening the Quran…", 16, 500, mut) }
                 return@Column
             }
             val prefs = remember(readerOpen) { quranPrefs(context) }
@@ -460,7 +460,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                                 // the last tile of the row, at its far end
                                 item {
                                     Box(
-                                        Modifier.clip(RoundedCornerShape(20.dp)).background(errorColor.copy(alpha = 0.16f)).clickable(onClick = onClearRecent)
+                                        Modifier.clip(RoundedCornerShape(16.dp)).background(errorColor.copy(alpha = 0.16f)).clickable(onClick = onClearRecent)
                                             .height(56.dp).padding(horizontal = 20.dp),
                                         contentAlignment = Alignment.Center,
                                     ) { Txt("Clear", 14, 700, errorColor) }
@@ -476,7 +476,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (verseMode) items(ayahMarks) { (sr, ay) ->
                                     Column(
-                                        Modifier.clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.08f))
+                                        Modifier.clip(RoundedCornerShape(16.dp)).background(on.copy(alpha = 0.08f))
                                             .clickable { onOpenAyah(QuranData.surahs[sr].start + ay) }.padding(horizontal = 16.dp, vertical = 10.dp),
                                     ) {
                                         Txt("${sr + 1}:${ay + 1}", 14, 700, on)
@@ -504,7 +504,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 items(goto, key = { "go" + it.title }) { g ->
                     Row(Modifier.animateItem().fillMaxWidth().clickable { g.ayah?.let(onOpenAyah) ?: onOpen(g.page) }.padding(horizontal = 24.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) { Txt(g.title, 16, 700, Color(p.pri)); Txt(g.sub, 12, 500, mut) }
-                        Txt("Go", 13, 700, Color(p.pri))
+                        Txt("Go", 14, 700, Color(p.pri))
                     }
                 }
                 if (q.isNotEmpty() || tab == 0) {
@@ -541,14 +541,14 @@ private fun ListTile(p: Pal, number: Int, title: String, sub: String, current: B
     val on = Color(p.on)
     val fill by animateColorAsState(if (current) Color(p.pri).copy(alpha = 0.18f) else on.copy(alpha = 0.06f), tween(200), label = "tileFill")
     Row(
-        modifier.padding(horizontal = 20.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(fill)
-            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier.padding(horizontal = 20.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(fill)
+            .pressClick(0.98f, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(if (current) Color(p.pri) else Color(p.pri).copy(alpha = 0.14f)),
+            Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (current) Color(p.pri) else Color(p.pri).copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center,
-        ) { Txt("$number", 15, 700, if (current) Color(p.onPri) else Color(p.pri)) }
+        ) { Txt("$number", 16, 700, if (current) Color(p.onPri) else Color(p.pri)) }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Txt(title, 16, 700, on)
             Txt(sub, 12, 500, Color(p.mut), Modifier.padding(top = 1.dp))
@@ -570,7 +570,7 @@ private fun Reveal(visible: Boolean, content: @Composable () -> Unit) {
 @Composable
 private fun PageChip(page: Int, on: Color, onOpen: (Int) -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.08f)).clickable { onOpen(page) }.height(56.dp).padding(horizontal = 16.dp),
+        Modifier.clip(RoundedCornerShape(16.dp)).background(on.copy(alpha = 0.08f)).clickable { onOpen(page) }.height(56.dp).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         Txt("Page $page", 14, 700, on)
@@ -587,7 +587,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
         (QuranData.lines(page).firstOrNull { it is QWords } as? QWords)?.words?.joinToString(" ") { it.text } ?: ""
     }
     // the press feel of Brief You's hero card: squeezes, corners tighten, the cookie turns one bump, the arrow leans forward
-    val press = rememberPressFeel(rest = 36.dp, held = 20.dp, bumps = 9, squeezeTo = 0.98f)
+    val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
     // the chevron leans forward while the card is held (8 dp) and goes a little further when it opens
     val go = remember { Animatable(0f) }
     val goScope = rememberCoroutineScope()
@@ -607,8 +607,8 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 92.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
         )
         Column(Modifier.padding(24.dp)) {
-            Txt("Continue reading", 13, 600, onPri.copy(alpha = 0.8f))
-            Txt(QuranData.surahs[surah].en, 30, 700, onPri, Modifier.padding(top = 2.dp))
+            Txt("Continue reading", 14, 600, onPri.copy(alpha = 0.8f))
+            Txt(QuranData.surahs[surah].en, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("Page $page · Para $para", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
                 preview, Modifier.padding(top = 18.dp).fillMaxWidth(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -654,7 +654,7 @@ private fun ParaMap(p: Pal, on: Color, current: Int, onOpen: (Int) -> Unit) {
                         .background(when { n == current -> pri; n < current -> pri.copy(alpha = 0.4f); else -> on.copy(alpha = 0.1f) })
                         .clickable { onOpen(QuranData.paras[n - 1].page) },
                     contentAlignment = Alignment.Center,
-                ) { Txt("$n", 11, 700, if (n == current) onPri else on.copy(alpha = if (n < current) 0.85f else 0.55f)) }
+                ) { Txt("$n", 12, 700, if (n == current) onPri else on.copy(alpha = if (n < current) 0.85f else 0.55f)) }
             }
         }
     }
@@ -678,7 +678,7 @@ internal fun ChipSearch(value: String, onValue: (String) -> Unit, label: String,
     val chipFg by animateColorAsState(if (focused) Color(p.onPri) else Color(p.mut), label = "chipFg")
     var boxH by remember { mutableIntStateOf(0) }
     var labelH by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(16.dp)
     Box(
         Modifier.padding(horizontal = if (compact) 16.dp else 20.dp).padding(top = if (compact) 12.dp else 14.dp, bottom = if (compact) 6.dp else 8.dp).fillMaxWidth().heightIn(min = minH)
             .onSizeChanged { boxH = it.height }.background(on.copy(alpha = 0.07f), shape),

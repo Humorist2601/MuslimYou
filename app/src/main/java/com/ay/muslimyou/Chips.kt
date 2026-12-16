@@ -37,8 +37,8 @@ fun Chips(chips: List<TimeChip>, modifier: Modifier = Modifier) {
                     2 -> IftarIcon(c.color)
                     else -> MosqueIcon(c.color)
                 }
-                Txt(c.word, 13, 600, c.color)
-                Txt(c.time, 13, 800, Color.White)
+                Txt(c.word, 14, 600, c.color)
+                Txt(c.time, 14, 800, Color.White)
             }
         }
     }

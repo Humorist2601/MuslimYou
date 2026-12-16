@@ -119,7 +119,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
     LightStatusBar(light)
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         if (!ready) {
-            Txt("Opening the Quran…", 15, 500, mut, Modifier.align(Alignment.Center))
+            Txt("Opening the Quran…", 16, 500, mut, Modifier.align(Alignment.Center))
             return@Box
         }
         val prefs = remember { context.getSharedPreferences("quran", Context.MODE_PRIVATE) }

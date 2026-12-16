@@ -96,12 +96,12 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
             items(shown, key = { it.value.number }) { (i, d) ->
                 val cur = i == index
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
                         .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(38.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
-                        Txt("${i + 1}", 13, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
+                        Txt("${i + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         androidx.compose.material3.Text(
@@ -157,7 +157,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
     if (list.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Canvas(Modifier.size(44.dp)) { drawMIcon(MIcon.BOOKMARK, on.copy(alpha = 0.35f)) }
-            Txt("Nothing saved yet", 17, 700, on, Modifier.padding(top = 14.dp))
+            Txt("Nothing saved yet", 16, 700, on, Modifier.padding(top = 14.dp))
             Txt("Use Save under a dua to keep it here.", 14, 500, mut, Modifier.padding(top = 6.dp), align = androidx.compose.ui.text.style.TextAlign.Center)
         }
         return
@@ -174,7 +174,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
                     Txt(d.title, 16, 700, on)
                     Txt(d.group, 12, 500, mut)
                 }
-                Txt("Remove", 13, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onToggle(d.number) }.padding(horizontal = 12.dp, vertical = 8.dp))
+                Txt("Remove", 14, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onToggle(d.number) }.padding(horizontal = 12.dp, vertical = 8.dp))
             }
         }
     }
@@ -190,8 +190,8 @@ private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, short: Boolea
                 Txt("Arabic size", 16, 600, on)
                 Txt("$arSize", 12, 500, mut)
             }
-            Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
-            Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize + 2).coerceAtMost(44)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+            Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+            Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize + 2).coerceAtMost(44)) }.padding(horizontal = 18.dp, vertical = 10.dp))
         }
     }
 }

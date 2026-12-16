@@ -121,11 +121,11 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.pressClick(0.9f) { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                Txt(kind.title, 17, 700, on)
+                Txt(kind.title, 20, 600, on)
                 Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
         }
@@ -143,14 +143,14 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
-                    .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                    .clip(RoundedCornerShape(32.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 // read from right to left like the Arabic: the next name is to the left, so Next sits on the left
                 DuaRound(p, null, "Next name", pager.currentPage < list.size - 1, true, true) { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }
                 // a random name: a quick way to browse
                 Row(
-                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f))
                         .semantics { contentDescription = "Go to a random name" }
                         .clickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -161,7 +161,7 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
                 ) {
                     Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.SHUFFLE, on) }
-                    Txt("Random", 13, 700, on, Modifier.padding(start = 5.dp))
+                    Txt("Random", 14, 700, on, Modifier.padding(start = 5.dp))
                 }
                 DuaRound(p, null, "Previous name", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "All the names", true, false) { sheet = true }
@@ -183,17 +183,17 @@ private fun NameCard(p: Pal, kind: NamesKind, e: NameEntry, saved: Boolean, onSa
             .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 130.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.clip(RoundedCornerShape(44.dp)).background(on.copy(alpha = 0.09f)).padding(horizontal = 36.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.clip(RoundedCornerShape(32.dp)).background(on.copy(alpha = 0.09f)).padding(horizontal = 36.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
             Text(
                 e.arabic, maxLines = 2,
                 style = TextStyle(color = on, fontSize = 50.sp, lineHeight = 90.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
             )
         }
         Txt(e.say, 26, 700, on, Modifier.padding(top = 22.dp), align = TextAlign.Center)
-        Txt(e.meaning, 18, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
+        Txt(e.meaning, 20, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
         if (e.source.isNotBlank()) {
             Box(Modifier.padding(top = 22.dp, bottom = 16.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
-            Txt(e.source, 13, 500, mut, align = TextAlign.Center)
+            Txt(e.source, 14, 500, mut, align = TextAlign.Center)
         }
         Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
@@ -231,12 +231,12 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, saved: Set<String>, 
                 itemsIndexed(list) { i, e ->
                     val cur = i == index
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
                             .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.size(38.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
-                            Txt("${i + 1}", 13, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
+                        Box(Modifier.size(44.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
+                            Txt("${i + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
                         }
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
                             Text(e.say, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))

@@ -110,7 +110,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)).navigationBarsPadding().height(94.dp))
                 }
                 androidx.compose.animation.AnimatedVisibility(
-                    visible = !readerOpen,
+                    visible = !readerOpen && !showSettings && SettingsOpen.request == null,
                     modifier = Modifier.align(Alignment.BottomCenter),
                     enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
                     exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it },
@@ -119,11 +119,15 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
-            if (showSettings || SettingsOpen.request != null) {
-                SettingsSheet(
+            androidx.compose.animation.AnimatedVisibility(
+                visible = showSettings || SettingsOpen.request != null,
+                enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)),
+                exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)),
+            ) {
+                SettingsPage(
                     start = SettingsOpen.request,
                     s = settings,
-                    p = palAt(skyMin, if (settings.followSky) null else dark),
+                    p = pal,
                     message = message,
                     onChange = { change(it) },
                     onUseLocation = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },

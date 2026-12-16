@@ -145,11 +145,11 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.pressClick(0.9f) { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                Txt(sur.en, 17, 700, on)
+                Txt(sur.en, 20, 600, on)
                 Txt("Ayah ${pager.currentPage + 1} of $n", 12, 500, mut)
             }
             Text(
@@ -168,17 +168,17 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
             Row(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
-                    .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                    .clip(RoundedCornerShape(32.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 DuaRound(p, null, if (atEnd) "Next surah" else "Next ayah", !atEnd || hasNextSurah, true, true) {
                     if (!atEnd) scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } else onSwitch(s + 1, 0)
                 }
                 Row(
-                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
+                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f))
                         .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { sheet = true },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-                ) { Txt("${s + 1}:${pager.currentPage + 1}", 17, 700, on) }
+                ) { Txt("${s + 1}:${pager.currentPage + 1}", 16, 700, on) }
                 DuaRound(p, null, "Previous ayah", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
                 DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Ayahs, surahs and settings", true, false) { sheet = true }
             }
@@ -224,7 +224,7 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
             .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
             .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
     ) {
-        Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 13, 600, mut)
+        Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 14, 600, mut)
         Text(
             arabic, Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
             style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
@@ -241,7 +241,7 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
             Text(english, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
         }
         Row(
-            Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
+            Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
                 .padding(horizontal = 18.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -288,7 +288,7 @@ private fun VerseSheet(
                     0 -> {
                         val n = QuranData.surahs[s].count
                         Column(Modifier.fillMaxSize()) {
-                            Txt("${QuranData.surahs[s].en} · $n ayahs", 15, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
+                            Txt("${QuranData.surahs[s].en} · $n ayahs", 16, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
                             LazyVerticalGrid(
                                 GridCells.Adaptive(54.dp), Modifier.fillMaxSize().sheetFade(Color(p.bg)),
                                 contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
@@ -299,7 +299,7 @@ private fun VerseSheet(
                                     Box(
                                         Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) Color(p.pri) else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
                                         contentAlignment = Alignment.Center,
-                                    ) { Txt("${i + 1}", 15, 600, if (here) Color(p.onPri) else on) }
+                                    ) { Txt("${i + 1}", 16, 600, if (here) Color(p.onPri) else on) }
                                 }
                             }
                         }
@@ -309,7 +309,7 @@ private fun VerseSheet(
                             val sr = QuranData.surahs[i]
                             val here = i == s
                             Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (here) on.copy(alpha = 0.14f) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (here) on.copy(alpha = 0.14f) else on.copy(alpha = 0.06f)).clickable { onSurah(i) }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -331,11 +331,11 @@ private fun VerseSheet(
                             if (v.size == 2 && v[0] in 1..114) (v[0] - 1) to (v[1] - 1) else null
                         }.sortedWith(compareBy({ it.first }, { it.second }))
                         if (marks.isEmpty()) Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                            Txt("Tap Save under an ayah and it is kept here.", 15, 500, mut, align = TextAlign.Center)
+                            Txt("Tap Save under an ayah and it is kept here.", 16, 500, mut, align = TextAlign.Center)
                         } else LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             items(marks) { (sr, ay) ->
                                 Row(
-                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(on.copy(alpha = 0.06f)).clickable { onOpenSaved(sr, ay) }.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(on.copy(alpha = 0.06f)).clickable { onOpenSaved(sr, ay) }.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.weight(1f)) {
@@ -360,8 +360,8 @@ private fun VerseSheet(
                                 Txt("Arabic size", 16, 600, on)
                                 Txt("$arSize", 12, 500, mut)
                             }
-                            Txt("A−", 15, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
-                            Txt("A+", 15, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize + 2).coerceAtMost(48)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+                            Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+                            Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize + 2).coerceAtMost(48)) }.padding(horizontal = 18.dp, vertical = 10.dp))
                         }
                     }
                 }

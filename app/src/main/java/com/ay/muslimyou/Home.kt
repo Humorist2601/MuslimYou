@@ -158,7 +158,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             ) {
                 Box(Modifier.size(44.dp)) // the settings button is drawn on top, further down
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Txt(s.placeName, 15, 700, white, shadow = true)
+                    Txt(s.placeName, 16, 700, white, shadow = true)
                     Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true)
                 }
                 Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
@@ -213,7 +213,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                         ) {
                             if (special?.third == 1) MosqueIcon(fg, 20.dp) else PrayerIcon(pr, fg)
                             Txt(special?.first ?: pr.label, 12, 600, fg)
-                            Txt(m.at(pr).format(clock), 17, 800, fg)
+                            Txt(m.at(pr).format(clock), 16, 800, fg)
                             val sub = when {
                                 isNext -> "Next"
                                 isNow -> "Now"
@@ -225,7 +225,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                                     if (mins >= 60) "${mins / 60} h ${mins % 60} m" else "$mins m"
                                 }
                             }
-                            Txt(sub, 11, 700, fg, Modifier.heightIn(min = 16.dp))
+                            Txt(sub, 12, 700, fg, Modifier.heightIn(min = 16.dp))
                         }
                     }
                 }
@@ -273,13 +273,13 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
         lift = (scroll.value - startPx).coerceAtLeast(0f),
     )
     Box(
-        Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)
+        Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp).size(44.dp)
             .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
             .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
         contentAlignment = Alignment.Center,
     ) { val c = lerp(white, Color(p.on), ff); Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.TUNE, c) } }
     Box(
-        Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp).size(44.dp)
+        Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)
             .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
             .semantics { contentDescription = "Qibla" }.clickable(onClick = onOpenQibla),
         contentAlignment = Alignment.Center,

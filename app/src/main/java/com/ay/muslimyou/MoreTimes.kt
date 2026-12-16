@@ -85,7 +85,7 @@ private fun Modifier.popIn(delayMs: Long): Modifier {
 private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier) {
     val tint by androidx.compose.animation.animateColorAsState(tileTint(red, p), tween(600), label = "tint")
     Row(
-        modifier.clip(RoundedCornerShape(12.dp)).background(Color(p.card)).background(tint)
+        modifier.clip(RoundedCornerShape(16.dp)).background(Color(p.card)).background(tint)
             .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -133,7 +133,7 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
                 .clickable(src, null) { open = !open }.padding(top = 8.dp, bottom = 6.dp),
             horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
         ) {
-            Txt(title, 13, 400, Color(p.mut))
+            Txt(title, 14, 400, Color(p.mut))
             Canvas(Modifier.padding(start = 6.dp).size(14.dp).rotate(chev)) {
                 val c = Color(p.mut)
                 val w = size.width
@@ -220,12 +220,12 @@ fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.c
             Column(
                 Modifier.fillMaxWidth().wrapContentHeight(vAlign, unbounded = true)
                     .graphicsLayer { alpha = e; scaleX = e; transformOrigin = TransformOrigin(0f, if (vAlign == Alignment.Top) 0f else if (vAlign == Alignment.Bottom) 1f else 0.5f) }
-                    .clip(RoundedCornerShape(22.dp)).background(Color(p.card)).padding(horizontal = 14.dp, vertical = 14.dp),
+                    .clip(RoundedCornerShape(24.dp)).background(Color(p.card)).padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Txt(title, 16, 700, Color(p.on))
                 Txt(text, 12, 400, Color(p.mut))
-                Txt("Tap anywhere to close", 11, 500, Color(p.mut).copy(alpha = 0.7f))
+                Txt("Tap anywhere to close", 12, 500, Color(p.mut).copy(alpha = 0.7f))
             }
         }
         TimeTile(
