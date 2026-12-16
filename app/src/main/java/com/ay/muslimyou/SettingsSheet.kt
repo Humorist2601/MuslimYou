@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
@@ -723,9 +724,9 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
             Canvas(Modifier.size(76.dp).graphicsLayer { rotationZ = -turn.value }) {
                 val u = size.width / 42f
                 val pivot = androidx.compose.ui.geometry.Offset(54f, 54f)
-                androidx.compose.ui.graphics.drawscope.withTransform({ scale(u, u, pivot = androidx.compose.ui.geometry.Offset.Zero); translate(-33f, -33f) }) {
+                withTransform({ scale(u, u, pivot = androidx.compose.ui.geometry.Offset.Zero); translate(-33f, -33f) }) {
                     drawRoundRect(Color(p.cont), androidx.compose.ui.geometry.Offset(33f, 33f), androidx.compose.ui.geometry.Size(42f, 42f), androidx.compose.ui.geometry.CornerRadius(6.5f))
-                    androidx.compose.ui.graphics.drawscope.withTransform({ rotate(45f, pivot = pivot) }) {
+                    withTransform({ rotate(45f, pivot = pivot) }) {
                         drawRoundRect(Color(p.onPri), androidx.compose.ui.geometry.Offset(33f, 33f), androidx.compose.ui.geometry.Size(42f, 42f), androidx.compose.ui.geometry.CornerRadius(6.5f))
                     }
                     drawCircle(Color(p.pri), 14.5f, pivot)
