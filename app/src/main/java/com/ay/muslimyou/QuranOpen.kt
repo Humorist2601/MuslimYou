@@ -10,4 +10,7 @@ import androidx.compose.runtime.setValue
  */
 object QuranOpen {
     var pending by mutableStateOf<Int?>(null)
+
+    /** With [pending]: the ayah to open at in verse-by-verse mode (a surah starts part way down its page). */
+    var pendingAyah by mutableStateOf<Int?>(null)
 }

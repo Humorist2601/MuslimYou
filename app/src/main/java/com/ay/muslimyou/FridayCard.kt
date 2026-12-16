@@ -55,8 +55,8 @@ internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>) {
                 val page = r.surah?.let { QuranData.surahs.getOrNull(it)?.page }
                 // the whole reminder opens its surah, not only the small Open button
                 Row(
-                    Modifier.fillMaxWidth().then(if (page != null) Modifier.clickable { QuranOpen.pending = page } else Modifier)
-                        .padding(horizontal = 20.dp).height(54.dp),
+                    Modifier.fillMaxWidth().then(if (page != null) Modifier.clickable { QuranOpen.pendingAyah = r.surah?.let { QuranData.surahs[it].start }; QuranOpen.pending = page } else Modifier)
+                        .padding(horizontal = 20.dp).height(70.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -66,7 +66,7 @@ internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>) {
                     if (page != null) {
                         Box(
                             Modifier.padding(start = 10.dp, top = 2.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.22f))
-                                .clickable { QuranOpen.pending = page }.padding(horizontal = 14.dp, vertical = 8.dp),
+                                .clickable { QuranOpen.pendingAyah = r.surah?.let { QuranData.surahs[it].start }; QuranOpen.pending = page }.padding(horizontal = 14.dp, vertical = 8.dp),
                         ) { Txt(r.open, 13, 700, accent) }
                     }
                 }

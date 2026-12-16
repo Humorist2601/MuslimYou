@@ -134,9 +134,9 @@ private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) 
         Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                    Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                     contentAlignment = Alignment.Center,
-                ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(Color(p.on)) } }
+                ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(Color(p.on)) } }
             }
             DuaListTab(p, o.list, o.title, -1, saved) { chosen = it }
         }
@@ -365,9 +365,9 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                Modifier.size(38.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
-            ) { Canvas(Modifier.size(20.dp)) { drawChevronLeft(on) } }
+            ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
                 Txt(title, 17, 700, on)
                 Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
