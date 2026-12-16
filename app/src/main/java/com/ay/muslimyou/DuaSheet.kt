@@ -184,7 +184,6 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
 private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, short: Boolean, onShort: (Boolean) -> Unit, onTranslit: (Boolean) -> Unit, onSize: (Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
     Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "dua", "Transliteration, hide the narration, keep the screen on") }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt("Arabic size", 16, 600, on)
@@ -193,5 +192,6 @@ private fun DuaSettingsTab(p: Pal, translit: Boolean, arSize: Int, short: Boolea
             Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
             Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize + 2).coerceAtMost(44)) }.padding(horizontal = 18.dp, vertical = 10.dp))
         }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "dua", "Transliteration, hide the narration, keep the screen on") }
     }
 }

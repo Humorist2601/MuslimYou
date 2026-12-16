@@ -62,7 +62,8 @@ fun ReaderHost(
     val cornerDp = with(density) { cornerPx.toDp() }
     val open = remember { Animatable(0f) }
 
-    PredictiveBackHandler(enabled = readerOpen) { events ->
+    // composed only while the reader is open, so this handler is the newest one and wins over any older one (a reader under a sheet, a page behind)
+    if (readerOpen) PredictiveBackHandler(enabled = true) { events ->
         phase = BACK_DRAG
         var startY = -1f
         try {
@@ -77,9 +78,12 @@ fun ReaderHost(
             onBackStart()
             phase = BACK_COMMIT
             settle.animateTo(1f, tween(BACK_COMMIT_MS, easing = LinearEasing))
-            open.snapTo(0f)
-            onClosed()
-            phase = BACK_IDLE; raw.snapTo(0f); dy = 0f; settle.snapTo(0f)
+            // closing removes this very handler, so the tidy-up must not be cut short
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                open.snapTo(0f)
+                onClosed()
+                phase = BACK_IDLE; raw.snapTo(0f); dy = 0f; settle.snapTo(0f)
+            }
         } catch (e: CancellationException) {
             releasedAt = raw.value
             phase = BACK_CANCEL

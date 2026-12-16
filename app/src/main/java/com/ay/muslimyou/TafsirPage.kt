@@ -336,7 +336,6 @@ private fun TafsirSettings(
         Txt("Line spacing", 16, 600, on)
         SlideSwitch(p, listOf("Tight", "Easy", "Wide"), spacing) { onSpacing(it) }
     }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "quran", "Show the ayah above, translation, text size") }
     Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Tafseer", shareText))
@@ -353,6 +352,7 @@ private fun TafsirSettings(
             ShareCard.share(context, "", listOf(ShareCard.Part(short, urdu)), head, null)
         })
     }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "quran", "Show the ayah above, translation, text size") }
 }
 
 /** A 4 dp accent bar down the left edge of a quotation. */

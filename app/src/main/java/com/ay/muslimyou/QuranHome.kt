@@ -154,7 +154,8 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     }
     var theme by remember { mutableIntStateOf(quranPrefs(context).getInt("theme", 0)) }
     // page by page (the Mushaf) or verse by verse; chosen on the home, remembered
-    var verseMode by remember { mutableStateOf(quranPrefs(context).getBoolean("verseMode", false)) }
+    // page by page or verse by verse: chosen in Settings, Quran, and read live here
+    val verseMode = Prefs.bool("quran", "verseMode", false)
     val p = remember(base, theme) { quranPal(base, theme) }
     // where you stopped, kept live: the reader reports each page as it settles, so the home's hero card is already right while the reader is
     // still closing (read from the saved page only after the reader had gone, the old verse showed for a moment)
@@ -260,7 +261,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                     if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
-            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, { ay -> verseTarget = ay; reader = QuranData.pageOfAyah(ay) }, reader, lastPage, recentTick, verseMode, { quranPrefs(context).edit().remove("recent").apply(); recentTick++ }) { verseMode = it; quranPrefs(context).edit().putBoolean("verseMode", it).apply() }
+            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, { ay -> verseTarget = ay; reader = QuranData.pageOfAyah(ay) }, reader, lastPage, recentTick, verseMode, { quranPrefs(context).edit().remove("recent").apply(); recentTick++ }) { Prefs.setBool("quran", "verseMode", it) }
         }
         if (reader != null) {
             // the screen you leave: shrinks to 90%, slides right from the left edge, follows the finger; after you let go it grows back
@@ -419,11 +420,6 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "search") {
                     ChipSearch(query, { query = it }, "Go to a surah, a page, or 2:255", p) {
                         goto.firstOrNull()?.let { g -> g.ayah?.let(onOpenAyah) ?: onOpen(g.page) } ?: found.singleOrNull()?.let { onOpenAyah(QuranData.surahs[it].start) }
-                    }
-                }
-                item(key = "mode") {
-                    Reveal(showHome) {
-                        SlideSwitch(p, listOf("Page by page", "Verse by verse"), if (verseMode) 1 else 0, Modifier.padding(horizontal = 20.dp, vertical = 10.dp)) { onMode(it == 1) }
                     }
                 }
                 // the home sections fold away while you type, and unfold when the box is empty again

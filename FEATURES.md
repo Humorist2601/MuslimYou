@@ -76,3 +76,4 @@
 - Settings is a page of its own (search, attention card for location, joined cards with cookie icons, a page each for Namaz, Quran, Hadith, Dua, Colours and sky, Sources, Developer).
 - Press feel on back buttons, list rows and Settings rows.
 - Settings: Cards on Namaz page, slide and fade between screens, predictive back, haptic ticks.
+- Quran reading mode (page by page or verse by verse) is chosen in Settings; the Quran page now starts with search then the hero card, like Dua and Hadith.

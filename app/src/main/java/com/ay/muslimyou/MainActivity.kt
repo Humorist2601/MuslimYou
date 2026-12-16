@@ -49,6 +49,8 @@ class MainActivity : ComponentActivity() {
             var showQibla by remember { mutableStateOf(false) }
             var readerOpen by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
+            var settingsBarHidden by remember { mutableStateOf(false) }
+            val settingsOpen = showSettings || SettingsOpen.request != null
 
             fun change(s: Settings) {
                 settings = s
@@ -85,55 +87,57 @@ class MainActivity : ComponentActivity() {
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             androidx.compose.runtime.LaunchedEffect(HadithOpen.pending) { if (HadithOpen.pending != null && pager.currentPage != 2) pager.animateScrollToPage(2) }
             androidx.compose.runtime.LaunchedEffect(QuranOpen.pending) { if (QuranOpen.pending != null && pager.currentPage != 1) pager.animateScrollToPage(1) }
-            androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen) { scope.launch { pager.animateScrollToPage(0) } }
-            Box(Modifier.fillMaxSize()) {
-                androidx.compose.foundation.pager.HorizontalPager(
-                    pager, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(pal.bg)),
-                    userScrollEnabled = !readerOpen, beyondViewportPageCount = 2,
-                ) { page ->
-                  androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page && !pager.isScrollInProgress)) {
-                    when (page) {
-                        0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
-                        1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
-                        2 -> HadithPage(pal, bottomPad = 96, onReader = { readerOpen = it })
-                        else -> DuaSection(pal, bottomPad = 96, onReader = { readerOpen = it })
+            androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen && !settingsOpen) { scope.launch { pager.animateScrollToPage(0) } }
+            ReaderHost(
+                base = pal, readerOpen = settingsOpen, onBarHidden = { settingsBarHidden = it },
+                onClosed = { showSettings = false; SettingsOpen.request = null },
+                home = {
+                Box(Modifier.fillMaxSize()) {
+                    androidx.compose.foundation.pager.HorizontalPager(
+                        pager, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(pal.bg)),
+                        userScrollEnabled = !readerOpen && !settingsOpen, beyondViewportPageCount = 2,
+                    ) { page ->
+                      androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page && !pager.isScrollInProgress)) {
+                        when (page) {
+                            0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
+                            1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
+                            2 -> HadithPage(pal, bottomPad = 96, onReader = { readerOpen = it })
+                            else -> DuaSection(pal, bottomPad = 96, onReader = { readerOpen = it })
+                        }
+                      }
                     }
-                  }
+                    // the lists fade into the screen's top and bottom edges, as in Brief You (not over the reader, which has its own strip)
+                    androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage == 2, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                        // one soft S-curve, solid at the very top and gone 64 dp below the status bar (Brief You's list fade)
+                        Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = false)).windowInsetsPadding(WindowInsets.statusBars).height(64.dp))
+                    }
+                    androidx.compose.animation.AnimatedVisibility(!readerOpen, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+                        // one soft S-curve behind the bar: no hard-edged slab, so the gesture line sits on a plain fade
+                        Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)).navigationBarsPadding().height(94.dp))
+                    }
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = !readerOpen && !settingsBarHidden,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
+                        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it },
+                    ) {
+                        FloatingBar(pal, pager, { i -> scope.launch { pager.animateScrollToPage(i) } }, Modifier.navigationBarsPadding().padding(bottom = 16.dp))
+                    }
                 }
-                // the lists fade into the screen's top and bottom edges, as in Brief You (not over the reader, which has its own strip)
-                androidx.compose.animation.AnimatedVisibility(!readerOpen && pager.currentPage == 2, Modifier.align(Alignment.TopCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                    // one soft S-curve, solid at the very top and gone 64 dp below the status bar (Brief You's list fade)
-                    Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = false)).windowInsetsPadding(WindowInsets.statusBars).height(64.dp))
-                }
-                androidx.compose.animation.AnimatedVisibility(!readerOpen, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
-                    // one soft S-curve behind the bar: no hard-edged slab, so the gesture line sits on a plain fade
-                    Box(Modifier.fillMaxWidth().background(edgeFadeBrush(androidx.compose.ui.graphics.Color(pal.bg), solidAtBottom = true)).navigationBarsPadding().height(94.dp))
-                }
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = !readerOpen && !showSettings && SettingsOpen.request == null,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it },
-                    exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.slideOutVertically { it },
-                ) {
-                    FloatingBar(pal, pager, { i -> scope.launch { pager.animateScrollToPage(i) } }, Modifier.navigationBarsPadding().padding(bottom = 16.dp))
-                }
-            }
+                },
+                reader = {
+                    SettingsPage(
+                        start = SettingsOpen.request,
+                        s = settings,
+                        p = pal,
+                        message = message,
+                        onChange = { change(it) },
+                        onUseLocation = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                        onClose = { showSettings = false; SettingsOpen.request = null },
+                    )
+                },
+            )
             if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showSettings || SettingsOpen.request != null,
-                enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200)),
-                exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(260, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)),
-            ) {
-                SettingsPage(
-                    start = SettingsOpen.request,
-                    s = settings,
-                    p = pal,
-                    message = message,
-                    onChange = { change(it) },
-                    onUseLocation = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-                    onClose = { showSettings = false; SettingsOpen.request = null },
-                )
-            }
             }
           }
         }

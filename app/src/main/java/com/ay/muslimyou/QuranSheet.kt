@@ -249,7 +249,6 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                 }
             }
         }
-        Group("More", p) { MoreInSettings(p, "quran", "Marks, ruled lines, translation, text size, keep the screen on") }
         Group("Translation size", p) {
             Row(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.06f)).padding(4.dp)) {
                 listOf("Small", "Medium", "Large").forEachIndexed { i, label ->
@@ -273,6 +272,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                 }
             }
         }
+        Group("More", p) { MoreInSettings(p, "quran", "Marks, ruled lines, translation, text size, keep the screen on") }
         Spacer(Modifier.height(6.dp))
     }
 }

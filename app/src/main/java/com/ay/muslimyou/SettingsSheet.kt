@@ -5,8 +5,8 @@ package com.ay.muslimyou
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.activity.BackEventCompat
-import androidx.activity.compose.PredictiveBackHandler
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -97,97 +97,48 @@ fun SettingsPage(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
-    var screen by remember { mutableStateOf(start ?: "main") }
+    val locationOff = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
+    val scrolls = remember { HashMap<String, androidx.compose.foundation.ScrollState>() }
+    Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) {
+        Level(start ?: "main", p, s, scrolls, locationOff, message, onChange, onUseLocation, onClose)
+    }
+}
+
+/**
+ * One level of Settings: its own screen and, when you open something from it, the next level as a reader over it. Every level is a
+ * [ReaderHost] like the readers of the Quran, Hadith and Dua pages, so going back follows the finger the same way: the screen you leave
+ * shrinks away over the one behind. The back arrow goes through the same gesture.
+ */
+@Composable
+private fun Level(
+    screen: String, p: Pal, s: Settings, scrolls: HashMap<String, androidx.compose.foundation.ScrollState>, locationOff: Boolean,
+    message: String?, onChange: (Settings) -> Unit, onUseLocation: () -> Unit, onClose: () -> Unit,
+) {
+    var child by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val entry = remember { start ?: "main" }
-    val parent = when {
-        screen == entry -> null
-        screen == "city" || screen == "method" || screen == "makruh" -> "namaz"
-        else -> "main"
-    }
-    val on = Color(p.on)
-    val locationOff = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
-    val haptic = LocalHapticFeedback.current
-    val drag = remember { Animatable(0f) }
-    val commit = remember { Animatable(0f) }
-    var silent by remember { mutableStateOf(false) }
-    val scrolls = remember { HashMap<String, androidx.compose.foundation.ScrollState>() }
-    var fromRight by remember { mutableStateOf(false) }
-    var closing by remember { mutableStateOf(false) }
-    // back: the page shrinks and slides with the finger (predictive back); letting go goes up one level or closes the page
-    PredictiveBackHandler(enabled = !closing) { events ->
-        try {
-            events.collect { e -> fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT; drag.snapTo(e.progress) }
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            when {
-                searching -> { searching = false; query = ""; drag.animateTo(0f, tween(200)) }
-                parent != null -> {
-                    // the sub-screen slides away over its parent, which was waiting underneath
-                    commit.animateTo(1f, tween(220, easing = FastOutSlowInEasing))
-                    silent = true; screen = parent
-                    drag.snapTo(0f); commit.snapTo(0f)
-                    androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }
-                    silent = false
+    val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    // with the search open, back closes the search first (this handler is newer than the reader's, so it goes first)
+    BackHandler(enabled = searching) { searching = false; query = "" }
+    ReaderHost(
+        base = p, readerOpen = child != null, onBarHidden = {}, onClosed = { child = null },
+        home = {
+            Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RoundTop(p, "Back") { if (searching) { searching = false; query = "" } else back?.onBackPressed() }
+                    Box(Modifier.weight(1f))
+                    if (screen == "main") RoundTop(p, "Search", lit = searching) { searching = !searching; if (!searching) query = "" }
                 }
-                else -> { closing = true; drag.animateTo(1f, tween(180)); onClose() }
-            }
-        } catch (e: CancellationException) {
-            drag.animateTo(0f, tween(220, easing = FastOutSlowInEasing))
-        }
-    }
-    val go: (String) -> Unit = { screen = it }
-    val depth = { name: String -> when (name) { "main" -> 0; "city", "method", "makruh" -> 2; else -> 1 } }
-    Column(
-        Modifier.fillMaxSize()
-            .graphicsLayer {
-                val d = if (parent == null) drag.value else 0f
-                val side = if (fromRight) -1f else 1f
-                scaleX = 1f - 0.1f * d; scaleY = 1f - 0.1f * d
-                translationX = side * d * 24.dp.toPx()
-                alpha = if (closing) (1f - drag.value).coerceIn(0f, 1f) else 1f
-                shape = RoundedCornerShape((32 * d).dp); clip = d > 0f
-            }
-            .background(Color(p.bg)).pointerInput(Unit) { detectTapGestures { } }.statusBarsPadding(),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            RoundTop(p, "Back") { if (searching) { searching = false; query = "" } else if (parent != null) screen = parent else onClose() }
-            Box(Modifier.weight(1f))
-            if (screen == "main") RoundTop(p, "Search", lit = searching) { searching = !searching; if (!searching) query = "" }
-        }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            // while a sub-screen is being dragged away, its parent waits underneath, a little to the left
-            if (parent != null && (drag.value > 0f || commit.value > 0f)) {
-                Box(Modifier.fillMaxSize().graphicsLayer { translationX = -(1f - drag.value.coerceAtLeast(commit.value)) * 40.dp.toPx(); alpha = 0.6f + 0.4f * drag.value.coerceAtLeast(commit.value) }) {
-                    ScreenBody(parent, p, s, scrolls, locationOff, searching, query, { query = it }, message, onChange, onUseLocation, onClose, go, { screen = it; searching = false; query = "" })
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    ScreenBody(
+                        screen, p, s, scrolls, locationOff, searching, query, { query = it }, message, onChange, onUseLocation, onClose,
+                        { child = it }, { found -> if (found != "main") child = found; searching = false; query = "" },
+                    )
                 }
             }
-            AnimatedContent(
-                targetState = screen, modifier = Modifier.fillMaxSize().graphicsLayer {
-                    val d = if (parent != null) drag.value else 0f
-                    val side = if (fromRight) -1f else 1f
-                    scaleX = 1f - 0.08f * d; scaleY = 1f - 0.08f * d
-                    translationX = side * (d * 28.dp.toPx() + commit.value * size.width)
-                    alpha = 1f - 0.5f * commit.value
-                    shape = RoundedCornerShape((28 * d).dp); clip = d > 0f
-                },
-                transitionSpec = {
-                    if (silent) EnterTransition.None togetherWith ExitTransition.None
-                    else {
-                        val deeper = depth(targetState) > depth(initialState)
-                        val dir = if (deeper) 1 else -1
-                        (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { dir * it / 5 } + fadeIn(tween(260, delayMillis = 60))) togetherWith
-                            (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -dir * it / 6 } + fadeOut(tween(160)))
-                    }
-                },
-                label = "settings screen",
-            ) { shown ->
-                Box(Modifier.fillMaxSize().background(Color(p.bg))) {
-                    ScreenBody(shown, p, s, scrolls, locationOff, searching, query, { query = it }, message, onChange, onUseLocation, onClose, go, { screen = it; searching = false; query = "" })
-                }
-            }
-        }
-    }
+        },
+        reader = { child?.let { Level(it, p, s, scrolls, locationOff, message, onChange, onUseLocation, onClose) } },
+    )
 }
 
 /** One screen of Settings with its title; each keeps its own scroll position, so the parent is still where you left it. */
@@ -261,7 +212,7 @@ private val HITS = listOf(
     Hit("Hijri date", "Namaz", "namaz", MIcon.BEDTIME), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
     Hit("Verse of the day", "Cards on Namaz", "cards", MIcon.MENU_BOOK), Hit("Hadith of the day", "Cards on Namaz", "cards", MIcon.ARTICLE),
     Hit("Fasting reminders", "Cards on Namaz", "cards", MIcon.GRID_VIEW), Hit("Friday card", "Cards on Namaz", "cards", MIcon.GRID_VIEW),
-    Hit("Quran", "Settings", "quran", MIcon.MENU_BOOK), Hit("Colour the marks", "Quran", "quran", MIcon.MENU_BOOK), Hit("Ruled lines", "Quran", "quran", MIcon.MENU_BOOK),
+    Hit("Quran", "Settings", "quran", MIcon.MENU_BOOK), Hit("Page by page or verse by verse", "Quran", "quran", MIcon.MENU_BOOK), Hit("Colour the marks", "Quran", "quran", MIcon.MENU_BOOK), Hit("Ruled lines", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Keep the screen on", "Quran, Hadith, Dua", "quran", MIcon.TUNE), Hit("Text size", "Quran, Hadith", "quran", MIcon.TUNE), Hit("Translation", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Tafseer, show the ayah above", "Quran", "quran", MIcon.MENU_BOOK), Hit("Night surahs tile", "Quran", "quran", MIcon.BEDTIME), Hit("Ayat al-Kursi tile", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Hadith", "Settings", "hadith", MIcon.ARTICLE), Hit("Hadith language", "Hadith", "hadith", MIcon.ARTICLE), Hit("Show the grade", "Hadith", "hadith", MIcon.ARTICLE),
@@ -428,7 +379,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     Section("Reading", p)
     JoinedGroup(p) {
         val tiles = listOf("tileNight", "tileKursi").count { pref("quran", it, true) }
-        SRow(p, MIcon.MENU_BOOK, 4, 2, "Quran", "${LANGS3[Prefs.int("quran", "lang", 2).coerceIn(0, 2)]} · ${SIZES[Prefs.int("quran", "mushafSize", 1).coerceIn(0, 2)].lowercase()} text · $tiles tiles", { go("quran") }) { Chevron(p) }
+        SRow(p, MIcon.MENU_BOOK, 4, 2, "Quran", "${if (pref("quran", "verseMode", false)) "Verse by verse" else "Page by page"} \u00B7 ${LANGS3[Prefs.int("quran", "lang", 2).coerceIn(0, 2)]} · ${SIZES[Prefs.int("quran", "mushafSize", 1).coerceIn(0, 2)].lowercase()} text · $tiles tiles", { go("quran") }) { Chevron(p) }
         val hl = listOf("Arabic only", "English only", "Arabic and English")[Prefs.int("hadith", "lang", 2).coerceIn(0, 2)]
         SRow(p, MIcon.ARTICLE, 5, 2, "Hadith", "$hl · ${SIZES[Prefs.int("hadith", "size", 1).coerceIn(0, 2)].lowercase()} · grade ${if (pref("hadith", "grade", true)) "shown" else "hidden"}", { go("hadith") }) { Chevron(p) }
         SRow(p, MIcon.VOLUNTEER_ACTIVISM, 2, 2, "Dua", "Transliteration ${if (pref("dua", "translit", true)) "on" else "off"} · narration ${if (pref("dua", "short", true)) "hidden" else "shown"}", { go("dua") }) { Chevron(p) }
@@ -513,6 +464,10 @@ private fun MakruhSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
 
 @Composable
 private fun QuranSettings(p: Pal) {
+    Section("Reading mode", p)
+    JoinedGroup(p) {
+        SChoice(p, MIcon.MENU_BOOK, 5, 2, "Open the Quran", "The page as in the mushaf, or one ayah at a time", listOf("Page by page", "Verse by verse"), if (pref("quran", "verseMode", false)) 1 else 0) { Prefs.setBool("quran", "verseMode", it == 1) }
+    }
     Section("Page by page", p)
     JoinedGroup(p) {
         SChoice(p, MIcon.TUNE, 0, 2, "Text size", "The Arabic of the page", SIZES, Prefs.int("quran", "mushafSize", 1)) { Prefs.setInt("quran", "mushafSize", it) }
