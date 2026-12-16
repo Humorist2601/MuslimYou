@@ -258,7 +258,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
                     if (a > 0f) drawRect(Color.Black, alpha = a)
                 },
         ) {
-            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, { ay -> verseTarget = ay; reader = QuranData.pageOfAyah(ay) }, reader, lastPage, recentTick, verseMode) { verseMode = it; quranPrefs(context).edit().putBoolean("verseMode", it).apply() }
+            QuranHome(base, if (embedded) null else ({ scope.launch { leave.animateTo(1f, tween(220)); onClose() } }), bottomPad, { reader = it }, { ay -> verseTarget = ay; reader = QuranData.pageOfAyah(ay) }, reader, lastPage, recentTick, verseMode, { quranPrefs(context).edit().remove("recent").apply(); recentTick++ }) { verseMode = it; quranPrefs(context).edit().putBoolean("verseMode", it).apply() }
         }
         if (reader != null) {
             // the screen you leave: shrinks to 90%, slides right from the left edge, follows the finger; after you let go it grows back
@@ -327,7 +327,7 @@ private fun gotoFor(q: String): List<Goto> {
 private fun norm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 
 @Composable
-private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, onOpenAyah: (Int) -> Unit, readerOpen: Int?, lastPage: Int, recentTick: Int, verseMode: Boolean, onMode: (Boolean) -> Unit) {
+private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (Int) -> Unit, onOpenAyah: (Int) -> Unit, readerOpen: Int?, lastPage: Int, recentTick: Int, verseMode: Boolean, onClearRecent: () -> Unit, onMode: (Boolean) -> Unit) {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(QuranData.isLoaded) }
     LaunchedEffect(Unit) {
@@ -368,6 +368,14 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             val last = lastPage.coerceIn(1, QuranData.PAGES)
             val recents = remember(readerOpen, recentTick) { recentPages(context).filter { it != last }.take(6) }
             val bookmarks = remember(readerOpen) { (prefs.getStringSet("bm", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.sorted() }
+            // ayahs saved in verse mode: "2:255" in prefs, as (surah, ayah) counted from 0
+            val ayahMarks = remember(readerOpen) {
+                (prefs.getStringSet("vbm", emptySet()) ?: emptySet()).mapNotNull { k ->
+                    val (a, b) = k.split(':').mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 } ?: return@mapNotNull null
+                    if (a in 1..114) (a - 1) to (b - 1) else null
+                }.sortedWith(compareBy({ it.first }, { it.second }))
+            }
+            val errorColor = if (bg.luminance() > 0.5f) Color(0xFFB3261E) else Color(0xFFFF8A80)
             var query by remember { mutableStateOf("") }
             var tab by remember { mutableStateOf(0) }
             val q = query.trim()
@@ -444,16 +452,32 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                             Txt("Recent", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(recents) { pg -> PageChip(pg, on, onOpen) }
+                                // the last tile of the row, at its far end
+                                item {
+                                    Box(
+                                        Modifier.clip(RoundedCornerShape(20.dp)).background(errorColor.copy(alpha = 0.16f)).clickable(onClick = onClearRecent)
+                                            .padding(horizontal = 20.dp, vertical = 10.dp).heightIn(min = 38.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) { Txt("Clear", 14, 700, errorColor) }
+                                }
                             }
                         }
                     }
                 }
                 item(key = "bookmarks") {
-                    Reveal(showHome && bookmarks.isNotEmpty()) {
+                    Reveal(showHome && (if (verseMode) ayahMarks.isNotEmpty() else bookmarks.isNotEmpty())) {
                         Column {
                             Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
                             LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(bookmarks) { pg -> PageChip(pg, on, onOpen) }
+                                if (verseMode) items(ayahMarks) { (sr, ay) ->
+                                    Column(
+                                        Modifier.clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.08f))
+                                            .clickable { onOpenAyah(QuranData.surahs[sr].start + ay) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                                    ) {
+                                        Txt("${sr + 1}:${ay + 1}", 14, 700, on)
+                                        Txt(QuranData.surahs[sr].en, 12, 500, on.copy(alpha = 0.65f))
+                                    }
+                                } else items(bookmarks) { pg -> PageChip(pg, on, onOpen) }
                             }
                         }
                     }

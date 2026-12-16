@@ -76,7 +76,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val VERSE_SHEET_ITEMS = listOf(
-    BarItem("Ayahs", MIcon.FORMAT_LIST_NUMBERED), BarItem("Surahs", MIcon.GRID_VIEW), BarItem("Settings", MIcon.TUNE),
+    BarItem("Ayahs", MIcon.FORMAT_LIST_NUMBERED), BarItem("Surahs", MIcon.GRID_VIEW), BarItem("Saved", MIcon.BOOKMARK), BarItem("Settings", MIcon.TUNE),
 )
 
 private fun verseSaved(c: Context): Set<String> = HashSet(quranPrefs(c).getStringSet("vbm", emptySet()) ?: emptySet())
@@ -173,7 +173,9 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
         }
     }
     if (sheet) VerseSheet(
-        p, s, pager.currentPage, arSize, showUrdu, showEnglish,
+        p, s, pager.currentPage, arSize, showUrdu, showEnglish, saved,
+        onToggleSaved = { saved = verseToggle(context, it) },
+        onOpenSaved = { t, a -> sheet = false; if (t == s) scope.launch { pager.scrollToPage(a) } else onSwitch(t, a) },
         onAyah = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } },
         onSurah = { t -> sheet = false; onSwitch(t, 0) },
         onSize = { arSize = it; prefs.edit().putInt("vsize", it).apply() },
@@ -259,7 +261,8 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VerseSheet(
-    p: Pal, s: Int, current: Int, arSize: Int, showUrdu: Boolean, showEnglish: Boolean,
+    p: Pal, s: Int, current: Int, arSize: Int, showUrdu: Boolean, showEnglish: Boolean, saved: Set<String>,
+    onToggleSaved: (String) -> Unit, onOpenSaved: (Int, Int) -> Unit,
     onAyah: (Int) -> Unit, onSurah: (Int) -> Unit, onSize: (Int) -> Unit, onUrdu: (Boolean) -> Unit, onEnglish: (Boolean) -> Unit, onClose: () -> Unit,
 ) {
     val on = Color(p.on); val mut = Color(p.mut)
@@ -305,6 +308,31 @@ private fun VerseSheet(
                                     String(intArrayOf(sr.glyph, 0xE903), 0, 2),
                                     style = TextStyle(color = mut, fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
                                 )
+                            }
+                        }
+                    }
+                    2 -> {
+                        val marks = saved.mapNotNull { k ->
+                            val v = k.split(':').mapNotNull { it.toIntOrNull() }
+                            if (v.size == 2 && v[0] in 1..114) (v[0] - 1) to (v[1] - 1) else null
+                        }.sortedWith(compareBy({ it.first }, { it.second }))
+                        if (marks.isEmpty()) Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+                            Txt("Tap Save under an ayah and it is kept here.", 15, 500, mut, align = TextAlign.Center)
+                        } else LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(marks) { (sr, ay) ->
+                                Row(
+                                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(on.copy(alpha = 0.06f)).clickable { onOpenSaved(sr, ay) }.padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Txt(QuranData.surahs[sr].en, 16, 600, on)
+                                        Txt("Ayah ${ay + 1}", 12, 500, mut)
+                                    }
+                                    Box(
+                                        Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Remove from saved" }.clickable { onToggleSaved("${sr + 1}:${ay + 1}") },
+                                        contentAlignment = Alignment.Center,
+                                    ) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) } }
+                                }
                             }
                         }
                     }

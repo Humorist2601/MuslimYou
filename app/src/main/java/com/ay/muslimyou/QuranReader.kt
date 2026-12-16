@@ -254,12 +254,15 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
         Text(QuranData.surahs[QuranData.lastSurahOfPage(page)].ar, Modifier.align(Alignment.CenterStart).padding(start = 4.dp), style = small, maxLines = 1)
         Text(QuranData.paras[QuranData.paraOfPage(page) - 1].name, Modifier.align(Alignment.CenterEnd).padding(end = 4.dp), style = small, maxLines = 1)
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-            if (bookmarked) Canvas(Modifier.size(14.dp)) {
-                val w = size.width; val h = size.height
-                drawPath(
-                    Path().apply { moveTo(w * 0.2f, 0f); lineTo(w * 0.8f, 0f); lineTo(w * 0.8f, h); lineTo(w * 0.5f, h * 0.72f); lineTo(w * 0.2f, h); close() },
-                    Color(0xFFFF9800),
-                )
+            // the bookmark has a slot of its own, with the same room on the other side, so the number stays where it is
+            Box(Modifier.size(14.dp)) {
+                if (bookmarked) Canvas(Modifier.fillMaxSize()) {
+                    val w = size.width; val h = size.height
+                    drawPath(
+                        Path().apply { moveTo(w * 0.2f, 0f); lineTo(w * 0.8f, 0f); lineTo(w * 0.8f, h); lineTo(w * 0.5f, h * 0.72f); lineTo(w * 0.2f, h); close() },
+                        Color(0xFFFF9800),
+                    )
+                }
             }
             Text(
                 page.toString(),
@@ -269,6 +272,7 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
                     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
                 ),
             )
+            Spacer(Modifier.size(14.dp))
         }
     }
 }
