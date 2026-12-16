@@ -5,7 +5,19 @@ package com.ay.muslimyou
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import androidx.activity.compose.BackHandler
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import kotlinx.coroutines.CancellationException
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -86,45 +98,86 @@ fun SettingsPage(
     var screen by remember { mutableStateOf(start ?: "main") }
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
-    val parent = when (screen) { "city", "method", "makruh" -> "namaz"; "main" -> null; else -> "main" }
-    BackHandler {
-        when {
-            searching -> { searching = false; query = "" }
-            parent != null -> screen = parent
-            else -> onClose()
-        }
+    val entry = remember { start ?: "main" }
+    val parent = when {
+        screen == entry -> null
+        screen == "city" || screen == "method" || screen == "makruh" -> "namaz"
+        else -> "main"
     }
     val on = Color(p.on)
     val locationOff = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED
-    Column(Modifier.fillMaxSize().background(Color(p.bg)).pointerInput(Unit) { detectTapGestures { } }.statusBarsPadding()) {
+    val haptic = LocalHapticFeedback.current
+    val drag = remember { Animatable(0f) }
+    var fromRight by remember { mutableStateOf(false) }
+    var closing by remember { mutableStateOf(false) }
+    // back: the page shrinks and slides with the finger (predictive back); letting go goes up one level or closes the page
+    PredictiveBackHandler(enabled = !closing) { events ->
+        try {
+            events.collect { e -> fromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT; drag.snapTo(e.progress) }
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            when {
+                searching -> { searching = false; query = ""; drag.animateTo(0f, tween(200)) }
+                parent != null -> { drag.animateTo(1f, tween(140)); screen = parent; drag.snapTo(0f) }
+                else -> { closing = true; drag.animateTo(1f, tween(180)); onClose() }
+            }
+        } catch (e: CancellationException) {
+            drag.animateTo(0f, tween(220, easing = FastOutSlowInEasing))
+        }
+    }
+    val go: (String) -> Unit = { screen = it }
+    val depth = { name: String -> when (name) { "main" -> 0; "city", "method", "makruh" -> 2; else -> 1 } }
+    Column(
+        Modifier.fillMaxSize()
+            .graphicsLayer {
+                val d = drag.value
+                val side = if (fromRight) -1f else 1f
+                scaleX = 1f - 0.1f * d; scaleY = 1f - 0.1f * d
+                translationX = side * d * 24.dp.toPx()
+                alpha = if (closing) (1f - drag.value).coerceIn(0f, 1f) else 1f
+                shape = RoundedCornerShape((32 * d).dp); clip = d > 0f
+            }
+            .background(Color(p.bg)).pointerInput(Unit) { detectTapGestures { } }.statusBarsPadding(),
+    ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             RoundTop(p, "Back") { if (searching) { searching = false; query = "" } else if (parent != null) screen = parent else onClose() }
             Box(Modifier.weight(1f))
             if (screen == "main") RoundTop(p, "Search", lit = searching) { searching = !searching; if (!searching) query = "" }
         }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()) {
-            val title = when (screen) {
-                "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
-                "makruh" -> "Makruh times"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
+        AnimatedContent(
+            targetState = screen, modifier = Modifier.weight(1f),
+            transitionSpec = {
+                val deeper = depth(targetState) > depth(initialState)
+                val dir = if (deeper) 1 else -1
+                (slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { dir * it / 5 } + fadeIn(tween(260, delayMillis = 60))) togetherWith
+                    (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -dir * it / 6 } + fadeOut(tween(160)))
+            },
+            label = "settings screen",
+        ) { shown ->
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+                val title = when (shown) {
+                    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "city" -> "City"; "method" -> "Method"
+                    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "about" -> "Sources"; "dev" -> "Developer"; else -> "Settings"
+                }
+                Txt(title, 34, 600, on, Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp), wide = true)
+                if (shown == "main") {
+                    AnimatedVisibility(searching, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { SearchField(p, query) { query = it } }
+                    if (searching) SearchResults(p, query) { screen = it; searching = false; query = "" }
+                    else MainSettings(p, s, locationOff, onUseLocation, go)
+                } else when (shown) {
+                    "namaz" -> NamazSettings(p, s, onChange, go)
+                    "cards" -> CardsSettings(p)
+                    "city" -> CitySettings(p, s, message, locationOff, onChange, onUseLocation)
+                    "method" -> MethodSettings(p, s, onChange)
+                    "makruh" -> MakruhSettings(p, s, onChange)
+                    "quran" -> QuranSettings(p)
+                    "hadith" -> HadithSettings(p)
+                    "dua" -> DuaSettings(p)
+                    "colours" -> ColourSettings(p, s, onChange)
+                    "about" -> AboutSettings(p)
+                    "dev" -> DevSettings(p, onClose)
+                }
+                Box(Modifier.height(32.dp))
             }
-            Txt(title, 34, 600, on, Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp), wide = true)
-            if (screen == "main") {
-                AnimatedVisibility(searching, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) { SearchField(p, query) { query = it } }
-                if (searching) SearchResults(p, query) { screen = it; searching = false; query = "" }
-                else MainSettings(p, s, locationOff, onUseLocation) { screen = it }
-            } else when (screen) {
-                "namaz" -> NamazSettings(p, s, onChange) { screen = it }
-                "city" -> CitySettings(p, s, message, locationOff, onChange, onUseLocation)
-                "method" -> MethodSettings(p, s, onChange)
-                "makruh" -> MakruhSettings(p, s, onChange)
-                "quran" -> QuranSettings(p)
-                "hadith" -> HadithSettings(p)
-                "dua" -> DuaSettings(p)
-                "colours" -> ColourSettings(p, s, onChange)
-                "about" -> AboutSettings(p)
-                "dev" -> DevSettings(p, onClose)
-            }
-            Box(Modifier.height(32.dp))
         }
     }
 }
@@ -135,7 +188,7 @@ fun SettingsPage(
 private fun RoundTop(p: Pal, label: String, lit: Boolean = false, onClick: () -> Unit) {
     val on = Color(p.on)
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(if (lit) Color(p.pri) else on.copy(alpha = 0.1f)).semantics { contentDescription = label }.pressClick(0.9f, onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(if (lit) Color(p.pri) else on.copy(alpha = 0.1f)).semantics { contentDescription = label }.pressClick(0.9f, tick = true, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         val fg = if (lit) Color(p.onPri) else on
@@ -162,8 +215,8 @@ private val HITS = listOf(
     Hit("Namaz", "Settings", "namaz", MIcon.MOSQUE), Hit("City", "Namaz", "city", MIcon.EXPLORE), Hit("Use my location", "Namaz · City", "city", MIcon.EXPLORE),
     Hit("Calculation method", "Namaz", "method", MIcon.TUNE), Hit("Asr", "Namaz", "namaz", MIcon.WB_TWILIGHT), Hit("Makruh times", "Namaz", "makruh", MIcon.SHIELD),
     Hit("Hijri date", "Namaz", "namaz", MIcon.BEDTIME), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
-    Hit("Verse of the day", "Namaz · Cards", "namaz", MIcon.MENU_BOOK), Hit("Hadith of the day", "Namaz · Cards", "namaz", MIcon.ARTICLE),
-    Hit("Fasting reminders", "Namaz · Cards", "namaz", MIcon.GRID_VIEW), Hit("Friday card", "Namaz · Cards", "namaz", MIcon.GRID_VIEW),
+    Hit("Verse of the day", "Cards on Namaz", "cards", MIcon.MENU_BOOK), Hit("Hadith of the day", "Cards on Namaz", "cards", MIcon.ARTICLE),
+    Hit("Fasting reminders", "Cards on Namaz", "cards", MIcon.GRID_VIEW), Hit("Friday card", "Cards on Namaz", "cards", MIcon.GRID_VIEW),
     Hit("Quran", "Settings", "quran", MIcon.MENU_BOOK), Hit("Colour the marks", "Quran", "quran", MIcon.MENU_BOOK), Hit("Ruled lines", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Keep the screen on", "Quran, Hadith, Dua", "quran", MIcon.TUNE), Hit("Text size", "Quran, Hadith", "quran", MIcon.TUNE), Hit("Translation", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Tafseer, show the ayah above", "Quran", "quran", MIcon.MENU_BOOK), Hit("Night surahs tile", "Quran", "quran", MIcon.BEDTIME), Hit("Ayat al-Kursi tile", "Quran", "quran", MIcon.MENU_BOOK),
@@ -251,7 +304,7 @@ private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int) {
 @Composable
 private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: AnnotatedString, desc: String?, onClick: (() -> Unit)?, trailing: (@Composable () -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 68.dp).let { if (onClick != null) it.pressClick(0.98f, onClick = onClick) else it }.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 68.dp).let { if (onClick != null) it.pressClick(0.98f, tick = true, onClick = onClick) else it }.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Tile(p, icon, index, tone)
@@ -289,7 +342,8 @@ private fun SChoice(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, d
                 if (desc != null) Txt(desc, 14, 400, Color(p.mut), Modifier.padding(top = 1.dp))
             }
         }
-        SlideSwitch(p, labels, selected, Modifier.padding(top = 12.dp), onSelect)
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+        SlideSwitch(p, labels, selected, Modifier.padding(top = 12.dp)) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); onSelect(it) }
     }
 }
 
@@ -297,9 +351,9 @@ private fun SChoice(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, d
 private fun SStepper(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
     SRow(p, icon, index, tone, title, desc, null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("−", 20, 700, Color(p.on), Modifier.size(36.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Less" }.pressClick(0.9f, onClick = onMinus).padding(top = 4.dp), TextAlign.Center)
+            Txt("−", 20, 700, Color(p.on), Modifier.size(36.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Less" }.pressClick(0.9f, tick = true, onClick = onMinus).padding(top = 4.dp), TextAlign.Center)
             Txt(value, 16, 700, Color(p.on), Modifier.padding(horizontal = 10.dp), TextAlign.Center)
-            Txt("+", 20, 700, Color(p.on), Modifier.size(36.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "More" }.pressClick(0.9f, onClick = onPlus).padding(top = 4.dp), TextAlign.Center)
+            Txt("+", 20, 700, Color(p.on), Modifier.size(36.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "More" }.pressClick(0.9f, tick = true, onClick = onPlus).padding(top = 4.dp), TextAlign.Center)
         }
     }
 }
@@ -325,7 +379,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     JoinedGroup(p) {
         SRow(p, MIcon.MOSQUE, 0, 0, "Namaz", "${s.placeName} · ${methodShort(s.method)} · ${if (s.hanafi) "Hanafi" else "standard Asr"}", { go("namaz") }) { Chevron(p) }
         val cards = listOf("cardVerse", "cardHadith", "cardFast", "cardFriday").count { pref("settings", it, true) }
-        SRow(p, MIcon.GRID_VIEW, 1, 0, "Cards on Namaz", if (cards == 4) "Verse, hadith, fasting, Friday · all shown" else "$cards of 4 shown", { go("namaz") }) { Chevron(p) }
+        SRow(p, MIcon.GRID_VIEW, 1, 0, "Cards on Namaz", if (cards == 4) "Verse, hadith, fasting, Friday · all shown" else "$cards of 4 shown", { go("cards") }) { Chevron(p) }
     }
     Section("Reading", p)
     JoinedGroup(p) {
@@ -364,7 +418,11 @@ private fun NamazSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit, go:
     JoinedGroup(p) {
         SChoice(p, MIcon.TUNE, 1, 1, "Clock", "How times are written", listOf("24 hour", "12 hour"), if (pref("settings", "h12", false)) 1 else 0) { Prefs.setBool("settings", "h12", it == 1) }
     }
-    Section("Cards on the page", p)
+}
+
+@Composable
+private fun CardsSettings(p: Pal) {
+    Txt("Choose which cards show under the prayer times.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
     JoinedGroup(p) {
         SToggle(p, MIcon.MENU_BOOK, 4, 2, "Verse of the day", "Opens verse by verse", pref("settings", "cardVerse", true)) { Prefs.setBool("settings", "cardVerse", it) }
         SToggle(p, MIcon.ARTICLE, 5, 2, "Hadith of the day", "Opens the hadith", pref("settings", "cardHadith", true)) { Prefs.setBool("settings", "cardHadith", it) }
@@ -523,7 +581,7 @@ private const val PARA2 = "Quran: IndoPak text and 16-line page layout from the 
 /** The row a reading sheet shows in place of the choices that moved to Settings. */
 @Composable
 internal fun MoreInSettings(p: Pal, page: String, sub: String) {
-    Row(Modifier.fillMaxWidth().pressClick(0.98f) { SettingsOpen.request = page }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().pressClick(0.98f, tick = true) { SettingsOpen.request = page }.padding(horizontal = 18.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Txt("More in Settings", 16, 600, Color(p.on))
             Txt(sub, 12, 500, Color(p.mut), Modifier.padding(top = 2.dp))

@@ -52,10 +52,11 @@ fun rememberPressFeel(rest: Dp, held: Dp, bumps: Int = 0, squeezeTo: Float = 0.9
 }
 
 /** A click with a press feel for bar buttons and list rows: it squeezes a little while held and springs back a little past its size. */
-fun Modifier.pressClick(squeezeTo: Float = 0.97f, enabled: Boolean = true, onClick: () -> Unit): Modifier = composed {
+fun Modifier.pressClick(squeezeTo: Float = 0.97f, enabled: Boolean = true, tick: Boolean = false, onClick: () -> Unit): Modifier = composed {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) squeezeTo else 1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow), label = "press")
     this.graphicsLayer { scaleX = scale; scaleY = scale }
-        .clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, enabled = enabled, onClick = onClick)
+        .clickable(interactionSource = interaction, indication = androidx.compose.foundation.LocalIndication.current, enabled = enabled, onClick = { if (tick) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); onClick() })
 }
