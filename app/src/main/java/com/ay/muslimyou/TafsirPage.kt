@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 
 private class TBlock(val kind: Int, val text: String) // 0 body, 1 heading, 2 Arabic quotation, 3 the ayah as the text gives it (muted)
 
@@ -127,6 +128,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
     val text = remember(s, a, lang) { Tafsir.get(context, code, s + 1, a + 1) }
     val blocks = remember(text, lang) { text?.let { tafsirBlocks(it, urdu) } ?: emptyList() }
     val listState = rememberLazyListState()
+    val tafScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(s, a, lang) { listState.scrollToItem(0) }
     val frac by remember { derivedStateOf { val total = listState.layoutInfo.totalItemsCount; if (total == 0) 0f else (((listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) + 1f) / total).coerceIn(0.02f, 1f) } }
     val rangeText = if (range.first == range.last) "Ayah ${range.first}" else "Ayahs ${range.first}–${range.last}"
@@ -148,7 +150,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
         (if (urdu) "Tafseer Ibn Kathir (Urdu)" else "Tafsir Ibn Kathir (abridged)") + "\n\n" + (text ?: "")
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().longPressToTop { tafScope.launch { listState.animateScrollToItem(0) } }.padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                     contentAlignment = Alignment.Center,
@@ -222,7 +224,12 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                         Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(on.copy(alpha = 0.1f))
                             .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { panel = true },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
-                    ) { Txt("${s + 1}:${if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"}", 17, 700, on) }
+                    ) {
+                        Text(
+                            "${s + 1}:${if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"}", maxLines = 1, softWrap = false,
+                            style = TextStyle(color = on, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = Sans),
+                        )
+                    }
                     DuaRound(p, null, "Previous explanation", canPrev, false, true) { goPrev() }
                     DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Ayahs, surahs and settings", true, false) { panel = true }
                 }
@@ -252,7 +259,7 @@ private fun TafsirSheet(
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
     var tab by remember { mutableIntStateOf(0) }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose, shape = SheetShape, sheetState = rememberFullSheetState(), containerColor = Color(p.bg), contentColor = on) {
+    ModalBottomSheet(onDismissRequest = onClose, shape = SheetShape, sheetState = rememberFullSheetState(), containerColor = Color(p.bg), contentColor = on) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
@@ -262,7 +269,7 @@ private fun TafsirSheet(
                             Txt("${QuranData.surahs[s].en} · $n ayahs", 15, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
                             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                                 androidx.compose.foundation.lazy.grid.GridCells.Adaptive(54.dp), Modifier.fillMaxSize().sheetFade(Color(p.bg)),
-                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items((0 until n).toList()) { i ->

@@ -48,7 +48,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -292,7 +291,7 @@ private fun VerseSheet(
                             Txt("${QuranData.surahs[s].en} · $n ayahs", 15, 700, on, Modifier.padding(start = 24.dp, top = 4.dp, bottom = 10.dp))
                             LazyVerticalGrid(
                                 GridCells.Adaptive(54.dp), Modifier.fillMaxSize().sheetFade(Color(p.bg)),
-                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+                                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 items((0 until n).toList()) { i ->

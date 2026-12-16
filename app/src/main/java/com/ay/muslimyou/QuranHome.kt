@@ -335,10 +335,12 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
     }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     LightStatusBar(bg.luminance() > 0.5f)
+    val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val homeScope = androidx.compose.runtime.rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                Modifier.fillMaxWidth().zIndex(1f)
+                Modifier.fillMaxWidth().zIndex(1f).longPressToTop { homeScope.launch { homeList.animateScrollToItem(0) } }
                     .drawBehind {
                         // the list fades in under the header (Brief You: 28 dp S-curve), drawn over the list
                         val fade = 28.dp.toPx()
@@ -410,7 +412,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             }
 
             val showHome = q.isEmpty()
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = (28 + bottomPad).dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
+            LazyColumn(Modifier.fillMaxSize(), state = homeList, contentPadding = PaddingValues(top = 10.dp, bottom = (28 + bottomPad).dp + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
                 item(key = "search") {
                     ChipSearch(query, { query = it }, "Go to a surah, a page, or 2:255", p) {
                         goto.firstOrNull()?.let { g -> g.ayah?.let(onOpenAyah) ?: onOpen(g.page) } ?: found.singleOrNull()?.let { onOpenAyah(QuranData.surahs[it].start) }
@@ -612,7 +614,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             // the bar and the cookie share one centre line; the count sits under the bar
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(onPri.copy(alpha = 0.22f))) {
-                    Box(Modifier.fillMaxWidth(page / QuranData.PAGES.toFloat()).height(6.dp).clip(CircleShape).background(onPri))
+                    Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(page / QuranData.PAGES.toFloat()).height(6.dp).clip(CircleShape).background(onPri))
                 }
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp)

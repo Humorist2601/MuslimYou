@@ -91,24 +91,16 @@ private fun qnorm(s: String) = s.lowercase().filter { it.isLetterOrDigit() }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun QuranSheet(
-    p: Pal, startTab: Int, ayah: Int?, page: Int, bookmarks: Set<Int>, opts: QOpts,
+    p: Pal, follow: SheetFollow, startTab: Int, ayah: Int?, page: Int, bookmarks: Set<Int>, opts: QOpts,
     onOpts: (QOpts) -> Unit, onClearRecent: () -> Unit,
     onToggleBookmark: (Int) -> Unit, onGo: (Int) -> Unit, onClose: () -> Unit, onTafsir: (Int) -> Unit = {},
 ) {
-    val on = Color(p.on)
     var tab by remember { mutableStateOf(startTab) }
-    val sheetState = rememberFullSheetState()
-    val scope = rememberCoroutineScope()
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        shape = SheetShape,
-        sheetState = sheetState,
-        containerColor = Color(p.bg), contentColor = on,
-    ) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.66f).navigationBarsPadding()) {
+    FollowSheet(follow, p, onClosed = onClose) {
+        Column(Modifier.fillMaxWidth().weight(1f).navigationBarsPadding()) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when (tab) {
-                    0 -> AyahTab(p, ayah, page, page in bookmarks, opts.trans, opts.lang, onTafsir = { ayah?.let { a -> scope.launch { sheetState.hide(); onTafsir(a) } } }) { onToggleBookmark(page) }
+                    0 -> AyahTab(p, ayah, page, page in bookmarks, opts.trans, opts.lang, onTafsir = { ayah?.let(onTafsir) }) { onToggleBookmark(page) }
                     1 -> SurahsTab(p, page, onGo)
                     2 -> ParasTab(p, page, onGo)
                     3 -> SavedTab(p, bookmarks, onGo, onToggleBookmark)

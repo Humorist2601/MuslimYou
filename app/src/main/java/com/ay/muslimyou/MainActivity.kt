@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
                     when (page) {
                         0 -> HomeScreen(settings, dark, { showQibla = true }, {}) { showSettings = true }
                         1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
-                        2 -> HadithPage(pal)
+                        2 -> HadithPage(pal, bottomPad = 96, onReader = { readerOpen = it })
                         else -> DuaSection(pal, bottomPad = 96, onReader = { readerOpen = it })
                     }
                   }

@@ -15,7 +15,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -57,6 +60,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
@@ -130,6 +134,9 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             prefs.edit().putStringSet("bm", bookmarks.map { it.toString() }.toSet()).apply()
         }
         val scope = rememberCoroutineScope()
+        val follow = remember { SheetFollow(scope) }
+        fun openSheet(r: SheetReq) { sheet = r; follow.animateTo(1f, 320) }
+        fun closeSheet(then: () -> Unit = {}) { follow.animateTo(0f, 240) { sheet = null; then() } }
         val shown = pager.currentPage + 1
         val info = remember(shown) { QuranData.pageInfo(shown) }
         val fontDp = if (LocalConfiguration.current.smallestScreenWidthDp > 550) 34f else 25f
@@ -156,45 +163,44 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             base = p, readerOpen = tafsirShown, onBarHidden = {}, onClosed = { tafsirShown = false },
             home = {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().pointerInput(sheet == null) {
-                if (sheet != null) return@pointerInput
-                var drag = 0f
-                detectVerticalDragGestures(
-                    onDragStart = { drag = 0f },
-                    onVerticalDrag = { change, dy ->
-                        drag += dy
-                        if (drag < -swipeUpPx) {
-                            drag = 0f
-                            change.consume()
-                            view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-                            sheet = SheetReq(1, null)
-                        }
-                    },
-                )
-            },
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                .graphicsLayer {
+                    // the page blurs as the sheet comes up (Android 12 and up; the dim alone before)
+                    if (android.os.Build.VERSION.SDK_INT >= 31 && follow.progress > 0.02f) {
+                        val r = 14f * follow.progress * density
+                        renderEffect = androidx.compose.ui.graphics.BlurEffect(r, r, androidx.compose.ui.graphics.TileMode.Clamp)
+                    }
+                }
+                // swiping up anywhere on the page pulls the sheet up with the finger; letting go finishes it either way
+                .draggable(
+                    Orientation.Vertical,
+                    rememberDraggableState { dy -> if (sheet != null) follow.dragBy(dy) },
+                    onDragStarted = { if (sheet == null) { follow.snapTo(0f); sheet = SheetReq(1, null) } },
+                    onDragStopped = { v -> if (sheet != null) follow.settle(v) { sheet = null } },
+                ),
         ) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 HorizontalPager(state = pager, reverseLayout = true, modifier = Modifier.fillMaxSize()) { i ->
                     MushafPage(
                         page = i + 1, p = p, fontDp = fontDp, highlight = sheet?.ayah ?: -1, opts = opts,
                         bookmarked = (i + 1) in bookmarks, onToggleBookmark = { toggleBookmark(i + 1) },
-                        onTapAyah = { a -> sheet = SheetReq(0, a) },
+                        onTapAyah = { a -> openSheet(SheetReq(0, a)) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
             // a very slight progress line: one segment per para (as long as the para), filling from the right as the pages go, the para you are in a little thicker.
             // It is also the way into the sheet (tap it, or swipe up anywhere), so there is no separate pill
-            ProgressStrip(shown, Color(p.pri), on, onClick = { sheet = SheetReq(1, null) })
+            ProgressStrip(shown, Color(p.pri), on, onClick = { openSheet(SheetReq(1, null)) })
         }
         sheet?.let { req ->
             QuranSheet(
-                p = p, startTab = req.tab, ayah = req.ayah, page = shown, bookmarks = bookmarks,
+                p = p, follow = follow, startTab = req.tab, ayah = req.ayah, page = shown, bookmarks = bookmarks,
                 opts = opts, onOpts = { setOpts(it) }, onClearRecent = { prefs.edit().remove("recent").apply() },
                 onToggleBookmark = { toggleBookmark(it) },
-                onGo = { page -> sheet = null; scope.launch { pager.scrollToPage(page - 1) } },
+                onGo = { page -> closeSheet(); scope.launch { pager.scrollToPage(page - 1) } },
                 onClose = { sheet = null },
-                onTafsir = { a -> sheet = null; tafsirAyah = a; tafsirShown = true },
+                onTafsir = { a -> closeSheet { tafsirAyah = a; tafsirShown = true } },
             )
         }
             },
@@ -393,10 +399,10 @@ private fun MushafRow(
         val ps = ms.take(n).map { it.measure(Constraints()) }
         val spW = ms[n].measure(Constraints()).width.toFloat()
         val sumW = ps.sumOf { it.width }.toFloat()
-        // as in the reference, the circle that ends an ayah sits against the word after it: that gap is a small fixed one and takes no
-        // part in the spreading; every other gap is a space plus the spreading
-        val glue = 2f * d
-        val glued = BooleanArray(n) { i -> i + 1 < n && words[i].marker }
+        // the circle that ends an ayah sits against the last word of its own ayah (not against the first word of the next): that gap is a
+        // small fixed one and takes no part in the spreading; every other gap is a space plus the spreading
+        val glue = 3f * d
+        val glued = BooleanArray(n) { i -> i + 1 < n && words[i + 1].marker }
         val nGlued = glued.count { it }
         val spaces = (n - 1 - nGlued).coerceAtLeast(0)
         val widthDp = min(c.maxWidth / d, 700f)

@@ -178,10 +178,12 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     val onOpenRaw = onOpen
     val onOpen: (List<Dua>, String, Int) -> Unit = { l, t, i -> keyboard?.hide(); focus.clearFocus(); onOpenRaw(l, t, i) }
+    val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
+    val homeScope = androidx.compose.runtime.rememberCoroutineScope()
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                Modifier.fillMaxWidth().zIndex(1f)
+                Modifier.fillMaxWidth().zIndex(1f).longPressToTop { homeScope.launch { homeList.animateScrollToItem(0) } }
                     .drawBehind {
                         val fade = 28.dp.toPx()
                         translate(top = size.height) { drawRect(edgeFadeBrush(bg, solidAtBottom = false, height = fade), size = Size(size.width, fade)) }
@@ -207,8 +209,8 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                 onOpen(g.items, g.name, g.items.indexOf(d).coerceAtLeast(0))
             }
             LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 24.dp, bottom = (28 + bottomPad).dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                Modifier.fillMaxSize(), state = homeList,
+                contentPadding = PaddingValues(top = 10.dp, bottom = (28 + bottomPad).dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
             ) {
                 item(key = "search") { ChipSearch(query, { query = it }, "Search a dua or a situation", p) { results.firstOrNull()?.let(openDua) } }
                 if (q.isEmpty()) {
