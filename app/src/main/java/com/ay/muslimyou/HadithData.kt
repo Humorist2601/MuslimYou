@@ -123,4 +123,23 @@ object HadithData {
         }
         return byId(id)?.let { it to m.groupValues[2] }
     }
+
+    /** The collection id and number a daily hadith's source line points at ("Sahih al-Bukhari 1434", "Forty Hadith of an-Nawawi, 20"), or null. */
+    fun parseSource(src: String): Pair<String, String>? {
+        val m = Regex("""^(.*?)[ ,]+(\d+)\b""").find(src) ?: return null
+        val n = m.groupValues[1]
+        val id = when {
+            n.startsWith("Riyad") || n.startsWith("Hadith Qudsi") -> return null
+            n.startsWith("Sahih al-Bukhari") -> "bukhari"
+            n.startsWith("Sahih Muslim") -> "muslim"
+            n.contains("Tirmidhi") -> "tirmidhi"
+            n.contains("Dawud") -> "abudawud"
+            n.contains("Majah") -> "ibnmajah"
+            n.contains("Nasa") -> "nasai"
+            n.contains("Nawawi") -> "nawawi"
+            n.contains("Malik") -> "malik"
+            else -> return null
+        }
+        return id to m.groupValues[2]
+    }
 }

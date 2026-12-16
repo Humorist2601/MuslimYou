@@ -351,6 +351,12 @@ private fun TafsirSettings(
         DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText)
             context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }, {
+            // hold: the same words as a picture (the first part, so it stays readable)
+            val head = shareText.substringBefore("\n\n"); val body = shareText.substringAfter("\n\n", "").trim()
+            val short = if (body.length > 700) body.take(700).trimEnd() + "\u2026" else body
+            val urdu = body.any { it in '\u0600'..'\u06FF' }
+            ShareCard.share(context, "", listOf(ShareCard.Part(short, urdu)), head, null)
         })
     }
 }

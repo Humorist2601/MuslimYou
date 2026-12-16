@@ -64,6 +64,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.drop
@@ -90,10 +93,22 @@ fun HadithPage(p: Pal, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}) {
     LaunchedEffect(Unit) { if (!ready) { withContext(Dispatchers.Default) { HadithData.load(context) }; ready = true } }
     var open by remember { mutableStateOf<HOpen?>(null) }
     var tick by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // the hadith of the day on the Namaz page asks for its hadith: taken once this page is the one on screen
+    val pageActive = LocalPageActive.current
+    LaunchedEffect(HadithOpen.pending, pageActive, ready) {
+        val src = HadithOpen.pending
+        if (src != null && pageActive && ready) {
+            HadithOpen.pending = null
+            val t = HadithData.parseSource(src)
+            val c = t?.let { HadithData.byId(it.first) }
+            val i = if (t != null && c != null) withContext(Dispatchers.IO) { HadithData.find(context, c, t.second) } else null
+            if (c != null && i != null) open = HOpen(c.id, i)
+        }
+    }
     ReaderHost(
         base = p, readerOpen = open != null, onBarHidden = onReader, onBackStart = { tick++ }, onClosed = { open = null },
         home = { HadithHome(p, ready, tick, bottomPad) { open = it } },
-        reader = { open?.let { o -> androidx.compose.runtime.key(o) { HadithReader(p, o.id, o.index) { id, i -> open = HOpen(id, i) } } } },
+        reader = { open?.let { o -> androidx.compose.runtime.key(o) { HadithListFirst(p, o.id, o.index) { id, i -> open = HOpen(id, i) } } } },
     )
 }
 
@@ -152,12 +167,10 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                 Txt("Collections", 18, 700, on, Modifier.padding(start = 8.dp, top = 18.dp, bottom = 6.dp))
                 HadithData.collections.chunked(2).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { c -> CollectionTile(p, c, Modifier.weight(1f)) { open(HOpen(c.id, 0)) } }
+                        row.forEach { c -> CollectionTile(p, c, Modifier.weight(1f)) { open(HOpen(c.id, -1)) } }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                Box(Modifier.height(18.dp))
-                HadithCard(Daily.hadith(context, LocalDate.now()), p)
             }
             Box(Modifier.height((bottomPad + 24).dp))
         }
@@ -214,6 +227,61 @@ private fun CollectionTile(p: Pal, c: HCollection, modifier: Modifier, onClick: 
 /** English "Narrated X:" at the start, split from the text. */
 private val NARRATOR = Regex("""^\s*((?:It was )?[Nn]arrated\b[^:\n]{1,140}):\s*""")
 
+/** A collection opens on its list of books first, then the hadith one a page, like the Duas. [start] >= 0 opens that hadith at once. */
+@Composable
+private fun HadithListFirst(p: Pal, id: String, start: Int, onSwitch: (String, Int) -> Unit) {
+    val c = remember(id) { HadithData.byId(id) } ?: return
+    var chosen by remember { mutableStateOf(if (start >= 0) start else null) }
+    val spec = tween<androidx.compose.ui.unit.IntOffset>(340, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+    androidx.compose.animation.AnimatedContent(
+        targetState = chosen,
+        transitionSpec = {
+            if (targetState != null) {
+                (androidx.compose.animation.slideInHorizontally(spec) { it } togetherWith androidx.compose.animation.slideOutHorizontally(spec) { -it / 4 })
+                    .apply { targetContentZIndex = 1f }
+            } else {
+                (androidx.compose.animation.slideInHorizontally(spec) { -it / 4 } togetherWith androidx.compose.animation.slideOutHorizontally(spec) { it })
+                    .apply { targetContentZIndex = -1f }
+            }
+        },
+        label = "hadithListToReader",
+    ) { i ->
+        if (i == null) {
+            val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            val on = Color(p.on); val mut = Color(p.mut)
+            Column(Modifier.fillMaxSize().background(Color(p.bg)).statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
+                        contentAlignment = Alignment.Center,
+                    ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
+                }
+                Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.Bottom) {
+                    Txt(c.name, 16, 700, on, Modifier.weight(1f))
+                    Txt("${c.secs.size} books · ${"%,d".format(c.count)} hadith", 12, 500, mut)
+                }
+                LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(12.dp, 20.dp, 12.dp, 20.dp)) {
+                    itemsIndexed(c.secs) { _, s ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable { chosen = s.start }.padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Txt(s.name, 15, 600, on)
+                                Txt("Hadith ${s.first}–${s.last}", 12, 500, mut)
+                            }
+                            Txt("${s.count}", 13, 500, mut)
+                        }
+                    }
+                }
+            }
+        } else {
+            androidx.activity.compose.BackHandler { chosen = null }
+            HadithReader(p, id, i, onSwitch)
+        }
+    }
+}
+
 @Composable
 private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int) -> Unit) {
     val context = LocalContext.current
@@ -229,12 +297,8 @@ private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int)
     var sheet by remember { mutableStateOf(false) }
     val page = pager.currentPage
     val sec = c.secs[HadithData.secOf(c, page)]
-    LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.collect { prefs.edit().putString("last", "$id:$it").apply() }
-    }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { prefs.edit().putString("last", "$id:$it").apply() } }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
-    val key = "$id:$page"
-    val isSaved = key in saved
     fun toggle(k: String) {
         saved = if (k in saved) saved - k else saved + k
         prefs.edit().putStringSet("bm", saved).apply()
@@ -245,15 +309,10 @@ private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int)
                 Modifier.size(38.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.clickable { back?.onBackPressed() },
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
-            Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Txt(c.name, 17, 700, on, Modifier.fillMaxWidth())
-                Txt(sec.name, 12, 500, mut, Modifier.fillMaxWidth())
+            Column(Modifier.weight(1f).padding(start = 6.dp)) {
+                Txt(c.name, 17, 700, on)
+                Txt("${page + 1} of ${"%,d".format(c.count)}", 12, 500, mut)
             }
-            Box(
-                Modifier.size(38.dp).clip(CircleShape).background(if (isSaved) Color(p.pri) else on.copy(alpha = 0.1f))
-                    .semantics { contentDescription = if (isSaved) "Remove from saved" else "Save" }.clickable { toggle(key) },
-                contentAlignment = Alignment.Center,
-            ) { Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.BOOKMARK, if (isSaved) Color(p.onPri) else on, filled = isSaved) } }
         }
         Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
             Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth((page + 1f) / c.count).height(3.dp).clip(CircleShape).background(Color(p.pri)))
@@ -261,57 +320,71 @@ private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int)
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp, reverseLayout = true, beyondViewportPageCount = 0) { i ->
                 val item by produceState<HItem?>(null, c, i) { value = withContext(Dispatchers.IO) { HadithData.get(context, c, i) } }
-                HadithPageCard(p, c, i, item, "$id:$i" in saved, onSave = { toggle("$id:$i") })
+                HadithPageCard(p, c, HadithData.secOf(c, i).let { c.secs[it].name }, item, "$id:$i" in saved, onSave = { toggle("$id:$i") })
             }
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(90.dp).androidxFade(bg))
-            Box(
-                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 12.dp).clip(RoundedCornerShape(50))
-                    .background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).clickable { sheet = true }.padding(horizontal = 20.dp, vertical = 12.dp),
-            ) { Txt("Hadith ${"%,d".format(page + 1)} of ${"%,d".format(c.count)} · tap to go to", 14, 600, on) }
+            // the card runs to the bottom and fades under the controls
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
+            Row(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 14.dp).width(290.dp)
+                    .clip(RoundedCornerShape(36.dp)).background(androidx.compose.ui.graphics.lerp(bg, on, 0.12f)).padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DuaRound(p, null, "Previous hadith", page > 0, false) { scope.launch { pager.animateScrollToPage(page - 1) } }
+                Box(Modifier.weight(1f).height(52.dp).clip(CircleShape).clickable { sheet = true }, contentAlignment = Alignment.Center) {
+                    Txt("${page + 1}", 16, 700, on)
+                }
+                DuaRound(p, null, "Next hadith", page < c.count - 1, true) { scope.launch { pager.animateScrollToPage(page + 1) } }
+                DuaRound(p, MIcon.FORMAT_LIST_NUMBERED, "Books, go to a number and saved", true, false) { sheet = true }
+            }
         }
     }
     if (sheet) HadithSheet(p, c, page, saved, onJump = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } }, onOpen = { cid, i -> sheet = false; onSwitch(cid, i) }, onClose = { sheet = false })
 }
 
-private fun Modifier.androidxFade(bg: Color): Modifier = this.then(Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(bg.copy(alpha = 0f), bg))))
-
 @Composable
-private fun HadithPageCard(p: Pal, c: HCollection, index: Int, item: HItem?, saved: Boolean, onSave: () -> Unit) {
+private fun HadithPageCard(p: Pal, c: HCollection, section: String, item: HItem?, saved: Boolean, onSave: () -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(p.card)).padding(20.dp)) {
-            if (item == null) { Box(Modifier.height(240.dp)); return@Column }
-            val m = NARRATOR.find(item.en)
-            val narrator = m?.groupValues?.get(1)?.replace(Regex("^(It was )?[Nn]arrated( by)?\\s*"), "")?.trim()
-            val english = if (m != null) item.en.substring(m.range.last + 1).trim() else item.en.trim()
-            val ref = "${c.name} ${item.number}"
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                HChip(p, "Hadith ${item.number}", false)
-                if (item.grade.isNotBlank()) HChip(p, item.grade.replaceFirstChar { it.uppercase() }, true)
-            }
-            Text(
-                item.ar, Modifier.padding(top = 18.dp).fillMaxWidth(),
-                style = TextStyle(color = on, fontSize = 22.sp, lineHeight = 42.sp, fontFamily = IndoPak, textAlign = TextAlign.Right, textDirection = TextDirection.Rtl),
-            )
-            Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
-            if (!narrator.isNullOrBlank()) Txt("Narrated by $narrator", 13, 600, mut, Modifier.padding(bottom = 6.dp))
-            Txt(english, 16, 400, on, Modifier.fillMaxWidth())
-            Txt(ref, 13, 600, Color(p.pri), Modifier.padding(top = 14.dp))
-            Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DuaAction(p, if (saved) "Saved" else "Save", saved, { c2 -> drawMIcon(MIcon.BOOKMARK, c2, filled = saved) }, onSave)
-                DuaAction(p, "Copy", false, { c2 -> drawMIcon(MIcon.CONTENT_COPY, c2) }, {
-                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("Hadith", shareText(item, ref, english, narrator)))
-                    android.widget.Toast.makeText(context, "Copied", android.widget.Toast.LENGTH_SHORT).show()
-                })
-                DuaAction(p, "Share", false, { c2 -> drawMIcon(MIcon.SHARE, c2) }, {
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(item, ref, english, narrator))
-                    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                })
-            }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
+    ) {
+        if (item == null) return@Column
+        val m = NARRATOR.find(item.en)
+        val narrator = m?.groupValues?.get(1)?.replace(Regex("^(It was )?[Nn]arrated( by)?\\s*"), "")?.trim()
+        val english = if (m != null) item.en.substring(m.range.last + 1).trim() else item.en.trim()
+        val ref = "${c.name} ${item.number}"
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Txt("Hadith ${item.number}", 21, 700, on, Modifier.weight(1f))
+            if (item.grade.isNotBlank()) HChip(p, item.grade.replaceFirstChar { it.uppercase() }, true)
         }
-        Box(Modifier.height(130.dp))
+        Txt(section, 13, 500, mut, Modifier.padding(top = 2.dp))
+        Text(
+            item.ar, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
+            style = TextStyle(color = on, fontSize = 22.sp, lineHeight = 42.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+        )
+        Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+        if (!narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+        Text(english, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
+        Txt(ref, 13, 700, mut, Modifier.padding(top = 6.dp))
+        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DuaAction(p, if (saved) "Saved" else "Save", saved, { c2 -> drawMIcon(MIcon.BOOKMARK, c2, saved) }, onSave)
+            DuaAction(p, "Copy", false, { c2 -> drawMIcon(MIcon.CONTENT_COPY, c2) }, {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("Hadith", shareText(item, ref, english, narrator)))
+                android.widget.Toast.makeText(context, "Copied", android.widget.Toast.LENGTH_SHORT).show()
+            })
+            // as in the Quran: tap shares the text, hold shares it as a picture
+            DuaAction(p, "Share", false, { c2 -> drawMIcon(MIcon.SHARE, c2) }, {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(item, ref, english, narrator))
+                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }, {
+                val body = (if (!narrator.isNullOrBlank()) "Narrated by $narrator. " else "") + english
+                val short = if (body.length > 650) body.take(650).trimEnd() + "\u2026" else body
+                ShareCard.share(context, if (item.ar.length <= 380) item.ar else "", listOf(ShareCard.Part(short, false)), ref, null)
+            })
+        }
     }
 }
 
