@@ -74,7 +74,9 @@ class MainActivity : ComponentActivity() {
                 if (stale && try { lm.isProviderEnabled(net) } catch (e: Exception) { false }) {
                     // the stored fix is more than a day old (or there is none): ask once for a fresh one, and fall back to the old one
                     try {
-                        androidx.core.location.LocationManagerCompat.getCurrentLocation(lm, net, null, androidx.core.content.ContextCompat.getMainExecutor(this)) { fresh -> use(fresh ?: last) }
+                        val signal: android.os.CancellationSignal? = null
+                        val done = androidx.core.util.Consumer<android.location.Location?> { fresh -> use(fresh ?: last) }
+                        androidx.core.location.LocationManagerCompat.getCurrentLocation(lm, net, signal, androidx.core.content.ContextCompat.getMainExecutor(this), done)
                     } catch (e: SecurityException) { use(last) }
                 } else use(last)
             }
