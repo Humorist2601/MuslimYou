@@ -71,7 +71,9 @@ import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoField
 
-private val clock = DateTimeFormatter.ofPattern("HH:mm")
+private val clock24 = DateTimeFormatter.ofPattern("HH:mm")
+private val clock12 = DateTimeFormatter.ofPattern("h:mm")
+private val clock get() = if (Prefs.bool("settings", "h12", false)) clock12 else clock24
 private val hijriMonths = listOf(
     "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani",
     "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhul Qadah", "Dhul Hijjah",
@@ -232,24 +234,24 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                     Schedule.extras(s, now).map { Triple(it.label, it.at.format(clock), it.red) }, p,
                 ) { detail = it }
             }
-            if (friday) {
+            if (friday && Prefs.bool("settings", "cardFriday", true)) {
                 Box(Modifier.height(12.dp))
                 FridayCard(p)
             }
             val fasts = remember(now.toLocalDate(), now.hour / 3, s.hijriShift, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift) }
-            if (fasts.isNotEmpty()) {
+            if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) {
                 Box(Modifier.height(12.dp))
                 key(fasts.map { it.title }) { ReminderCard(p, "Reminder", fasts) }
             }
-            Box(Modifier.height(12.dp))
-            Daily.verse(LocalContext.current, now.toLocalDate()).let { v ->
+            if (Prefs.bool("settings", "cardVerse", true)) Box(Modifier.height(12.dp))
+            if (Prefs.bool("settings", "cardVerse", true)) Daily.verse(LocalContext.current, now.toLocalDate()).let { v ->
                 VerseCard(v, p) {
                     val idx = QuranData.surahs[v.surah - 1].start + v.ayah - 1
                     QuranOpen.pendingAyah = idx; QuranOpen.pendingVerse = true; QuranOpen.pending = QuranData.pageOfAyah(idx)
                 }
             }
-            Box(Modifier.height(12.dp))
-            Daily.hadith(LocalContext.current, now.toLocalDate()).let { h -> HadithCard(h, p) { HadithOpen.pending = h.source } }
+            if (Prefs.bool("settings", "cardHadith", true)) Box(Modifier.height(12.dp))
+            if (Prefs.bool("settings", "cardHadith", true)) Daily.hadith(LocalContext.current, now.toLocalDate()).let { h -> HadithCard(h, p) { HadithOpen.pending = h.source } }
             Box(Modifier.height(104.dp))
         }
     }

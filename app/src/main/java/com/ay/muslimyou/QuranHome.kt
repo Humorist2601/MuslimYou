@@ -406,8 +406,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
             val suggestions = buildList {
                 fun ayah(name: String, label: String, s: Int, a: Int) = Suggest(label, name, QuranData.surahs[s - 1].start + a - 1, null)
                 if (FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY) add(Suggest("Friday", "Al-Kahf", QuranData.surahs[17].start, QuranData.surahs[17].glyph))
-                if (afterPrayer) add(ayah("Ayat al-Kursi", "After prayer", 2, 255))
-                if (FastTest.night || now.hour >= 20 || now.hour < 4) {
+                if (afterPrayer && Prefs.bool("quran", "tileKursi", true)) add(ayah("Ayat al-Kursi", "After prayer", 2, 255))
+                if ((FastTest.night || now.hour >= 20 || now.hour < 4) && Prefs.bool("quran", "tileNight", true)) {
                     add(Suggest("Before sleep", "Al-Mulk", QuranData.surahs[66].start, QuranData.surahs[66].glyph))
                     add(Suggest("Before sleep", "As-Sajdah", QuranData.surahs[31].start, QuranData.surahs[31].glyph))
                     add(ayah("Baqarah 285-286", "At night", 2, 285))

@@ -36,12 +36,14 @@ import androidx.compose.ui.unit.dp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Prefs.init(this)
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         setContent {
           // The same motion as Brief You: Material 3 Expressive springs for sheets, menus and anything that animates by the theme
           @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
           androidx.compose.material3.MaterialTheme(motionScheme = androidx.compose.material3.MotionScheme.expressive()) {
             val dark = isSystemInDarkTheme()
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalHapticFeedback provides rememberHaptics()) {
             var settings by remember { mutableStateOf(SettingsStore.load(this)) }
             var showSettings by remember { mutableStateOf(false) }
             var showQibla by remember { mutableStateOf(false) }
@@ -117,15 +119,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
             if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
-            if (showSettings) {
+            if (showSettings || SettingsOpen.request != null) {
                 SettingsSheet(
+                    start = SettingsOpen.request,
                     s = settings,
                     p = palAt(skyMin, if (settings.followSky) null else dark),
                     message = message,
                     onChange = { change(it) },
                     onUseLocation = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-                    onClose = { showSettings = false },
+                    onClose = { showSettings = false; SettingsOpen.request = null },
                 )
+            }
             }
           }
         }

@@ -1,6 +1,5 @@
 package com.ay.muslimyou
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
@@ -32,17 +31,32 @@ object ToTop {
 
 private fun tripTime(distance: Float) = (300 + distance / 20f).coerceIn(350f, 700f).toInt()
 
-/** One steady glide to the top, however far down the list is (animateScrollToItem jumps part of the way for far items, which showed as a stop). */
+/**
+ * One steady glide to the top, however far down the list is. Far items are not measured, so their heights are guessed; the guess is
+ * redone every frame from what is on screen and the scroll is corrected towards the eased path, so nothing is left to snap at the end.
+ */
 suspend fun LazyListState.smoothToTop() {
-    if (firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0) return
-    val sizes = layoutInfo.visibleItemsInfo.map { it.size }
-    val avg = if (sizes.isEmpty()) 200f else sizes.average().toFloat()
-    val distance = firstVisibleItemIndex * avg + firstVisibleItemScrollOffset
-    var last = 0f
-    Animatable(0f).animateTo(distance, tween(tripTime(distance), easing = FastOutSlowInEasing)) {
-        dispatchRawDelta(-(value - last)); last = value
+    fun left(): Float {
+        val sizes = layoutInfo.visibleItemsInfo.map { it.size }
+        val avg = if (sizes.isEmpty()) 200f else sizes.average().toFloat()
+        return firstVisibleItemIndex * avg + firstVisibleItemScrollOffset
     }
-    if (firstVisibleItemIndex != 0 || firstVisibleItemScrollOffset != 0) scrollToItem(0)
+    if (firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0) return
+    val start = left()
+    val duration = tripTime(start) * 1_000_000L
+    val t0 = androidx.compose.runtime.withFrameNanos { it }
+    var extra = 0
+    while (true) {
+        val now = androidx.compose.runtime.withFrameNanos { it }
+        val p = ((now - t0).toFloat() / duration).coerceIn(0f, 1f)
+        val wanted = start * (1f - FastOutSlowInEasing.transform(p))
+        val here = left()
+        if (firstVisibleItemIndex == 0 && firstVisibleItemScrollOffset == 0) return
+        val step = if (p >= 1f) { extra++; here * 0.4f } else here - wanted
+        if (step > 0f) dispatchRawDelta(-step)
+        if (extra > 12) break
+    }
+    scrollToItem(0)
 }
 
 suspend fun ScrollState.smoothToTop() {

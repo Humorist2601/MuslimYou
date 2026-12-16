@@ -203,6 +203,7 @@ fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, 
                 ) {
                     view.playSoundEffect(SoundEffectConstants.CLICK)
                     if (index != selected) chosenOnBar = true // the page only moves for a different page
+                    if (index == selected) currentOnReselect(index)
                     onSelect(index)
                 }
             }

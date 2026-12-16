@@ -359,6 +359,9 @@ private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int)
     val page = pager.currentPage
     val sec = c.secs[HadithData.secOf(c, page)]
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { prefs.edit().putString("last", "$id:$it").apply() } }
+    val keepOn = Prefs.bool("hadith", "keepon", false)
+    val hview = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(keepOn) { hview.keepScreenOn = keepOn; onDispose { hview.keepScreenOn = false } }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.drop(1).collect { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) } }
     fun toggle(k: String) {
         saved = if (k in saved) saved - k else saved + k
@@ -419,16 +422,18 @@ private fun HadithPageCard(p: Pal, c: HCollection, section: String, item: HItem?
         val ref = "${c.name} ${item.number}"
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt("Hadith ${item.number}", 21, 700, on, Modifier.weight(1f))
-            if (item.grade.isNotBlank()) HChip(p, item.grade.replaceFirstChar { it.uppercase() }, true)
+            if (item.grade.isNotBlank() && Prefs.bool("hadith", "grade", true)) HChip(p, item.grade.replaceFirstChar { it.uppercase() }, true)
         }
         Txt(section, 13, 500, mut, Modifier.padding(top = 2.dp))
-        Text(
+        val lang = Prefs.int("hadith", "lang", 2) // 0 Arabic, 1 English, 2 both
+        val grow = floatArrayOf(0.9f, 1f, 1.15f)[Prefs.int("hadith", "size", 1).coerceIn(0, 2)]
+        if (lang != 1) Text(
             item.ar, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
-            style = TextStyle(color = on, fontSize = 22.sp, lineHeight = 42.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+            style = TextStyle(color = on, fontSize = (22 * grow).sp, lineHeight = (42 * grow).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
         )
-        Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
-        if (!narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
-        Text(english, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
+        if (lang == 2) Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+        if (lang != 0 && !narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(top = if (lang == 1) 14.dp else 0.dp, bottom = 10.dp), style = TextStyle(color = mut, fontSize = (13 * grow).sp, lineHeight = (19 * grow).sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+        if (lang != 0) Text(english, Modifier.padding(top = if (lang == 1 && narrator.isNullOrBlank()) 14.dp else 0.dp, bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (17 * grow).sp, lineHeight = (25 * grow).sp, fontFamily = Sans))
         Txt(ref, 13, 700, mut, Modifier.padding(top = 6.dp))
         Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DuaAction(p, if (saved) "Saved" else "Save", saved, { c2 -> drawMIcon(MIcon.BOOKMARK, c2, saved) }, onSave)

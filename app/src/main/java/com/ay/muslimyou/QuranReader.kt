@@ -139,15 +139,14 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
         fun closeSheet(then: () -> Unit = {}) { follow.animateTo(0f, 240) { sheet = null; then() } }
         val shown = pager.currentPage + 1
         val info = remember(shown) { QuranData.pageInfo(shown) }
-        val fontDp = if (LocalConfiguration.current.smallestScreenWidthDp > 550) 34f else 25f
+        val fontDp = (if (LocalConfiguration.current.smallestScreenWidthDp > 550) 34f else 25f) * floatArrayOf(0.9f, 1f, 1.08f)[Prefs.int("quran", "mushafSize", 1).coerceIn(0, 2)]
 
-        var opts by remember {
-            mutableStateOf(QOpts(prefs.getBoolean("marks", true), prefs.getBoolean("lines", true), prefs.getBoolean("keepon", false), prefs.getInt("trans", 1), prefs.getInt("lang", 2), prefs.getInt("theme", 0)))
-        }
+        // the choices live in Prefs, so Settings changes them under the open page
+        val opts = QOpts(Prefs.bool("quran", "marks", true), Prefs.bool("quran", "lines", true), Prefs.bool("quran", "keepon", false), Prefs.int("quran", "trans", 1), Prefs.int("quran", "lang", 2), Prefs.int("quran", "theme", 0))
         fun setOpts(o: QOpts) {
             val old = opts
-            opts = o
-            prefs.edit().putBoolean("marks", o.marks).putBoolean("lines", o.lines).putBoolean("keepon", o.keepOn).putInt("trans", o.trans).putInt("lang", o.lang).putInt("theme", o.theme).apply()
+            Prefs.setBool("quran", "marks", o.marks); Prefs.setBool("quran", "lines", o.lines); Prefs.setBool("quran", "keepon", o.keepOn)
+            Prefs.setInt("quran", "trans", o.trans); Prefs.setInt("quran", "lang", o.lang); Prefs.setInt("quran", "theme", o.theme)
             if (o.theme != old.theme) onTheme(o.theme)
         }
         val view = LocalView.current

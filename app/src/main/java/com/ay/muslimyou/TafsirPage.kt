@@ -119,7 +119,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
     var lang by remember { mutableIntStateOf(prefs.getInt("tafsirLang2", 0)) } // 0 English, 1 Urdu
     var size by remember { mutableIntStateOf(prefs.getInt("tafsirSize", 18)) }
     var spacing by remember { mutableIntStateOf(prefs.getInt("tafsirSpacing", 1)) } // 0 tight, 1 easy, 2 wide
-    var showAyah by remember { mutableStateOf(prefs.getBoolean("tafsirAyah", true)) }
+    val showAyah = Prefs.bool("quran", "tafsirAyah", true)
     var panel by remember { mutableStateOf(false) }
     val code = if (lang == 0) Tafsir.ENGLISH else Tafsir.URDU
     val urdu = lang == 1
@@ -241,7 +241,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
             onSurah = { i -> s = i; a = 0; panel = false },
             onSize = { size = it; prefs.edit().putInt("tafsirSize", it).apply() },
             onSpacing = { spacing = it; prefs.edit().putInt("tafsirSpacing", it).apply() },
-            onShowAyah = { showAyah = it; prefs.edit().putBoolean("tafsirAyah", it).apply() },
+            onShowAyah = { Prefs.setBool("quran", "tafsirAyah", it) },
             shareText = shareText, onClose = { panel = false },
         )
     }
@@ -336,13 +336,7 @@ private fun TafsirSettings(
         Txt("Line spacing", 16, 600, on)
         SlideSwitch(p, listOf("Tight", "Easy", "Wide"), spacing) { onSpacing(it) }
     }
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onShowAyah(!showAyah) }.padding(horizontal = 18.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Txt("Show the ayah above", 16, 600, on)
-            Txt("The Arabic of the ayah at the top of the page", 12, 500, mut)
-        }
-        AppSwitch(p, showAyah)
-    }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "quran", "Show the ayah above, translation, text size") }
     Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Tafseer", shareText))

@@ -122,8 +122,8 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
     val sur = QuranData.surahs[s]
     val n = sur.count
     var arSize by remember { mutableIntStateOf(prefs.getInt("vsize", 28)) }
-    var showUrdu by remember { mutableStateOf(prefs.getBoolean("vurdu", true)) }
-    var showEnglish by remember { mutableStateOf(prefs.getBoolean("venglish", true)) }
+    val showUrdu = Prefs.bool("quran", "vurdu", true)
+    val showEnglish = Prefs.bool("quran", "venglish", true)
     var saved by remember { mutableStateOf(verseSaved(context)) }
     var sheet by remember { mutableStateOf(false) }
     var tafsirOpen by remember { mutableStateOf(false) }
@@ -191,8 +191,8 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
         onAyah = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } },
         onSurah = { t -> sheet = false; onSwitch(t, 0) },
         onSize = { arSize = it; prefs.edit().putInt("vsize", it).apply() },
-        onUrdu = { showUrdu = it; prefs.edit().putBoolean("vurdu", it).apply() },
-        onEnglish = { showEnglish = it; prefs.edit().putBoolean("venglish", it).apply() },
+        onUrdu = { Prefs.setBool("quran", "vurdu", it) },
+        onEnglish = { Prefs.setBool("quran", "venglish", it) },
         onClose = { sheet = false },
     )
         },
@@ -354,8 +354,7 @@ private fun VerseSheet(
                         Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        VerseToggle(p, "Urdu translation", "Under the Arabic", showUrdu, onUrdu)
-                        VerseToggle(p, "English translation", "Saheeh International", showEnglish, onEnglish)
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "quran", "Urdu and English translation, text size") }
                         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Txt("Arabic size", 16, 600, on)

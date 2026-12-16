@@ -340,9 +340,12 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     val context = LocalContext.current
     val prefs = remember { duaPrefs(context) }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
-    var translit by remember { mutableStateOf(prefs.getBoolean("translit", true)) }
+    val translit = Prefs.bool("dua", "translit", true)
     var arSize by remember { mutableIntStateOf(prefs.getInt("size", 24)) }
-    var short by remember { mutableStateOf(prefs.getBoolean("short", true)) }
+    val short = Prefs.bool("dua", "short", true)
+    val keepOn = Prefs.bool("dua", "keepon", false)
+    val dview = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(keepOn) { dview.keepScreenOn = keepOn; onDispose { dview.keepScreenOn = false } }
     var sheet by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(savedNumbers(context)) }
     val pager = rememberPagerState(initialPage = start.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { list.size }
@@ -390,8 +393,8 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
         }
     }
     if (sheet) DuaSheet(
-        p, list, title, pager.currentPage, saved, translit, arSize, short, { short = it; prefs.edit().putBoolean("short", it).apply() },
-        onTranslit = { translit = it; prefs.edit().putBoolean("translit", it).apply() },
+        p, list, title, pager.currentPage, saved, translit, arSize, short, { Prefs.setBool("dua", "short", it) },
+        onTranslit = { Prefs.setBool("dua", "translit", it) },
         onSize = { arSize = it; prefs.edit().putInt("size", it).apply() },
         onToggleSaved = { saved = toggleSaved(context, it) },
         onJump = { i -> sheet = false; scope.launch { pager.scrollToPage(i) } },

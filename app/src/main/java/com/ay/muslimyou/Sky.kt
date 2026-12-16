@@ -58,12 +58,19 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
 
     // About 24 pictures a second, drawn off the main thread; stops by itself while the app is not on screen.
     val active = LocalPageActive.current
-    LaunchedEffect(renderer, active) {
+    val mode = Prefs.int("settings", "sky", 0) // 0 full, 1 battery saver (about 9 a second), 2 still (a new picture when the minute changes)
+    LaunchedEffect(renderer, active, mode) {
         if (!active) return@LaunchedEffect
         var last = 0L
+        var lastMinute = -1
         while (true) {
+            if (mode == 2) {
+                val m = minuteNow.toInt()
+                if (m == lastMinute && image != null) { kotlinx.coroutines.delay(1000); continue }
+                lastMinute = m
+            }
             val now = withFrameNanos { it }
-            if (now - last < 38_000_000L) continue
+            if (mode != 2 && now - last < (if (mode == 1) 110_000_000L else 38_000_000L)) continue
             last = now
             val age = if (SkyTest.moonAge >= 0f) SkyTest.moonAge else realMoonAge()
             val bm = withContext(Dispatchers.Default) { renderer.render(minuteNow, System.nanoTime() / 1e9, age) }

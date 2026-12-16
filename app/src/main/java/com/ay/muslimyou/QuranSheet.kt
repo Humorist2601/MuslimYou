@@ -249,26 +249,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                 }
             }
         }
-        Group("On the page", p) {
-            SwitchRow("Colour the marks", "Amber circle at the end of a ruku, green at a quarter of a para, blue first word of a para", o.marks, p) { onOpts(o.copy(marks = it)) }
-            Box(Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 18.dp).background(on.copy(alpha = 0.07f)))
-            SwitchRow("Ruled lines", "A thin line between the rows, as in the printed 16-line Quran", o.lines, p) { onOpts(o.copy(lines = it)) }
-            Box(Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 18.dp).background(on.copy(alpha = 0.07f)))
-            SwitchRow("Keep the screen on", "While the Quran is open", o.keepOn, p) { onOpts(o.copy(keepOn = it)) }
-        }
-        Group("Translation", p) {
-            Row(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.06f)).padding(4.dp)) {
-                listOf("Urdu", "English", "Both").forEachIndexed { i, label ->
-                    val sel = o.lang == i
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(if (sel) Color(p.pri) else Color.Transparent)
-                            .clickable { onOpts(o.copy(lang = i)) }.padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Txt(label, 13, 600, if (sel) Color(p.onPri) else on) }
-                }
-            }
-            Txt("Urdu: Junagarhi · English: Saheeh International", 12, 500, mut, Modifier.padding(start = 18.dp, end = 18.dp, bottom = 12.dp))
-        }
+        Group("More", p) { MoreInSettings(p, "quran", "Marks, ruled lines, translation, text size, keep the screen on") }
         Group("Translation size", p) {
             Row(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(22.dp)).background(on.copy(alpha = 0.06f)).padding(4.dp)) {
                 listOf("Small", "Medium", "Large").forEachIndexed { i, label ->
