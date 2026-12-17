@@ -292,7 +292,7 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     group.items.first().arabic, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = onPri.copy(alpha = 0.92f), fontSize = 21.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
+                    style = TextStyle(color = onPri, fontSize = 21.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
                 )
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp).graphicsLayer { rotationZ = press.turn }

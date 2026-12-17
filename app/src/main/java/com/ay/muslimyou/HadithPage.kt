@@ -240,7 +240,7 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
             Txt("${sec.name} · Hadith ${item?.number ?: ""}", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
                 item?.ar ?: "", Modifier.padding(top = 18.dp).fillMaxWidth(), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = TextStyle(color = onPri.copy(alpha = 0.92f), fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
+                style = TextStyle(color = onPri, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
             )
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f).height(6.dp).clip(CircleShape).background(onPri.copy(alpha = 0.22f))) {

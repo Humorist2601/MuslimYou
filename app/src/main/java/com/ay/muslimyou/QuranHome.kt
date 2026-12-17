@@ -606,7 +606,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             Txt("Page $page · Para $para", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
                 preview, Modifier.padding(top = 18.dp).fillMaxWidth(), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                style = TextStyle(color = onPri.copy(alpha = 0.92f), fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
+                style = TextStyle(color = onPri, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
             )
             // the bar and the cookie share one centre line; the count sits under the bar
             Row(Modifier.padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
