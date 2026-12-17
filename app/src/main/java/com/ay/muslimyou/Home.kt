@@ -137,18 +137,19 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     }
     var detail by remember { mutableStateOf<TimeDetail?>(null) }
     val detailProg = remember { androidx.compose.animation.core.Animatable(0f) }
-    val blurRadius = (14f * detailProg.value).dp
     // the Hijri calendar grows out of the date under the city name
     var calOpen by remember { mutableStateOf(false) }
     var dateRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
     val calT by androidx.compose.animation.core.animateFloatAsState(
         if (calOpen) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 380f), label = "calendar",
     )
+    // the page behind blurs as the calendar opens, as it does for a time's meaning
+    val blurRadius = (14f * maxOf(detailProg.value, calT.coerceIn(0f, 1f))).dp
     val calHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
     // everything on the page; it blurs while a time's meaning is open
-    Box(Modifier.fillMaxSize().graphicsLayer { val k = 1f - 0.05f * calT.coerceIn(0f, 1f); scaleX = k; scaleY = k }.then(if (blurRadius > 0.1.dp) Modifier.blur(blurRadius) else Modifier)) {
+    Box(Modifier.fillMaxSize().then(if (blurRadius > 0.1.dp) Modifier.blur(blurRadius) else Modifier)) {
     // The sky stays where it is; the cards below slide up over it.
     Sky(skyMin) {
             Row(

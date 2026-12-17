@@ -1,6 +1,20 @@
 package com.ay.muslimyou
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +38,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +62,7 @@ import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoField
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -96,10 +112,14 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
     val todayY = today.get(ChronoField.YEAR); val todayM = today.get(ChronoField.MONTH_OF_YEAR); val todayD = today.get(ChronoField.DAY_OF_MONTH)
     var ym by remember(open) { mutableStateOf(todayY to todayM) }
     var sel by remember(open) { mutableIntStateOf(todayD) }
+    // false while it opens (the rows then come in with the opening); true once you change month (the days then pop in themselves)
+    var changed by remember(open) { mutableStateOf(false) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    fun tick() = haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
     fun go(by: Int) {
         var y = ym.first; var m = ym.second + by
         if (m > 12) { m = 1; y++ } else if (m < 1) { m = 12; y-- }
-        if (y in 1350..1590) { ym = y to m; sel = 1 }
+        if (y in 1350..1590) { ym = y to m; sel = 1; changed = true; tick() }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -134,77 +154,104 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
                     )
                 },
         ) {
-            val contentAlpha = ((e - 0.18f) / 0.35f).coerceIn(0f, 1f)
+            val contentAlpha = ((e - 0.42f) / 0.35f).coerceIn(0f, 1f)   // once the card is wide enough that nothing is cut off
             Box(Modifier.align(Alignment.TopCenter).requiredSize(targetW, targetH).graphicsLayer { alpha = contentAlpha }) {
-                CalendarBody(p, shift, ym.first, ym.second, todayY to todayM, todayD, sel, e, { sel = it }, { go(-1) }, { go(1) }, { ym = todayY to todayM; sel = todayD })
+                CalendarBody(p, shift, ym, todayY to todayM, todayD, sel, e, changed, { sel = it }, { go(-1) }, { go(1) }, { if (ym != todayY to todayM) { ym = todayY to todayM; changed = true; tick() }; sel = todayD })
             }
         }
     }
 }
 
+/** Months slide the way you move and the old one shrinks away; "Today" and the arrows use it too. */
+private val monthSpec: AnimatedContentTransitionScope<Pair<Int, Int>>.() -> ContentTransform = {
+    val s = if (targetState.first * 12 + targetState.second > initialState.first * 12 + initialState.second) 1 else -1
+    (slideInHorizontally(spring(0.8f, 380f)) { it * s / 2 } + fadeIn(tween(240)) + scaleIn(spring(0.8f, 400f), initialScale = 0.9f)) togetherWith
+        (slideOutHorizontally(spring(0.9f, 520f)) { -it * s / 3 } + fadeOut(tween(140)) + scaleOut(tween(200), targetScale = 0.92f))
+}
+
 @Composable
 private fun CalendarBody(
-    p: Pal, shift: Int, y: Int, m: Int, today: Pair<Int, Int>, todayD: Int, sel: Int, t: Float,
+    p: Pal, shift: Int, ym: Pair<Int, Int>, today: Pair<Int, Int>, todayD: Int, sel: Int, t: Float, changed: Boolean,
     onSelect: (Int) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onToday: () -> Unit,
 ) {
     val on = Color(p.on); val mut = Color(p.mut); val pri = Color(p.pri); val onPri = Color(p.onPri)
-    val first = hijri(y, m, 1)
-    val length = first?.lengthOfMonth() ?: 29
-    fun civil(day: Int): LocalDate = LocalDate.from(HijrahDate.of(y, m, day)).minusDays(shift.toLong())
-    val firstCivil = if (first != null) civil(1) else LocalDate.now()
-    val lastCivil = if (first != null) civil(length) else LocalDate.now()
-    val lead = firstCivil.dayOfWeek.value % 7   // Sunday first
-    val isThisMonth = y == today.first && m == today.second
+    fun civil(y: Int, m: Int, day: Int): LocalDate = LocalDate.from(HijrahDate.of(y, m, day)).minusDays(shift.toLong())
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { Txt("‹", 26, 600, pri) }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Txt("${hijriMonths[m - 1]} $y", 20, 700, on)
-                Txt("${firstCivil.format(shortDate).let { if (firstCivil.year == lastCivil.year) it.substringBeforeLast(' ') else it }} – ${lastCivil.format(shortDate)}", 12, 400, mut)
+            AnimatedContent(ym, Modifier.weight(1f), transitionSpec = monthSpec, contentAlignment = Alignment.Center, label = "title") { (y, m) ->
+                val len = hijri(y, m, 1)?.lengthOfMonth() ?: 29
+                val a = if (hijri(y, m, 1) != null) civil(y, m, 1) else LocalDate.now()
+                val b = if (hijri(y, m, 1) != null) civil(y, m, len) else LocalDate.now()
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Txt("${hijriMonths[m - 1]} $y", 20, 700, on)
+                    Txt("${a.format(shortDate).let { if (a.year == b.year) it.substringBeforeLast(' ') else it }} – ${b.format(shortDate)}", 12, 400, mut)
+                }
             }
             Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onNext), contentAlignment = Alignment.Center) { Txt("›", 26, 600, pri) }
         }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
             weekLetters.forEachIndexed { i, l -> Box(Modifier.weight(1f).height(24.dp), contentAlignment = Alignment.Center) { Txt(l, 12, if (i == 5) 700 else 500, if (i == 5) pri else mut) } }
         }
-        for (r in 0 until 6) {
-            val rp = ((t - 0.30f - r * 0.05f) / 0.30f).coerceIn(0f, 1f)
-            Row(Modifier.fillMaxWidth().graphicsLayer { alpha = rp; scaleX = 0.92f + 0.08f * rp; scaleY = scaleX }) {
-                for (c in 0 until 7) {
-                    val day = r * 7 + c - lead + 1
-                    if (day < 1 || day > length) { Box(Modifier.weight(1f).height(46.dp)); continue }
-                    val cv = civil(day)
-                    val isToday = isThisMonth && day == todayD
-                    val white = fastingAllowed(m, day) && day in 13..15
-                    val dot = showsFastDot(m, day, cv)
-                    Box(
-                        Modifier.weight(1f).height(46.dp).padding(1.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(when { isToday -> pri; white -> pri.copy(alpha = 0.2f); c == 5 -> pri.copy(alpha = 0.08f); else -> Color.Transparent })
-                            .then(if (day == sel && !isToday) Modifier.border(1.5.dp, pri, RoundedCornerShape(14.dp)) else Modifier)
-                            .clickable { onSelect(day) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Txt("$day", 15, 600, if (isToday) onPri else on)
-                            Txt(if (cv.dayOfMonth == 1) monthShort[cv.monthValue - 1] else "${cv.dayOfMonth}", 9, 400, if (isToday) onPri.copy(alpha = 0.75f) else mut)
+        AnimatedContent(ym, Modifier.fillMaxWidth(), transitionSpec = monthSpec, label = "month") { (y, m) ->
+            val first = hijri(y, m, 1)
+            val length = first?.lengthOfMonth() ?: 29
+            val lead = if (first != null) civil(y, m, 1).dayOfWeek.value % 7 else 0   // Sunday first
+            val isThisMonth = y == today.first && m == today.second
+            Column(Modifier.fillMaxWidth()) {
+                for (r in 0 until 6) {
+                    val rp = if (changed) 1f else ((t - 0.30f - r * 0.05f) / 0.30f).coerceIn(0f, 1f)
+                    Row(Modifier.fillMaxWidth().graphicsLayer { alpha = rp; scaleX = 0.92f + 0.08f * rp; scaleY = scaleX }) {
+                        for (c in 0 until 7) {
+                            val day = r * 7 + c - lead + 1
+                            if (day < 1 || day > length) { Box(Modifier.weight(1f).height(46.dp)); continue }
+                            val cv = civil(y, m, day)
+                            val isToday = isThisMonth && day == todayD
+                            val white = fastingAllowed(m, day) && day in 13..15
+                            val dot = showsFastDot(m, day, cv)
+                            // after a month change each day pops in, in reading order
+                            val pop = remember { Animatable(if (changed) 0f else 1f) }
+                            LaunchedEffect(Unit) { if (changed) { delay(50L + (r * 7 + c) * 11L); pop.animateTo(1f, spring(0.55f, 450f)) } }
+                            Box(
+                                Modifier.weight(1f).height(46.dp).padding(1.dp)
+                                    .graphicsLayer { val k = pop.value; scaleX = 0.5f + 0.5f * k; scaleY = scaleX; alpha = k.coerceIn(0f, 1f) }
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(when { isToday -> pri; white -> pri.copy(alpha = 0.2f); c == 5 -> pri.copy(alpha = 0.08f); else -> Color.Transparent })
+                                    .then(if (day == sel && !isToday) Modifier.border(1.5.dp, pri, RoundedCornerShape(14.dp)) else Modifier)
+                                    .clickable { onSelect(day) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Txt("$day", 15, 600, if (isToday) onPri else on)
+                                    Txt(if (cv.dayOfMonth == 1) monthShort[cv.monthValue - 1] else "${cv.dayOfMonth}", 9, 400, if (isToday) onPri.copy(alpha = 0.75f) else mut)
+                                }
+                                if (dot) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(4.dp).clip(CircleShape).background(if (isToday) onPri else pri))
+                            }
                         }
-                        if (dot) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(4.dp).clip(CircleShape).background(if (isToday) onPri else pri))
                     }
                 }
             }
         }
+        // the legend: the three marks are the same size, one dot and two tiles
         Row(Modifier.padding(top = 8.dp, start = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(5.dp).clip(CircleShape).background(pri)); Txt("Fast", 11, 400, mut, Modifier.padding(start = 5.dp)) }
-            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.width(14.dp).height(8.dp).clip(CircleShape).background(pri.copy(alpha = 0.3f))); Txt("White days", 11, 400, mut, Modifier.padding(start = 5.dp)) }
-            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(8.dp).clip(RoundedCornerShape(2.dp)).background(pri.copy(alpha = 0.2f))); Txt("Friday", 11, 400, mut, Modifier.padding(start = 5.dp)) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(5.dp).clip(CircleShape).background(pri)) }; Txt("Fast", 11, 400, mut, Modifier.padding(start = 5.dp)) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(pri.copy(alpha = 0.3f))); Txt("White days", 11, 400, mut, Modifier.padding(start = 5.dp)) }
+            Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(pri.copy(alpha = 0.12f))); Txt("Friday", 11, 400, mut, Modifier.padding(start = 5.dp)) }
         }
-        // the day you touched
-        val selCivil = if (first != null) civil(sel.coerceIn(1, length)) else LocalDate.now()
-        val notes = dayNotes(m, sel.coerceIn(1, length), selCivil)
-        Column(Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 14.dp, vertical = 10.dp)) {
-            Txt(selCivil.format(longDate), 14, 700, on)
-            Txt("${sel.coerceIn(1, length)} ${hijriMonths[m - 1]} $y" + if (notes.isEmpty()) "" else " · " + notes.joinToString(" · "), 12, 400, mut, Modifier.padding(top = 2.dp))
+        // the day you touched; it changes with a short slide and fade
+        AnimatedContent(
+            Triple(ym.first, ym.second, sel), Modifier.fillMaxWidth().padding(top = 10.dp),
+            transitionSpec = { (fadeIn(tween(200)) + slideInVertically(spring(0.8f, 500f)) { it / 5 }) togetherWith fadeOut(tween(100)) }, label = "day",
+        ) { (y, m, d) ->
+            val first = hijri(y, m, 1)
+            val length = first?.lengthOfMonth() ?: 29
+            val dd = d.coerceIn(1, length)
+            val selCivil = if (first != null) civil(y, m, dd) else LocalDate.now()
+            val notes = dayNotes(m, dd, selCivil)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 14.dp, vertical = 10.dp)) {
+                Txt(selCivil.format(longDate), 14, 700, on)
+                Txt("$dd ${hijriMonths[m - 1]} $y" + if (notes.isEmpty()) "" else " · " + notes.joinToString(" · "), 12, 400, mut, Modifier.padding(top = 2.dp))
+            }
         }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt("Today", 14, 700, onPri, Modifier.clip(CircleShape).background(pri).clickable(onClick = onToday).padding(horizontal = 20.dp, vertical = 9.dp))
