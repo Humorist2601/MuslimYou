@@ -10,7 +10,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.app.Service
+import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.MediaPlayer
+import android.os.IBinder
+import androidx.core.app.ServiceCompat
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -40,7 +47,9 @@ object PrayerAlerts {
 
     fun on(name: String, c: Context) = prefs(c).getBoolean("rm_$name", name != "Sunrise")
 
-    private fun rawId(c: Context, name: String) = c.resources.getIdentifier(name, "raw", c.packageName)
+    // the ids are read from R directly: looked up by name against the package name they came back 0 in the nightly build, whose package
+    // name has ".nightly" on the end while the resources keep the app's own
+    private fun rawId(@Suppress("UNUSED_PARAMETER") c: Context, name: String) = when (name) { "azaan" -> R.raw.azaan; "azaan_fajr" -> R.raw.azaan_fajr; else -> 0 }
 
     /** Whether the azaan recording is in this build. */
     fun hasAzaan(c: Context) = rawId(c, "azaan") != 0
@@ -60,13 +69,20 @@ object PrayerAlerts {
         if (!p.getBoolean("remind", false)) return
         val lead = p.getInt("remindLead", 0)
         val now = ZonedDateTime.now()
+        val m = mode(c)
+        // (when the alarm rings, the prayer, its time, minutes before). With the azaan and a lead, the early reminder is quiet and the azaan itself plays at the time
         val next = Schedule.alertTimes(SettingsStore.load(c), now)
             .filter { on(it.first, c) }
-            .map { it to it.second.minusMinutes(lead.toLong()) }
-            .filter { it.second.isAfter(now) }
-            .minByOrNull { it.second } ?: return
-        val whenMs = next.second.toInstant().toEpochMilli()
-        val pi = pending(c) { putExtra("name", next.first.first); putExtra("at", next.first.second.toInstant().toEpochMilli()); putExtra("lead", lead) }
+            .flatMap { (n, t) ->
+                buildList {
+                    if (lead > 0) add(Triple(t.minusMinutes(lead.toLong()), n to t, lead))
+                    if (lead == 0 || (m == 0 && n != "Sunrise")) add(Triple(t, n to t, 0))
+                }
+            }
+            .filter { it.first.isAfter(now) }
+            .minByOrNull { it.first } ?: return
+        val whenMs = next.first.toInstant().toEpochMilli()
+        val pi = pending(c) { putExtra("name", next.second.first); putExtra("at", next.second.second.toInstant().toEpochMilli()); putExtra("lead", next.third) }
         try {
             if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi)
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi)
@@ -98,32 +114,134 @@ object PrayerAlerts {
         return id
     }
 
+    private const val NOTIF_BASE = 100
+    internal fun notifId(name: String) = ALERT_TIMES.indexOf(name) + NOTIF_BASE
+
+    /** The notification for one time. [playing] is the one the azaan service holds while the azaan sounds: it has a Stop button and stays. */
+    internal fun build(c: Context, name: String, atMs: Long, lead: Int, effMode: Int, playing: Boolean): android.app.Notification {
+        val p = prefs(c)
+        val fmt = DateTimeFormatter.ofPattern(if (p.getBoolean("h12", false)) "h:mm a" else "HH:mm")
+        val time = ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()).format(fmt)
+        val title = when { lead > 0 -> "$name in $lead min"; name == "Sunrise" -> "Sunrise"; else -> "$name time" }
+        val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val city = SettingsStore.load(c).placeName
+        // the time after this one, for the second line when the notification is opened out
+        val after = Schedule.alertTimes(SettingsStore.load(c), ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()))
+            .firstOrNull { it.second.toInstant().toEpochMilli() > atMs + 60_000 }
+        val line = "$time \u00B7 $city"
+        val next = if (after != null) "Next: ${after.first} at ${after.second.format(fmt)}" else null
+        val big = listOfNotNull(line, if (playing) "Playing the azaan" else null, next).joinToString("\n")
+        val b = NotificationCompat.Builder(c, channel(c, effMode, name))
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setColor(0xFF7B5CB8.toInt())
+            .setContentTitle(title)
+            .setContentText(if (playing) "Playing the azaan \u00B7 $time" else line)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(big))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            // an early reminder counts down to the time itself in the header (the system keeps it running); at the time there is nothing to count
+            .setWhen(atMs).setShowWhen(lead > 0).setUsesChronometer(lead > 0).setChronometerCountDown(lead > 0)
+            .setContentIntent(open)
+        if (playing) b.addAction(0, "Stop", PendingIntent.getService(c, 7200, Intent(c, AzaanService::class.java).setAction("stop"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .setOngoing(true).setOnlyAlertOnce(true)
+        else b.setAutoCancel(true).setTimeoutAfter(60L * 60 * 1000)
+        b.addAction(0, "Snooze 5 min", PendingIntent.getBroadcast(c, 7100 + ALERT_TIMES.indexOf(name), Intent(c, PrayerAlarmReceiver::class.java).putExtra("snooze", true).putExtra("name", name).putExtra("at", atMs), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        return b.build()
+    }
+
     @SuppressLint("MissingPermission")
-    fun show(c: Context, name: String, atMs: Long, lead: Int) {
+    fun show(c: Context, name: String, atMs: Long, lead: Int, quiet: Boolean = false) {
         val p = prefs(c)
         if (!p.getBoolean("remind", false) || !on(name, c)) return
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val time = ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern(if (p.getBoolean("h12", false)) "h:mm a" else "HH:mm"))
-        val title = when { lead > 0 -> "$name in $lead min"; name == "Sunrise" -> "Sunrise"; else -> "$name time" }
-        val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(c, channel(c, mode(c), name))
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
-            .setContentTitle(title)
-            .setContentText("$time in ${SettingsStore.load(c).placeName}")
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .setAutoCancel(true)
-            .setContentIntent(open)
-            .setTimeoutAfter(60L * 60 * 1000)
-            .build()
-        NotificationManagerCompat.from(c).notify(ALERT_TIMES.indexOf(name) + 100, n)
+        val m = mode(c)
+        // the azaan sounds only at the time itself (not on an early reminder or a snooze) and not at sunrise
+        val azaanNow = m == 0 && lead == 0 && !quiet && name != "Sunrise"
+        if (azaanNow) {
+            // played in full by a service, with a Stop button: a notification's own sound is cut short by Android
+            try {
+                ContextCompat.startForegroundService(c, Intent(c, AzaanService::class.java).putExtra("name", name).putExtra("at", atMs))
+                return
+            } catch (e: Exception) { /* not allowed right now: the notification with its own sound below */ }
+        }
+        NotificationManagerCompat.from(c).notify(notifId(name), build(c, name, atMs, lead, if (m == 0 && !azaanNow) 2 else m, false))
     }
+}
+
+/** Plays the azaan to the end as a foreground service (so Android does not cut it), with its notification showing Stop and Snooze. */
+class AzaanService : Service() {
+    private var player: MediaPlayer? = null
+    private var focus: AudioFocusRequest? = null
+    private var name: String? = null
+    private var at = 0L
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    @SuppressLint("MissingPermission")
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val n = intent?.getStringExtra("name")
+        if (intent?.action == "stop" || n == null) { finish(); return START_NOT_STICKY }
+        release()
+        name = n; at = intent.getLongExtra("at", 0L)
+        ServiceCompat.startForeground(
+            this, PrayerAlerts.notifId(n), PrayerAlerts.build(this, n, at, 0, 2, true),
+            if (Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
+        )
+        try {
+            val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+            val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attrs).build().also { am.requestAudioFocus(it) }
+            val fd = resources.openRawResourceFd(if (n == "Fajr") R.raw.azaan_fajr else R.raw.azaan)
+            player = MediaPlayer().apply {
+                setAudioAttributes(attrs)
+                setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close()
+                setOnCompletionListener { finish() }
+                setOnErrorListener { _, _, _ -> finish(); true }
+                prepare(); start()
+            }
+        } catch (e: Exception) { finish() }
+        return START_NOT_STICKY
+    }
+
+    private fun release() {
+        try { player?.release() } catch (e: Exception) { }
+        player = null
+        focus?.let { try { (getSystemService(Context.AUDIO_SERVICE) as AudioManager).abandonAudioFocusRequest(it) } catch (e: Exception) { } }
+        focus = null
+    }
+
+    /** The azaan is over (or stopped): the sound goes, and the notification stays as an ordinary one you can swipe away. */
+    @SuppressLint("MissingPermission")
+    private fun finish() {
+        release()
+        val n = name
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
+        if (n != null) NotificationManagerCompat.from(this).notify(PrayerAlerts.notifId(n), PrayerAlerts.build(this, n, at, 0, 2, false))
+        stopSelf()
+    }
+
+    override fun onDestroy() { release(); super.onDestroy() }
+}
+
+/** Takes the notification away and shows it again in five minutes. */
+internal fun snoozeAlert(c: Context, name: String, atMs: Long) {
+    c.stopService(Intent(c, AzaanService::class.java))
+    NotificationManagerCompat.from(c).cancel(PrayerAlerts.notifId(name))
+    val whenMs = System.currentTimeMillis() + 5 * 60_000L
+    val left = ((atMs - whenMs + 59_999L) / 60_000L).toInt().coerceAtLeast(0)
+    val pi = PendingIntent.getBroadcast(c, 7002, Intent(c, PrayerAlarmReceiver::class.java).putExtra("name", name).putExtra("at", atMs).putExtra("lead", left).putExtra("quiet", true), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    try {
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi)
+    } catch (e: SecurityException) { am.set(AlarmManager.RTC_WAKEUP, whenMs, pi) }
 }
 
 /** The alarm: shows the notification, then sets the next alarm. Not reachable from other apps. */
 class PrayerAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val name = intent.getStringExtra("name")
-        if (name != null) PrayerAlerts.show(context, name, intent.getLongExtra("at", 0L), intent.getIntExtra("lead", 0))
+        if (intent.getBooleanExtra("snooze", false)) { if (name != null) snoozeAlert(context, name, intent.getLongExtra("at", 0L)); return }
+        if (name != null) PrayerAlerts.show(context, name, intent.getLongExtra("at", 0L), intent.getIntExtra("lead", 0), intent.getBooleanExtra("quiet", false))
         PrayerAlerts.reschedule(context)
     }
 }

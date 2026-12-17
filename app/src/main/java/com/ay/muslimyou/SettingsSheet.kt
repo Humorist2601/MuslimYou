@@ -21,6 +21,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.draw.dropShadow
+import androidx.graphics.shapes.toPath
+import androidx.compose.ui.graphics.asComposePath
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -513,7 +516,7 @@ private fun RemindersSettings(p: Pal) {
         JoinedGroup(p) {
             ALERT_TIMES.forEachIndexed { i, name ->
                 val icon = when (name) { "Fajr", "Sunrise" -> MIcon.WB_TWILIGHT; "Maghrib", "Isha" -> MIcon.BEDTIME; else -> MIcon.MOSQUE }
-                SToggle(p, icon, i, 0, name, if (name == "Sunrise") "Off until you turn it on" else null, pref("settings", "rm_$name", name != "Sunrise")) {
+                SToggle(p, icon, i, 0, name, null, pref("settings", "rm_$name", name != "Sunrise")) {
                     Prefs.setBool("settings", "rm_$name", it); PrayerAlerts.reschedule(context)
                 }
             }
@@ -522,7 +525,7 @@ private fun RemindersSettings(p: Pal) {
         when (dialog) {
             "mode" -> ChoiceDialog(
                 p, MIcon.TUNE, "Alert with", "How a reminder tells you.",
-                modes.map { m -> listOf("Azaan" to "The azaan sounds with the notification", "Vibrate" to "Vibrates, no sound", "Silent" to "A notification only, no sound or vibration")[m] },
+                modes.map { m -> listOf("Azaan" to "The whole azaan plays at the time, with a Stop button", "Vibrate" to "Vibrates, no sound", "Silent" to "A notification only, no sound or vibration")[m] },
                 modes.indexOf(mode).coerceAtLeast(0), { Prefs.setInt("settings", "remindMode", modes[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
             )
             "lead" -> ChoiceDialog(
@@ -589,6 +592,9 @@ private fun MakruhSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
 
 @Composable
 private fun QuranSettings(p: Pal) {
+    val context = LocalContext.current
+    val qp = remember { context.getSharedPreferences("quran", Context.MODE_PRIVATE) }
+    var confirm by remember { mutableStateOf("") }
     Section("Reading mode", p)
     JoinedGroup(p) {
         SChoice(p, MIcon.MENU_BOOK, 5, 2, "Open the Quran", "The page as in the mushaf, or one ayah at a time", listOf("Page by page", "Verse by verse"), if (pref("quran", "verseMode", false)) 1 else 0) { Prefs.setBool("quran", "verseMode", it == 1) }
@@ -614,6 +620,16 @@ private fun QuranSettings(p: Pal) {
     JoinedGroup(p) {
         SToggle(p, MIcon.BEDTIME, 0, 2, "Night surahs", "Al-Mulk, As-Sajdah, Baqarah 285-286", pref("quran", "tileNight", true)) { Prefs.setBool("quran", "tileNight", it) }
         SToggle(p, MIcon.MOSQUE, 2, 2, "Ayat al-Kursi after prayer", null, pref("quran", "tileKursi", true)) { Prefs.setBool("quran", "tileKursi", it) }
+    }
+    Section("Saved", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.CLOSE, 0, 1, "Clear recent pages", "Removes the Recent row", { confirm = "recent" })
+        SRow(p, MIcon.BOOKMARK, 2, 1, "Clear bookmarks", "${(qp.getStringSet("bm", emptySet())?.size ?: 0) + (qp.getStringSet("vbm", emptySet())?.size ?: 0)} saved", { confirm = "bm" })
+    }
+    if (confirm == "recent") ConfirmDialog(p, MIcon.CLOSE, "Clear recent pages?", "The Recent row on the Quran page will be removed.", "Clear", { qp.edit().remove("recent").apply() }, { confirm = "" })
+    if (confirm == "bm") {
+        val n = (qp.getStringSet("bm", emptySet())?.size ?: 0) + (qp.getStringSet("vbm", emptySet())?.size ?: 0)
+        ConfirmDialog(p, MIcon.BOOKMARK, "Clear bookmarks?", "$n saved pages and ayahs will be removed from this phone. This cannot be undone.", "Clear", { qp.edit().remove("bm").remove("vbm").apply() }, { confirm = "" })
     }
 }
 
@@ -699,6 +715,20 @@ private fun LicenceChip(p: Pal, state: Int, text: String) {
     Txt(if (state == 1) "Not confirmed" else text, 12, 600, color, Modifier.clip(CircleShape).background(color.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 5.dp))
 }
 
+private val ABOUT_SHAPES by lazy {
+    with(MaterialShapes) { listOf(Cookie12Sided, Cookie4Sided, Cookie6Sided, Cookie7Sided, Cookie9Sided, Clover8Leaf) }
+}
+
+/** A [androidx.graphics.shapes.Morph] between two shapes, drawn as an outline that fills whatever it is given. */
+private class MorphPolygonShape(private val morph: androidx.graphics.shapes.Morph, private val progress: Float) : androidx.compose.ui.graphics.Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
+        val m = androidx.compose.ui.graphics.Matrix().apply { scale(size.width, size.height) }
+        val path = morph.toPath(progress = progress).asComposePath()
+        path.transform(m)
+        return androidx.compose.ui.graphics.Outline.Generic(path)
+    }
+}
+
 private fun openUrl(context: Context, url: String) {
     try { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
 }
@@ -708,30 +738,41 @@ private fun openUrl(context: Context, url: String) {
 private fun AboutSettings(p: Pal, go: (String) -> Unit) {
     val context = LocalContext.current
     val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
-    val turn = remember { androidx.compose.animation.core.Animatable(0f) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val haptic = rememberHaptics()
+    val view = androidx.compose.ui.platform.LocalView.current
     val crescent = remember { androidx.compose.ui.graphics.vector.PathParser().parsePathString(CRESCENT).toPath() }
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(150.dp).graphicsLayer { rotationZ = turn.value }.clip(MaterialShapes.Cookie12Sided.toShape()).background(Color(p.pri))
-                .pressClick(0.95f) {
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    scope.launch { turn.animateTo(turn.value + 60f, androidx.compose.animation.core.spring(dampingRatio = 0.5f, stiffness = 200f)) }
-                },
-            contentAlignment = Alignment.Center,
+    // as Brief You's About: a shape drawn at random each time the page opens, which melts into a circle while you hold it and back when you let go
+    val morphProgress = remember { androidx.compose.animation.core.Animatable(0f) }
+    val morph = remember { androidx.graphics.shapes.Morph(ABOUT_SHAPES.random(), MaterialShapes.Circle) }
+    val shape by remember { androidx.compose.runtime.derivedStateOf { MorphPolygonShape(morph, morphProgress.value) } }
+    val logoColor = remember { listOf(p.cont, p.rem, p.pri).random() }
+    val glyph = if (logoColor == p.pri) p.onPri else p.onCont
+    val morphSpec = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.8f, stiffness = 200f)
+    fun tap() { if (Prefs.bool("settings", "haptics", true)) view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
+    Column(Modifier.fillMaxWidth().padding(top = 44.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.pointerInput(Unit) {
+                detectTapGestures(onPress = {
+                    tap()
+                    scope.launch { morphProgress.animateTo(1f, morphSpec) }
+                    tryAwaitRelease()
+                    scope.launch { morphProgress.animateTo(0f, morphSpec) }
+                    tap()
+                })
+            },
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Canvas(Modifier.size(76.dp).graphicsLayer { rotationZ = -turn.value }) {
-                val u = size.width / 42f
-                val pivot = androidx.compose.ui.geometry.Offset(54f, 54f)
-                withTransform({ scale(u, u, pivot = androidx.compose.ui.geometry.Offset.Zero); translate(-33f, -33f) }) {
-                    drawRoundRect(Color(p.cont), androidx.compose.ui.geometry.Offset(33f, 33f), androidx.compose.ui.geometry.Size(42f, 42f), androidx.compose.ui.geometry.CornerRadius(6.5f))
-                    withTransform({ rotate(45f, pivot = pivot) }) {
-                        drawRoundRect(Color(p.onPri), androidx.compose.ui.geometry.Offset(33f, 33f), androidx.compose.ui.geometry.Size(42f, 42f), androidx.compose.ui.geometry.CornerRadius(6.5f))
+            Box(
+                Modifier.size(150.dp).background(Color(logoColor), shape)
+                    .dropShadow(shape, androidx.compose.ui.graphics.shadow.Shadow(radius = 24.dp, spread = 16.dp, alpha = 0.1f, color = Color(logoColor))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(56.dp)) {
+                    val u = size.width / 42f
+                    withTransform({ scale(u, u, pivot = androidx.compose.ui.geometry.Offset.Zero); translate(-33f, -33f) }) {
+                        drawPath(crescent, Color(glyph))
+                        drawPath(STAR, Color(glyph))
                     }
-                    drawCircle(Color(p.pri), 14.5f, pivot)
-                    drawPath(crescent, Color(p.onPri))
-                    drawPath(STAR, Color(0xFFFFB47E))
                 }
             }
         }
@@ -742,7 +783,6 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
     JoinedGroup(p) {
         SRow(p, MIcon.ARTICLE, 0, 1, "Source code", "github.com/Humorist2601/MuslimYou", { openUrl(context, "https://github.com/Humorist2601/MuslimYou") })
         SRow(p, MIcon.SHIELD, 1, 1, "Sources and licences", "Texts, fonts, sky artwork", { go("sources") }) { Chevron(p) }
-        SRow(p, MIcon.FAVORITE, 2, 1, "Based on Brief You", "The design, the dialogs and the navigation bar", { openUrl(context, "https://github.com/Humorist2601/BriefYou") })
     }
     Section("Developer", p)
     JoinedGroup(p) {

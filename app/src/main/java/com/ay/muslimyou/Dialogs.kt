@@ -10,6 +10,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -100,11 +101,11 @@ private fun DialogShell(p: Pal, onDismiss: () -> Unit, tall: Boolean = false, co
 }
 
 @Composable
-private fun DialogHeader(p: Pal, icon: MIcon, title: String, hint: String?) {
+private fun DialogHeader(p: Pal, icon: MIcon, title: String, hint: String?, tint: Color = Color(p.pri), onTint: Color = Color(p.onPri)) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(52.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(Color(p.pri)))
-            Canvas(Modifier.size(24.dp)) { drawMIcon(icon, Color(p.onPri)) }
+            Box(Modifier.size(52.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(tint))
+            Canvas(Modifier.size(24.dp)) { drawMIcon(icon, onTint) }
         }
         Txt(title, 20, 600, Color(p.on), Modifier.padding(top = 10.dp), TextAlign.Center)
         if (hint != null) Txt(hint, 14, 400, Color(p.mut), Modifier.padding(top = 4.dp), TextAlign.Center)
@@ -135,8 +136,8 @@ private fun OptionRow(p: Pal, title: String, sub: String?, selected: Boolean, sh
 }
 
 @Composable
-private fun TextAction(p: Pal, text: String, onClick: () -> Unit) =
-    Txt(text, 16, 600, Color(p.pri), Modifier.clip(CircleShape).pressClick(0.95f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp))
+private fun TextAction(p: Pal, text: String, color: Color = Color(p.pri), onClick: () -> Unit) =
+    Txt(text, 16, 600, color, Modifier.clip(CircleShape).pressClick(0.95f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp))
 
 /** One choice from a short list, each with a line saying what it means. A tap applies it and closes the dialog. */
 @Composable
@@ -153,11 +154,13 @@ fun ChoiceDialog(p: Pal, icon: MIcon, title: String, hint: String?, options: Lis
 /** A question before something that cannot be undone. */
 @Composable
 fun ConfirmDialog(p: Pal, icon: MIcon, title: String, text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    // something that cannot be undone: the icon's cookie and the button are in the error colour, as the Clear button on the Quran page is
+    val err = if (Color(p.bg).luminance() > 0.5f) Color(0xFFB3261E) else Color(0xFFFF8A80)
     DialogShell(p, onDismiss) {
-        DialogHeader(p, icon, title, text)
+        DialogHeader(p, icon, title, text, tint = err, onTint = if (Color(p.bg).luminance() > 0.5f) Color.White else Color(0xFF410002))
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
             TextAction(p, "Cancel", onDismiss)
-            TextAction(p, confirm) { onConfirm(); onDismiss() }
+            TextAction(p, confirm, err) { onConfirm(); onDismiss() }
         }
     }
 }
@@ -198,19 +201,22 @@ fun CityDialog(p: Pal, s: Settings, message: String?, locationOff: Boolean, onCh
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                items(rows) { row ->
-                    when (row) {
-                        is CityRow.Head -> Txt(row.text, 14, 600, Color(p.mut), Modifier.padding(start = 10.dp, top = 14.dp, bottom = 4.dp))
-                        is CityRow.Locate -> OptionRow(
-                            p, "Use my location", message ?: if (locationOff) "Asks to allow approximate location" else "Set from where you are",
-                            false, RoundedCornerShape(20.dp),
-                        ) { onUseLocation(); onDismiss() }
-                        is CityRow.Item -> OptionRow(
-                            p, row.city.name, if (q.isNotEmpty()) row.city.country else null, row.city.name == s.placeName, joined(row.i, row.n),
-                        ) { onChange(s.copy(placeName = row.city.name, lat = row.city.lat, lng = row.city.lng)); onDismiss() }
+                // keyed, so as you type the cities that stay slide up into place and the others fade in and out, as the Quran page's search does
+                items(rows, key = { when (it) { is CityRow.Head -> "h" + it.text; is CityRow.Locate -> "locate"; is CityRow.Item -> "c" + it.city.name } }) { row ->
+                    Box(Modifier.animateItem()) {
+                        when (row) {
+                            is CityRow.Head -> Txt(row.text, 14, 600, Color(p.mut), Modifier.padding(start = 10.dp, top = 14.dp, bottom = 4.dp))
+                            is CityRow.Locate -> OptionRow(
+                                p, "Use my location", message ?: if (locationOff) "Asks to allow approximate location" else "Set from where you are",
+                                false, RoundedCornerShape(20.dp),
+                            ) { onUseLocation(); onDismiss() }
+                            is CityRow.Item -> OptionRow(
+                                p, row.city.name, if (q.isNotEmpty()) row.city.country else null, row.city.name == s.placeName, joined(row.i, row.n),
+                            ) { onChange(s.copy(placeName = row.city.name, lat = row.city.lat, lng = row.city.lng)); onDismiss() }
+                        }
                     }
                 }
-                if (rows.isEmpty()) item { Txt("No city matches", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(24.dp), TextAlign.Center) }
+                if (rows.isEmpty()) item(key = "none") { Txt("No city matches", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(24.dp), TextAlign.Center) }
             }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp).background(edgeFadeBrush(surface(p), solidAtBottom = true)))
         }

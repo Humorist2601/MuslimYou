@@ -175,7 +175,7 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
     val cornerDp = with(density) { cornerPx.toDp() }
 
     val open = remember { Animatable(0f) }
-    PredictiveBackHandler(enabled = reader != null) { events ->
+    PredictiveBackHandler(enabled = reader != null && phase != BACK_COMMIT) { events ->
         phase = BACK_DRAG
         var startY = -1f
         try {

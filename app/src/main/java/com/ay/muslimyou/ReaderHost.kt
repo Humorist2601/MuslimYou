@@ -63,7 +63,8 @@ fun ReaderHost(
     val open = remember { Animatable(0f) }
 
     // composed only while the reader is open, so this handler is the newest one and wins over any older one (a reader under a sheet, a page behind)
-    if (readerOpen) PredictiveBackHandler(enabled = true) { events ->
+    // off while this reader is already leaving, so a quick second swipe goes to the screen under it, not back to the one just let go
+    if (readerOpen) PredictiveBackHandler(enabled = phase != BACK_COMMIT) { events ->
         phase = BACK_DRAG
         var startY = -1f
         try {
