@@ -11,6 +11,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.app.Service
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
@@ -249,4 +251,37 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
 /** After a restart, an update of the app, or a change of time or time zone: puts the alarm back. It only reschedules. */
 class PrayerBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = PrayerAlerts.reschedule(context)
+}
+
+/** Plays an azaan inside Settings so you can hear it: one at a time, at the media volume, until it ends or you stop it. */
+object AzaanPreview {
+    /** -1 nothing, 0 the azaan, 1 the Fajr azaan. */
+    var playing by androidx.compose.runtime.mutableIntStateOf(-1); private set
+    var seconds by androidx.compose.runtime.mutableIntStateOf(0); private set
+    var length by androidx.compose.runtime.mutableIntStateOf(0); private set
+    private var mp: MediaPlayer? = null
+
+    fun toggle(c: Context, which: Int) {
+        val again = playing == which
+        stop()
+        if (again) return
+        try {
+            val fd = c.resources.openRawResourceFd(if (which == 1) R.raw.azaan_fajr else R.raw.azaan)
+            mp = MediaPlayer().apply {
+                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close()
+                setOnCompletionListener { stop() }
+                setOnErrorListener { _, _, _ -> stop(); true }
+                prepare(); start()
+            }
+            length = (mp?.duration ?: 0) / 1000; seconds = 0; playing = which
+        } catch (e: Exception) { stop() }
+    }
+
+    fun tick() { seconds = (mp?.currentPosition ?: 0) / 1000 }
+
+    fun stop() {
+        try { mp?.release() } catch (e: Exception) { }
+        mp = null; playing = -1; seconds = 0
+    }
 }

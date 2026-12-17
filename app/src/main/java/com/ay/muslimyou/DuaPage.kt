@@ -179,6 +179,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
             val results = remember(q) { if (q.isEmpty()) emptyList() else DuaData.search(q) }
             val found = remember(q) { if (q.isEmpty()) emptyList() else DuaData.searchSituations(q) }
             val saved = remember(tick) { savedDuas(context) }
+            val pick = remember { heroPick() }
             val openDua = { d: Dua ->
                 val g = DuaData.groups.first { it.name == d.group }
                 onOpen(g.items, g.name, g.items.indexOf(d).coerceAtLeast(0))
@@ -189,8 +190,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
             ) {
                 item(key = "search") { ChipSearch(query, { query = it }, "Search a dua or a situation", p) { results.firstOrNull()?.let(openDua) } }
                 if (q.isEmpty()) {
-                    val first = DuaData.groups.first()
-                    item(key = "hero") { DuaHero(p, first) { onOpen(first.items, first.name, -1) } }
+                    item(key = "hero") { DuaHero(p, pick) { onOpen(pick.items, pick.openTitle, -1) } }
                     if (saved.isNotEmpty()) item(key = "saved") {
                         DuaRow(p, MIcon.BOOKMARK, "Saved duas", "${saved.size}", true, true, Modifier.padding(top = 10.dp)) { onOpen(saved, "Saved duas", -1) }
                     }
@@ -255,13 +255,29 @@ private fun SituationChip(p: Pal, s: DuaSituation, onClick: () -> Unit) {
     }
 }
 
-/** The card for this hour: the first category (morning and evening) with the cookie button, pressed like the Quran's. */
+/** What the card shows: the title, the line under it, the duas it opens and the title of that list. */
+private class HeroPick(val title: String, val items: List<Dua>, val openTitle: String, val source: String = "from the Hisn al-Muslim")
+
+/** The duas that suit this hour: morning adhkar until midday, those after the prayer in the early afternoon, evening adhkar until dusk, then those for the night. */
+private fun heroPick(): HeroPick {
+    val hour = LocalDateTime.now().hour
+    val morning = DuaData.groups.first { it.id == "morning" }
+    fun chapter(group: String, ch: String) = DuaData.groups.first { it.id == group }.items.filter { it.chapter.contains(ch, true) }
+    return when {
+        hour in 4..10 -> HeroPick("Morning adhkar", morning.items, morning.name)
+        hour in 11..14 -> chapter("prayer", "After salam").let { if (it.isEmpty()) HeroPick("Morning and evening adhkar", morning.items, morning.name) else HeroPick("After the prayer", it, "After the prayer") }
+        hour in 15..19 -> HeroPick("Evening adhkar", morning.items, morning.name)
+        else -> chapter("sleep", "Before sleeping").let { if (it.isEmpty()) HeroPick("Evening adhkar", morning.items, morning.name) else HeroPick("Before you sleep", it, "Before sleeping") }
+    }
+}
+
+/** The card for this hour, with the cookie button, pressed like the Quran's. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun DuaHero(p: Pal, group: DuaGroup, onOpen: () -> Unit) {
+private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
     val onPri = Color(p.onPri)
-    val hour = remember { LocalDateTime.now().hour }
-    val title = when { hour < 12 -> "Morning adhkar"; hour >= 15 -> "Evening adhkar"; else -> "Morning and evening adhkar" }
+    val title = pick.title
+    val group = pick
     val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
     Box(
         with(press) { Modifier.padding(horizontal = 20.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
