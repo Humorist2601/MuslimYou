@@ -50,7 +50,7 @@ private val fastTips = listOf(
 internal fun fastReminders(now: LocalDateTime, hijriShift: Int): List<Reminder> = fastDays(now, hijriShift).let { if (it.isEmpty()) it else it + fastTips }
 
 /** A card that shows only at certain times; [pref] is its switch in Settings, Cards on Namaz. */
-internal class TimedCard(val pref: String, val reminders: List<Reminder>)
+internal class TimedCard(val pref: String, val label: String, val reminders: List<Reminder>)
 
 /**
  * The other reminder cards, each for the part of the day or the year it belongs to, worked out from the prayer times and the Hijri date:
@@ -65,7 +65,7 @@ internal fun timedCards(s: Settings, now: ZonedDateTime, day: Day): List<TimedCa
 
     // the last third of the night, until Fajr
     Schedule.extras(s, now).firstOrNull { it.label.startsWith("Tahajjud") }?.let { third ->
-        if ((!now.isBefore(third.at) && now.isBefore(day.fajr)) || FastTest.shows("cardLastThird")) add(TimedCard("cardLastThird", listOf(
+        if ((!now.isBefore(third.at) && now.isBefore(day.fajr)) || FastTest.shows("cardLastThird")) add(TimedCard("cardLastThird", "Tahajjud reminder", listOf(
             Reminder("The last third of the night", "Allah is near at this hour and answers those who call on Him."),
             Reminder("Pray tahajjud", "Even two rak'ahs. Pray them in pairs."),
             Reminder("Make dua", "Ask for what you need, for yourself and for others."),
@@ -73,26 +73,26 @@ internal fun timedCards(s: Settings, now: ZonedDateTime, day: Day): List<TimedCa
         )))
     }
     // Duha, from the end of the makruh time after sunrise until the one before Dhuhr
-    if ((!now.isBefore(duhaFrom) && now.isBefore(day.dhuhr.minusMinutes(s.beforeDhuhr.toLong()))) || FastTest.shows("cardDuha")) add(TimedCard("cardDuha", listOf(
+    if ((!now.isBefore(duhaFrom) && now.isBefore(day.dhuhr.minusMinutes(s.beforeDhuhr.toLong()))) || FastTest.shows("cardDuha")) add(TimedCard("cardDuha", "Duha reminder", listOf(
         Reminder("Duha prayer", "Pray after the sun has risen well, before Dhuhr."),
         Reminder("Two rak'ahs are enough", "It stands in for the charity owed for every joint of your body."),
     )))
     // adhkar: the morning ones from Fajr until Duha begins, the evening ones from Asr until Isha
     val morning = (!now.isBefore(day.fajr) && now.isBefore(duhaFrom)) || (FastTest.shows("cardAdhkar") && now.isBefore(day.asr))
     val evening = !now.isBefore(day.asr) && now.isBefore(day.isha)
-    if (morning || evening || FastTest.shows("cardAdhkar")) add(TimedCard("cardAdhkar", listOf(
+    if (morning || evening || FastTest.shows("cardAdhkar")) add(TimedCard("cardAdhkar", "Adhkar reminder", listOf(
         Reminder(if (morning) "Morning adhkar" else "Evening adhkar", if (morning) "Start the day with the adhkar." else "End the day with the adhkar.", open = "Open", action = { AdhkarOpen.pending = true }),
         Reminder("Ayat al-Kursi", "Recite it morning and evening."),
         Reminder("The three Quls", "Al-Ikhlas, al-Falaq and an-Nas, three times each."),
         Reminder("Subhan Allahi wa bihamdihi", "Say it 100 times."),
     )))
     // witr, from Isha until Fajr
-    if (night || FastTest.shows("cardWitr")) add(TimedCard("cardWitr", listOf(
+    if (night || FastTest.shows("cardWitr")) add(TimedCard("cardWitr", "Witr reminder", listOf(
         Reminder("Pray witr before you sleep", "Unless you trust yourself to wake for it."),
         Reminder("Witr is an odd number", "One, three, five or more rak'ahs. Allah is Witr and loves the witr."),
     )))
     // the first nine days of Dhul Hijjah
-    if ((month == 12 && dom in 1..9) || FastTest.shows("cardHijjah")) add(TimedCard("cardHijjah", listOf(
+    if ((month == 12 && dom in 1..9) || FastTest.shows("cardHijjah")) add(TimedCard("cardHijjah", "Dhul Hijjah reminder", listOf(
         Reminder("The best days of the year", "No days are better for good deeds."),
         Reminder("Say takbir", "Allahu akbar, aloud, in the mosque, the street and at home."),
         Reminder("Fast, above all Arafah", "Fasting the 9th expiates the sins of the year before and after."),
@@ -100,7 +100,7 @@ internal fun timedCards(s: Settings, now: ZonedDateTime, day: Day): List<TimedCa
     )))
     // the odd nights of the last ten of Ramadan; the night begins at Maghrib, a day ahead of the date
     val qadrNight = if (!now.isBefore(day.maghrib)) dom + 1 else dom
-    if ((month == 9 && night && qadrNight in 21..29 && qadrNight % 2 == 1) || FastTest.shows("cardQadr")) add(TimedCard("cardQadr", listOf(
+    if ((month == 9 && night && qadrNight in 21..29 && qadrNight % 2 == 1) || FastTest.shows("cardQadr")) add(TimedCard("cardQadr", "Laylat al-Qadr reminder", listOf(
         Reminder("Look for Laylat al-Qadr", "Better than a thousand months. Seek it on the odd nights."),
         Reminder("Pray in the night", "Whoever stands in prayer on it with faith is forgiven."),
         Reminder("Say the dua", "Allahumma innaka afuwwun tuhibbul afwa fa'fu anni."),
@@ -108,7 +108,7 @@ internal fun timedCards(s: Settings, now: ZonedDateTime, day: Day): List<TimedCa
     )))
     // Eid al-Fitr (1 Shawwal) and Eid al-Adha (10 Dhul Hijjah)
     val fitr = month == 10 && dom == 1
-    if (fitr || (month == 12 && dom == 10) || FastTest.shows("cardEid")) add(TimedCard("cardEid", listOf(
+    if (fitr || (month == 12 && dom == 10) || FastTest.shows("cardEid")) add(TimedCard("cardEid", "Eid reminder", listOf(
         Reminder("Eid Mubarak", "Take ghusl and wear your best clothes."),
         Reminder("Before the prayer", if (fitr) "Eat dates and pay zakat al-fitr before the Eid prayer." else "Eat after the Eid prayer, not before it."),
         Reminder("Say takbir", "Say it on the way to the prayer."),

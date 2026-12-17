@@ -155,8 +155,10 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
     val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
     // the adhkar reminder on the Namaz page asks for the morning and evening adhkar
-    androidx.compose.runtime.LaunchedEffect(AdhkarOpen.pending, ready) {
-        if (AdhkarOpen.pending && ready) { AdhkarOpen.pending = false; DuaData.groups.firstOrNull { it.id == "morning" }?.let { onOpen(it.items, it.name, -1) } }
+    // wait until this page has arrived: clearing the request earlier would cancel the scroll to it half way
+    val pageActive = LocalPageActive.current
+    androidx.compose.runtime.LaunchedEffect(AdhkarOpen.pending, ready, pageActive) {
+        if (AdhkarOpen.pending && ready && pageActive) { AdhkarOpen.pending = false; DuaData.groups.firstOrNull { it.id == "morning" }?.let { onOpen(it.items, it.name, -1) } }
     }
     androidx.compose.runtime.LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 3) homeList.smoothToTop() }
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {

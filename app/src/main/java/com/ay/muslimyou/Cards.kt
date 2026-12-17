@@ -16,12 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -148,13 +147,19 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
  */
 @Composable
 internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier, top: Boolean = false) {
-    val turn = if (LocalPageActive.current) {
-        rememberInfiniteTransition(label = "pattern").animateFloat(
-            0f, 360f,
-            infiniteRepeatable(tween(120_000, easing = LinearEasing)),
-            label = "turn",
-        ).value
-    } else 0f
+    // The angle is kept while the page is not on screen or is being swiped, and carries on from there; it never goes back to zero.
+    val active = LocalPageActive.current
+    val turn = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(active) {
+        if (active) {
+            var last = withFrameNanos { it }
+            while (true) {
+                val t = withFrameNanos { it }
+                turn.floatValue = (turn.floatValue + (t - last) / 1e9f * 3f) % 360f   // 360 degrees in 120 s
+                last = t
+            }
+        }
+    }
     Canvas(modifier) {
         val r = 76.dp.toPx()
         val c = Offset(if (left) 23.dp.toPx() else size.width - 23.dp.toPx(), if (top) 22.dp.toPx() else size.height - 22.dp.toPx())
@@ -167,7 +172,8 @@ internal fun SlowPattern(left: Boolean, color: Color, modifier: Modifier, top: B
             }
             close()
         }
-        rotate(if (left) -turn else turn, c) {
+        val angle = turn.floatValue
+        rotate(if (left) -angle else angle, c) {
             drawPath(poly(4, r, 0f), color, style = st)
             drawPath(poly(4, r, 45f), color, style = st)
             drawPath(poly(8, r * 0.5f, 22.5f), color, style = st)

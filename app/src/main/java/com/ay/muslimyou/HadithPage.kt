@@ -232,7 +232,8 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
         // the book's own Arabic name, large and faint, as the card's watermark (as the Quran card has the surah's calligraphy)
         Text(
             ARABIC_NAMES[c.id] ?: "", Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 62.dp), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
-            style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+            // the card colour mixed with the text colour, not the text colour at 13% alpha: the font's strokes overlap, and see-through they show as dark seams
+            style = TextStyle(color = androidx.compose.ui.graphics.lerp(Color(p.pri), onPri, 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
         )
         Column(Modifier.padding(24.dp)) {
             Txt("Continue reading", 14, 600, onPri.copy(alpha = 0.8f))

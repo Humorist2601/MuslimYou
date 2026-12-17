@@ -94,3 +94,5 @@
 - Listen to the azaan from Prayer reminders, with a play and stop button.
 
 - Reminder cards on the Namaz page are all the same height on every page. Friday card: 4 pages (al-Kahf, get ready for Jumu'ah, salawat, the hour of acceptance). Fasting card: the reminder of the day, then three tips (suhoor, break the fast on time, guard the tongue). Seven new cards of 4 or 2 pages, each with its own switch in Settings, Cards on Namaz: last third of the night, Duha, morning and evening adhkar (Open button goes to the Dua page), witr, first nine days of Dhul Hijjah, odd nights of the last ten of Ramadan, Eid. Settings, Developer has a switch for each to show it at any time.
+
+- Each reminder card names itself like the Friday one (Fasting reminder, Tahajjud reminder, Duha reminder, and so on). The adhkar Open button now reaches the Dua page. The slowly turning card patterns keep their angle while you swipe instead of starting again. The Hadith book name on the Continue card is drawn solid, without dark seams.

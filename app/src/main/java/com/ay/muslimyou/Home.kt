@@ -232,12 +232,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             val fasts = remember(now.toLocalDate(), now.hour / 3, s.hijriShift, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift) }
             if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) {
                 Box(Modifier.height(12.dp))
-                key(fasts.map { it.title }) { ReminderCard(p, "Reminder", fasts) }
+                key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts) }
             }
             val timed = remember(now.toLocalDate(), now.hour * 6 + now.minute / 10, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
             for (c in timed) if (Prefs.bool("settings", c.pref, true)) {
                 Box(Modifier.height(12.dp))
-                key(c.pref, c.reminders[0].title) { ReminderCard(p, "Reminder", c.reminders) }
+                key(c.pref, c.reminders[0].title) { ReminderCard(p, c.label, c.reminders) }
             }
             if (Prefs.bool("settings", "cardVerse", true)) Box(Modifier.height(12.dp))
             val verseCtx = LocalContext.current
