@@ -591,7 +591,7 @@ private fun CardsSettings(p: Pal) {
     JoinedGroup(p) {
         SToggle(p, MIcon.MENU_BOOK, 4, 2, "Verse of the day", "Opens verse by verse", pref("settings", "cardVerse", true)) { Prefs.setBool("settings", "cardVerse", it) }
         SToggle(p, MIcon.ARTICLE, 5, 2, "Hadith of the day", "Opens the hadith", pref("settings", "cardHadith", true)) { Prefs.setBool("settings", "cardHadith", it) }
-        SToggle(p, MIcon.BEDTIME, 1, 2, "Fasting reminders", "Mondays and Thursdays, white days", pref("settings", "cardFast", true)) { Prefs.setBool("settings", "cardFast", it) }
+        SToggle(p, MIcon.BEDTIME, 1, 2, "Fasting reminders", "Mondays and Thursdays, white days, Arafah, Ashura, Shawwal", pref("settings", "cardFast", true)) { Prefs.setBool("settings", "cardFast", it) }
         SToggle(p, MIcon.MOSQUE, 0, 2, "Friday card", "Surah Al-Kahf and salawat", pref("settings", "cardFriday", true)) { Prefs.setBool("settings", "cardFriday", it) }
     }
 }

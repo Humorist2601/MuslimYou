@@ -54,13 +54,13 @@ internal const val CRESCENT = "M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 
 @Composable
 fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
     val context = LocalContext.current
-    // the first frame is the system splash's own (its background and its square), then the colours slide to the app's live palette; starting
-    // straight on the live colours showed a square of another colour for a moment
+    // the system splash now shows only its background (its icon is see-through), so the square is drawn here from the start in the live colour and
+    // there is no second square of another colour; the background slides from the system's to the live palette
     val sysBg = remember { Color(context.getColor(R.color.splash_background)) }
-    val sysSquare = remember { Color(context.getColor(R.color.splash_square)) }
     val slide = remember { Animatable(0f) }
+    val appear = remember { Animatable(0f) }
     val bg = androidx.compose.ui.graphics.lerp(sysBg, Color(p.bg), slide.value)
-    val front = androidx.compose.ui.graphics.lerp(sysSquare, Color(p.pri), slide.value)
+    val front = Color(p.pri)
     val back = Color(p.cont)
     val finished by rememberUpdatedState(onFinished)
     val iconPx = with(LocalDensity.current) { SystemSplashIconSize.toPx() }
@@ -80,6 +80,7 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
         if (scale == 0f) { finished(); return@LaunchedEffect }
         coroutineScope {
             launch { slide.animateTo(1f, tween(420, easing = Ease)) }
+            launch { appear.animateTo(1f, tween(140)) }
             launch { turn.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f)) }
             launch { rose.animateTo(1f, tween(250)) }
             launch { delay(450); disc.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
@@ -120,7 +121,7 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
             withTransform({ rotate(45f * turn.value, pivot = pivot); scale(k, k, pivot = pivot) }) {
                 val radius = (6.5f + 6f * g) / k
                 if (g > 0f) drawRoundRect(Color.Black, Offset(33f, 33f), Size(42f, 42f), CornerRadius(radius), blendMode = BlendMode.Clear)
-                if (fill > 0f) drawRoundRect(front, Offset(33f, 33f), Size(42f, 42f), CornerRadius(radius), alpha = fill)
+                if (fill > 0f) drawRoundRect(front, Offset(33f, 33f), Size(42f, 42f), CornerRadius(radius), alpha = fill * appear.value)
             }
             if (content > 0f && disc.value > 0f) {
                 withTransform({ scale(disc.value, disc.value, pivot = pivot) }) { drawCircle(bg, 14.5f, pivot, alpha = content) }
