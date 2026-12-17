@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
+import kotlin.math.roundToInt
 import java.time.DayOfWeek
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -157,10 +159,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 Box(Modifier.size(44.dp)) // the settings button is drawn on top, further down
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Txt(s.placeName, 16, 700, white, shadow = true)
-                    // the date opens the calendar; it is hidden while the calendar, which grows out of it, is open
+                    // the date opens the calendar (the tap is caught by the button drawn on top, further down); it is hidden while the calendar, which grows out of it, is open
                     Box(
-                        Modifier.clip(RoundedCornerShape(50)).onGloballyPositioned { dateRect = it.boundsInRoot() }
-                            .clickable(enabled = scroll.value < 60) { calHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); calOpen = true }
+                        Modifier.clip(RoundedCornerShape(50)).onGloballyPositioned { if (!calOpen && calT < 0.02f) dateRect = it.boundsInRoot() }
                             .padding(horizontal = 10.dp, vertical = 2.dp).graphicsLayer { alpha = if (calT > 0.02f) 0f else 1f },
                     ) { Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true) }
                 }
@@ -294,6 +295,15 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             .semantics { contentDescription = "Qibla" }.clickable(onClick = onOpenQibla),
         contentAlignment = Alignment.Center,
     ) { val c = lerp(white, Color(p.on), ff); Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.EXPLORE, c) } }
+    // the date's own tap: the scrolling column covers the header, so, like the two buttons above, it is drawn on top of it
+    dateRect?.let { r ->
+        if (scroll.value < 60 && !calOpen) Box(
+            Modifier.align(Alignment.TopStart).offset { androidx.compose.ui.unit.IntOffset(r.left.roundToInt(), r.top.roundToInt()) }
+                .size(with(LocalDensity.current) { r.width.toDp() }, with(LocalDensity.current) { r.height.toDp() })
+                .clip(RoundedCornerShape(50)).semantics { contentDescription = "Hijri calendar" }
+                .clickable { calHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); calOpen = true },
+        )
+    }
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }
     TimeDetailOverlay(detail, p, detailProg) { detail = null }
