@@ -277,7 +277,11 @@ object AzaanPreview {
         } catch (e: Exception) { stop() }
     }
 
-    fun tick() { seconds = (mp?.currentPosition ?: 0) / 1000 }
+    /** Follows the sound; also ends the preview if the player stopped without saying so (the clip's end), so the button goes back. */
+    fun tick() {
+        val m = mp ?: return
+        try { if (!m.isPlaying) stop() else seconds = m.currentPosition / 1000 } catch (e: Exception) { stop() }
+    }
 
     fun stop() {
         try { mp?.release() } catch (e: Exception) { }

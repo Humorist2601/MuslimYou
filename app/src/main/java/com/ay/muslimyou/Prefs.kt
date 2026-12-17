@@ -23,6 +23,14 @@ object Prefs {
         }
     }
 
+    /** Reads every file again, after a backup has been restored. */
+    fun reload(c: Context) {
+        map.clear()
+        for (f in listOf("settings", "quran", "hadith", "dua")) {
+            c.getSharedPreferences(f, Context.MODE_PRIVATE).all.forEach { (k, v) -> if (v != null && v !is Set<*>) map["$f/$k"] = v }
+        }
+    }
+
     fun bool(file: String, key: String, def: Boolean): Boolean = map["$file/$key"] as? Boolean ?: def
     fun int(file: String, key: String, def: Int): Int = map["$file/$key"] as? Int ?: def
 

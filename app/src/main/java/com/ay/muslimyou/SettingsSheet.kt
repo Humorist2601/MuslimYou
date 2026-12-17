@@ -150,7 +150,7 @@ private fun Level(
 
 private fun screenTitle(name: String) = when (name) {
     "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Fine-tune times"; "reminders" -> "Prayer reminders"; "sources" -> "Sources and licences"
-    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "dev" -> "Developer"; else -> "Settings"
+    "makruh" -> "Makruh times"; "cards" -> "Cards on Namaz"; "colours" -> "Colours and sky"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
 }
 
 /** How far the big title has collapsed into the top bar: 0 at the top, 1 once scrolled 56 dp. */
@@ -193,6 +193,7 @@ private fun ScreenBody(
             "about" -> AboutSettings(p, go)
             "sources" -> SourcesSettings(p)
             "dev" -> DevSettings(p, onClose)
+            "backup" -> BackupSettings(p, onChange)
         }
         Box(Modifier.height(32.dp))
     }
@@ -230,6 +231,7 @@ private class Hit(val title: String, val path: String, val screen: String, val i
 private val HITS = listOf(
     Hit("Namaz", "Settings", "namaz", MIcon.MOSQUE), Hit("City", "Namaz", "namaz", MIcon.EXPLORE), Hit("Use my location", "Namaz · City", "namaz", MIcon.EXPLORE),
     Hit("Calculation method", "Namaz", "namaz", MIcon.TUNE), Hit("Asr", "Namaz", "namaz", MIcon.WB_TWILIGHT), Hit("Makruh times", "Namaz", "makruh", MIcon.SHIELD),
+    Hit("Backup and restore", "Settings", "backup", MIcon.SHIELD), Hit("Reset settings", "Backup and reset", "backup", MIcon.CLOSE),
     Hit("Hijri date", "Namaz", "namaz", MIcon.BEDTIME), Hit("Fine-tune times, minutes for each prayer", "Namaz", "adjust", MIcon.TUNE), Hit("Far north and south, high latitudes", "Namaz", "namaz", MIcon.EXPLORE), Hit("Reset settings", "Settings", "main", MIcon.CLOSE), Hit("Prayer reminders, notification at prayer time", "Namaz", "reminders", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Prayer reminders", "reminders", MIcon.MOSQUE), Hit("Sunrise reminder", "Prayer reminders", "reminders", MIcon.WB_TWILIGHT), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
     Hit("Verse of the day", "Cards on Namaz", "cards", MIcon.MENU_BOOK), Hit("Hadith of the day", "Cards on Namaz", "cards", MIcon.ARTICLE),
     Hit("Fasting reminders", "Cards on Namaz", "cards", MIcon.GRID_VIEW), Hit("Friday card", "Cards on Namaz", "cards", MIcon.GRID_VIEW),
@@ -304,7 +306,7 @@ private fun Section(title: String, p: Pal) = Txt(title, 14, 600, Color(p.mut), M
 
 /** The icon on a cookie shape, tinted by the section: tone 0 the accent, 1 neutral, 2 the reminder tint. */
 @Composable
-private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int) {
+private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int, prayer: String? = null) {
     val shapes = listOf(MaterialShapes.Cookie4Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst)
     val (container, content) = when (tone) {
         0 -> Color(p.cont) to Color(p.onCont)
@@ -313,17 +315,19 @@ private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int) {
     }
     Box(Modifier.padding(end = 14.dp).size(44.dp), contentAlignment = Alignment.Center) {
         Box(Modifier.size(44.dp).clip(shapes[index % shapes.size].toShape()).background(container))
-        Canvas(Modifier.size(22.dp)) { drawMIcon(icon, content) }
+        // a prayer's own icon, the same as on the Namaz page
+        if (prayer == null) Canvas(Modifier.size(22.dp)) { drawMIcon(icon, content) }
+        else if (prayer == "Sunrise") SunriseIcon(content, 22.dp) else PrayerIcon(Prayer.valueOf(prayer), content, 22.dp)
     }
 }
 
 @Composable
-private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: AnnotatedString, desc: String?, onClick: (() -> Unit)?, trailing: (@Composable () -> Unit)? = null) {
+private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: AnnotatedString, desc: String?, onClick: (() -> Unit)?, prayer: String? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 68.dp).let { if (onClick != null) it.pressClick(0.98f, tick = true, onClick = onClick) else it }.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Tile(p, icon, index, tone)
+        if (icon != null) Tile(p, icon, index, tone, prayer)
         Column(Modifier.weight(1f)) {
             Txt(title, 16, 600, Color(p.on))
             if (desc != null) Txt(desc, 14, 400, Color(p.mut), Modifier.padding(top = 1.dp))
@@ -333,8 +337,8 @@ private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: AnnotatedSt
 }
 
 @Composable
-private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: String, desc: String?, onClick: (() -> Unit)?, trailing: (@Composable () -> Unit)? = null) =
-    SRow(p, icon, index, tone, AnnotatedString(title), desc, onClick, trailing)
+private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: String, desc: String?, onClick: (() -> Unit)?, prayer: String? = null, trailing: (@Composable () -> Unit)? = null) =
+    SRow(p, icon, index, tone, AnnotatedString(title), desc, onClick, prayer, trailing)
 
 @Composable
 private fun Chevron(p: Pal) = Canvas(Modifier.size(16.dp)) { drawChevronRight(Color(p.mut)) }
@@ -345,8 +349,8 @@ private fun Pill(p: Pal, text: String) {
 }
 
 @Composable
-private fun SToggle(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, checked: Boolean, onChange: (Boolean) -> Unit) =
-    SRow(p, icon, index, tone, title, desc, { onChange(!checked) }) { AppSwitch(p, checked) }
+private fun SToggle(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, checked: Boolean, prayer: String? = null, onChange: (Boolean) -> Unit) =
+    SRow(p, icon, index, tone, title, desc, { onChange(!checked) }, prayer) { AppSwitch(p, checked) }
 
 @Composable
 private fun SChoice(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
@@ -364,8 +368,8 @@ private fun SChoice(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, d
 }
 
 @Composable
-private fun SStepper(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
-    SRow(p, icon, index, tone, title, desc, null) {
+private fun SStepper(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, desc: String?, value: String, onMinus: () -> Unit, onPlus: () -> Unit, prayer: String? = null) {
+    SRow(p, icon, index, tone, title, desc, null, prayer) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt("−", 20, 700, Color(p.on), Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Less" }.pressClick(0.9f, tick = true, onClick = onMinus).padding(top = 8.dp), TextAlign.Center)
             Txt(value, 16, 700, Color(p.on), Modifier.padding(horizontal = 10.dp), TextAlign.Center)
@@ -415,15 +419,56 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
         SRow(p, MIcon.TUNE, 1, 1, "Haptics", "The tick on long press and in the readers", { Prefs.setBool("settings", "haptics", !hap) }) { AppSwitch(p, hap) }
         SRow(p, MIcon.FAVORITE, 3, 1, "About", "Version, sources and licences, developer tools", { go("about") }) { Chevron(p) }
     }
+    Section("Backup", p)
+    JoinedGroup(p) { SRow(p, MIcon.SHIELD, 4, 1, "Backup and reset", "Save or restore everything, or start again", { go("backup") }) { Chevron(p) } }
+    val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
+    if (version != null) Txt("Muslim You $version", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(top = 26.dp), TextAlign.Center)
+}
+
+/** Save everything to a file you pick, restore from one, or put every choice back to how the app started. */
+@Composable
+private fun BackupSettings(p: Pal, onChange: (Settings) -> Unit) {
+    val context = LocalContext.current
     var reset by remember { mutableStateOf(false) }
+    var restoring by remember { mutableStateOf<String?>(null) }
+    fun say(text: String) = android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_SHORT).show()
+    val save = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) {
+            val ok = try { context.contentResolver.openOutputStream(uri)?.use { it.write(Backup.export(context).toByteArray()) } != null } catch (e: Exception) { false }
+            say(if (ok) "Backup saved" else "Could not save the backup")
+        }
+    }
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val text = try { context.contentResolver.openInputStream(uri)?.use { String(it.readBytes()) } } catch (e: Exception) { null }
+            if (text != null && Backup.valid(text)) restoring = text else say("This is not a Muslim You backup")
+        }
+    }
+    Txt("A backup is one file kept where you choose. It holds your settings, bookmarks, saved duas and where you stopped reading.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Section("Backup", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.SHARE, 0, 1, "Save a backup", "Writes one file to a place you pick", { save.launch("MuslimYou-backup-${java.time.LocalDate.now()}.json") })
+        SRow(p, MIcon.CONTENT_COPY, 1, 1, "Restore a backup", "Replaces what is in the app now", { pick.launch(arrayOf("*/*")) })
+    }
     Section("Reset", p)
     JoinedGroup(p) { SRow(p, MIcon.CLOSE, 4, 1, "Reset settings", "Back to how the app started", { reset = true }) }
     if (reset) ConfirmDialog(
         p, MIcon.CLOSE, "Reset all settings?", "Namaz, Quran, Hadith, Dua, colours and cards go back to how they were at the start. Saved items and where you stopped reading are kept.",
         "Reset", { resetSettings(onChange) }, { reset = false },
     )
-    val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
-    if (version != null) Txt("Muslim You $version", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(top = 26.dp), TextAlign.Center)
+    restoring?.let { text ->
+        ConfirmDialog(
+            p, MIcon.CLOSE, "Restore this backup?", "Everything in the app is replaced with what is in the file, and the app restarts.",
+            "Restore", {
+                try {
+                    Backup.restore(context, text); Prefs.reload(context)
+                    var c = context
+                    while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+                    (c as? android.app.Activity)?.recreate()
+                } catch (e: Exception) { say("Could not restore the backup") }
+            }, { restoring = null },
+        )
+    }
 }
 
 /** Every choice in Settings back to its starting value; saved items (bookmarks, where you stopped) are not touched. */
@@ -534,8 +579,7 @@ private fun RemindersSettings(p: Pal) {
         Section("Times", p)
         JoinedGroup(p) {
             ALERT_TIMES.forEachIndexed { i, name ->
-                val icon = when (name) { "Fajr", "Sunrise" -> MIcon.WB_TWILIGHT; "Maghrib", "Isha" -> MIcon.BEDTIME; else -> MIcon.MOSQUE }
-                SToggle(p, icon, i, 0, name, null, pref("settings", "rm_$name", name != "Sunrise")) {
+                SToggle(p, MIcon.MOSQUE, i, 0, name, null, pref("settings", "rm_$name", name != "Sunrise"), prayer = name) {
                     Prefs.setBool("settings", "rm_$name", it); PrayerAlerts.reschedule(context)
                 }
             }
@@ -575,11 +619,11 @@ private fun AdjustSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
     fun v(m: Int) = (if (m > 0) "+" else "") + "$m min"
     fun step(m: Int, d: Int) = (m + d).coerceIn(-30, 30)
     JoinedGroup(p) {
-        SStepper(p, MIcon.WB_TWILIGHT, 0, 0, "Fajr", null, v(s.fajrAdj), { onChange(s.copy(fajrAdj = step(s.fajrAdj, -1))) }, { onChange(s.copy(fajrAdj = step(s.fajrAdj, 1))) })
-        SStepper(p, MIcon.WB_TWILIGHT, 1, 0, "Dhuhr", null, v(s.dhuhrAdj), { onChange(s.copy(dhuhrAdj = step(s.dhuhrAdj, -1))) }, { onChange(s.copy(dhuhrAdj = step(s.dhuhrAdj, 1))) })
-        SStepper(p, MIcon.WB_TWILIGHT, 2, 0, "Asr", null, v(s.asrAdj), { onChange(s.copy(asrAdj = step(s.asrAdj, -1))) }, { onChange(s.copy(asrAdj = step(s.asrAdj, 1))) })
-        SStepper(p, MIcon.BEDTIME, 3, 0, "Maghrib", null, v(s.maghribAdj), { onChange(s.copy(maghribAdj = step(s.maghribAdj, -1))) }, { onChange(s.copy(maghribAdj = step(s.maghribAdj, 1))) })
-        SStepper(p, MIcon.BEDTIME, 4, 0, "Isha", null, v(s.ishaAdj), { onChange(s.copy(ishaAdj = step(s.ishaAdj, -1))) }, { onChange(s.copy(ishaAdj = step(s.ishaAdj, 1))) })
+        SStepper(p, MIcon.WB_TWILIGHT, 0, 0, "Fajr", null, v(s.fajrAdj), { onChange(s.copy(fajrAdj = step(s.fajrAdj, -1))) }, { onChange(s.copy(fajrAdj = step(s.fajrAdj, 1))) }, prayer = "Fajr")
+        SStepper(p, MIcon.WB_TWILIGHT, 1, 0, "Dhuhr", null, v(s.dhuhrAdj), { onChange(s.copy(dhuhrAdj = step(s.dhuhrAdj, -1))) }, { onChange(s.copy(dhuhrAdj = step(s.dhuhrAdj, 1))) }, prayer = "Dhuhr")
+        SStepper(p, MIcon.WB_TWILIGHT, 2, 0, "Asr", null, v(s.asrAdj), { onChange(s.copy(asrAdj = step(s.asrAdj, -1))) }, { onChange(s.copy(asrAdj = step(s.asrAdj, 1))) }, prayer = "Asr")
+        SStepper(p, MIcon.BEDTIME, 3, 0, "Maghrib", null, v(s.maghribAdj), { onChange(s.copy(maghribAdj = step(s.maghribAdj, -1))) }, { onChange(s.copy(maghribAdj = step(s.maghribAdj, 1))) }, prayer = "Maghrib")
+        SStepper(p, MIcon.BEDTIME, 4, 0, "Isha", null, v(s.ishaAdj), { onChange(s.copy(ishaAdj = step(s.ishaAdj, -1))) }, { onChange(s.copy(ishaAdj = step(s.ishaAdj, 1))) }, prayer = "Isha")
     }
 }
 
