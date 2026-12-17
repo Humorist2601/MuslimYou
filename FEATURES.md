@@ -92,3 +92,5 @@
 - Clear saved items: Quran settings now has Clear recent pages and Clear bookmarks, like Hadith and Dua; every clear or reset dialog uses the error colour. The city list animates as you search. The About logo is a random shape that melts into a circle while held, as in Brief You.
 - The Dua card changes with the time of day: morning adhkar, the duas after the prayer, evening adhkar, and the duas before sleep.
 - Listen to the azaan from Prayer reminders, with a play and stop button.
+
+- Reminder cards on the Namaz page are all the same height on every page. Friday card: 4 pages (al-Kahf, get ready for Jumu'ah, salawat, the hour of acceptance). Fasting card: the reminder of the day, then three tips (suhoor, break the fast on time, guard the tongue). Seven new cards of 4 or 2 pages, each with its own switch in Settings, Cards on Namaz: last third of the night, Duha, morning and evening adhkar (Open button goes to the Dua page), witr, first nine days of Dhul Hijjah, odd nights of the last ten of Ramadan, Eid. Settings, Developer has a switch for each to show it at any time.

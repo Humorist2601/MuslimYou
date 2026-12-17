@@ -383,6 +383,9 @@ private fun methodShort(m: Method) = when (m) {
 private val SIZES = listOf("Small", "Medium", "Large")
 private val LANGS3 = listOf("Urdu", "English", "Both")
 
+/** Every switch under Cards on Namaz. */
+private val CARD_KEYS = listOf("cardVerse", "cardHadith", "cardFast", "cardFriday", "cardLastThird", "cardDuha", "cardAdhkar", "cardWitr", "cardHijjah", "cardQadr", "cardEid")
+
 // ---------- the main page ----------
 
 @Composable
@@ -394,8 +397,8 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     Section("Prayer times", p)
     JoinedGroup(p) {
         SRow(p, MIcon.MOSQUE, 0, 0, "Namaz", "${s.placeName} · ${methodShort(s.method)} · ${if (s.hanafi) "Hanafi" else "standard Asr"}", { go("namaz") }) { Chevron(p) }
-        val cards = listOf("cardVerse", "cardHadith", "cardFast", "cardFriday").count { pref("settings", it, true) }
-        SRow(p, MIcon.GRID_VIEW, 1, 0, "Cards on Namaz", if (cards == 4) "Verse, hadith, fasting, Friday · all shown" else "$cards of 4 shown", { go("cards") }) { Chevron(p) }
+        val cards = CARD_KEYS.count { pref("settings", it, true) }
+        SRow(p, MIcon.GRID_VIEW, 1, 0, "Cards on Namaz", if (cards == CARD_KEYS.size) "Verse, hadith and ${CARD_KEYS.size - 2} reminders · all shown" else "$cards of ${CARD_KEYS.size} shown", { go("cards") }) { Chevron(p) }
     }
     Section("Reading", p)
     JoinedGroup(p) {
@@ -425,7 +428,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
 
 /** Every choice in Settings back to its starting value; saved items (bookmarks, where you stopped) are not touched. */
 private fun resetSettings(onChange: (Settings) -> Unit) {
-    for (k in listOf("h12", "haptics", "sky", "cardVerse", "cardHadith", "cardFast", "cardFriday", "remind", "remindMode", "remindLead") + ALERT_TIMES.map { "rm_$it" }) Prefs.remove("settings", k)
+    for (k in listOf("h12", "haptics", "sky", *CARD_KEYS.toTypedArray(), "remind", "remindMode", "remindLead") + ALERT_TIMES.map { "rm_$it" }) Prefs.remove("settings", k)
     for (k in listOf("verseMode", "mushafSize", "lang", "marks", "lines", "keepon", "vurdu", "venglish", "tafsirAyah", "tileNight", "tileKursi")) Prefs.remove("quran", k)
     for (k in listOf("lang", "size", "grade", "keepon")) Prefs.remove("hadith", k)
     for (k in listOf("translit", "short", "keepon", "size")) Prefs.remove("dua", k)
@@ -587,12 +590,19 @@ private fun angles(m: Method): String {
 
 @Composable
 private fun CardsSettings(p: Pal) {
-    Txt("Choose which cards show under the prayer times.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Txt("Choose which cards show under the prayer times. Most appear only at their own time of day or year.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
     JoinedGroup(p) {
         SToggle(p, MIcon.MENU_BOOK, 4, 2, "Verse of the day", "Opens verse by verse", pref("settings", "cardVerse", true)) { Prefs.setBool("settings", "cardVerse", it) }
         SToggle(p, MIcon.ARTICLE, 5, 2, "Hadith of the day", "Opens the hadith", pref("settings", "cardHadith", true)) { Prefs.setBool("settings", "cardHadith", it) }
         SToggle(p, MIcon.BEDTIME, 1, 2, "Fasting reminders", "Mondays and Thursdays, white days, Arafah, Ashura, Shawwal", pref("settings", "cardFast", true)) { Prefs.setBool("settings", "cardFast", it) }
-        SToggle(p, MIcon.MOSQUE, 0, 2, "Friday card", "Surah Al-Kahf and salawat", pref("settings", "cardFriday", true)) { Prefs.setBool("settings", "cardFriday", it) }
+        SToggle(p, MIcon.MOSQUE, 0, 2, "Friday card", "Al-Kahf, getting ready, salawat, the hour of acceptance", pref("settings", "cardFriday", true)) { Prefs.setBool("settings", "cardFriday", it) }
+        SToggle(p, MIcon.BEDTIME, 2, 2, "Last third of the night", "Tahajjud and dua, until Fajr", pref("settings", "cardLastThird", true)) { Prefs.setBool("settings", "cardLastThird", it) }
+        SToggle(p, MIcon.WB_TWILIGHT, 3, 2, "Duha prayer", "From after sunrise until before Dhuhr", pref("settings", "cardDuha", true)) { Prefs.setBool("settings", "cardDuha", it) }
+        SToggle(p, MIcon.MENU_BOOK, 4, 2, "Morning and evening adhkar", "Opens the adhkar", pref("settings", "cardAdhkar", true)) { Prefs.setBool("settings", "cardAdhkar", it) }
+        SToggle(p, MIcon.BEDTIME, 5, 2, "Witr", "After Isha, until Fajr", pref("settings", "cardWitr", true)) { Prefs.setBool("settings", "cardWitr", it) }
+        SToggle(p, MIcon.VOLUNTEER_ACTIVISM, 0, 2, "Dhul Hijjah", "The first nine days", pref("settings", "cardHijjah", true)) { Prefs.setBool("settings", "cardHijjah", it) }
+        SToggle(p, MIcon.BEDTIME, 1, 2, "Laylat al-Qadr", "The odd nights of the last ten of Ramadan", pref("settings", "cardQadr", true)) { Prefs.setBool("settings", "cardQadr", it) }
+        SToggle(p, MIcon.MOSQUE, 2, 2, "Eid", "The days of Eid al-Fitr and Eid al-Adha", pref("settings", "cardEid", true)) { Prefs.setBool("settings", "cardEid", it) }
     }
 }
 
@@ -802,7 +812,7 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
     }
     Section("Developer", p)
     JoinedGroup(p) {
-        SRow(p, MIcon.SHUFFLE, 5, 1, "Developer", "Test tools for the sky, Ramadan and Friday", { go("dev") }) { Chevron(p) }
+        SRow(p, MIcon.SHUFFLE, 5, 1, "Developer", "Test tools for the sky, Ramadan, Friday and the cards", { go("dev") }) { Chevron(p) }
     }
 }
 
@@ -815,6 +825,16 @@ private fun DevSettings(p: Pal, onClose: () -> Unit) {
         SToggle(p, MIcon.MOSQUE, 1, 1, "Pretend it is Friday", "Dhuhr becomes Jumu'ah and the Friday card shows", FastTest.friday) { FastTest.friday = it }
         SToggle(p, MIcon.GRID_VIEW, 2, 1, "Show the sunnah fast tomorrow card", null, FastTest.fast) { FastTest.fast = it }
         SToggle(p, MIcon.GRID_VIEW, 3, 1, "Show the white days card", null, FastTest.white) { FastTest.white = it }
+    }
+    Section("Reminder cards at any time", p)
+    JoinedGroup(p) {
+        SToggle(p, MIcon.BEDTIME, 0, 1, "Last third of the night", null, FastTest.shows("cardLastThird")) { FastTest.force["cardLastThird"] = it }
+        SToggle(p, MIcon.WB_TWILIGHT, 1, 1, "Duha prayer", null, FastTest.shows("cardDuha")) { FastTest.force["cardDuha"] = it }
+        SToggle(p, MIcon.MENU_BOOK, 2, 1, "Adhkar", "Morning, or evening after Asr", FastTest.shows("cardAdhkar")) { FastTest.force["cardAdhkar"] = it }
+        SToggle(p, MIcon.BEDTIME, 3, 1, "Witr", null, FastTest.shows("cardWitr")) { FastTest.force["cardWitr"] = it }
+        SToggle(p, MIcon.VOLUNTEER_ACTIVISM, 4, 1, "Dhul Hijjah", null, FastTest.shows("cardHijjah")) { FastTest.force["cardHijjah"] = it }
+        SToggle(p, MIcon.BEDTIME, 5, 1, "Laylat al-Qadr", null, FastTest.shows("cardQadr")) { FastTest.force["cardQadr"] = it }
+        SToggle(p, MIcon.MOSQUE, 0, 1, "Eid", "Shows the Eid al-Adha wording", FastTest.shows("cardEid")) { FastTest.force["cardEid"] = it }
     }
     Section("Quran page", p)
     JoinedGroup(p) {

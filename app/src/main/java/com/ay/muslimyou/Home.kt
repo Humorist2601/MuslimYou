@@ -234,6 +234,11 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 Box(Modifier.height(12.dp))
                 key(fasts.map { it.title }) { ReminderCard(p, "Reminder", fasts) }
             }
+            val timed = remember(now.toLocalDate(), now.hour * 6 + now.minute / 10, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
+            for (c in timed) if (Prefs.bool("settings", c.pref, true)) {
+                Box(Modifier.height(12.dp))
+                key(c.pref, c.reminders[0].title) { ReminderCard(p, "Reminder", c.reminders) }
+            }
             if (Prefs.bool("settings", "cardVerse", true)) Box(Modifier.height(12.dp))
             val verseCtx = LocalContext.current
             val verseOfDay by androidx.compose.runtime.produceState<Verse?>(null, now.toLocalDate()) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Daily.verse(verseCtx, now.toLocalDate()) } }

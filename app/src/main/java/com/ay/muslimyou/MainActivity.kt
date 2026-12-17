@@ -110,6 +110,7 @@ class MainActivity : ComponentActivity() {
             val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             androidx.compose.runtime.LaunchedEffect(HadithOpen.pending) { if (HadithOpen.pending != null && pager.currentPage != 2) pager.animateScrollToPage(2) }
             androidx.compose.runtime.LaunchedEffect(QuranOpen.pending) { if (QuranOpen.pending != null && pager.currentPage != 1) pager.animateScrollToPage(1) }
+            androidx.compose.runtime.LaunchedEffect(AdhkarOpen.pending) { if (AdhkarOpen.pending && pager.currentPage != 3) pager.animateScrollToPage(3) }
             androidx.activity.compose.BackHandler(enabled = pager.currentPage != 0 && !readerOpen && !settingsOpen) { scope.launch { pager.animateScrollToPage(0) } }
             ReaderHost(
                 base = pal, readerOpen = settingsOpen, onBarHidden = { settingsBarHidden = it },

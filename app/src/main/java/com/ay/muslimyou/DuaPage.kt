@@ -154,6 +154,10 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
     val onOpen: (List<Dua>, String, Int) -> Unit = { l, t, i -> keyboard?.hide(); focus.clearFocus(); onOpenRaw(l, t, i) }
     val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
+    // the adhkar reminder on the Namaz page asks for the morning and evening adhkar
+    androidx.compose.runtime.LaunchedEffect(AdhkarOpen.pending, ready) {
+        if (AdhkarOpen.pending && ready) { AdhkarOpen.pending = false; DuaData.groups.firstOrNull { it.id == "morning" }?.let { onOpen(it.items, it.name, -1) } }
+    }
     androidx.compose.runtime.LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 3) homeList.smoothToTop() }
     Box(Modifier.fillMaxSize().background(bg).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
