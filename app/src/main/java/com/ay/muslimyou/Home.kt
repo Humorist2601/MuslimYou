@@ -65,7 +65,7 @@ import java.time.temporal.ChronoField
 private val clock24 = DateTimeFormatter.ofPattern("HH:mm")
 private val clock12 = DateTimeFormatter.ofPattern("h:mm")
 private val clock get() = if (Prefs.bool("settings", "h12", false)) clock12 else clock24
-private val hijriMonths = listOf(
+internal val hijriMonths = listOf(
     "Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani",
     "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhul Qadah", "Dhul Hijjah",
 )
@@ -136,10 +136,17 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     var detail by remember { mutableStateOf<TimeDetail?>(null) }
     val detailProg = remember { androidx.compose.animation.core.Animatable(0f) }
     val blurRadius = (14f * detailProg.value).dp
+    // the Hijri calendar grows out of the date under the city name
+    var calOpen by remember { mutableStateOf(false) }
+    var dateRect by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
+    val calT by androidx.compose.animation.core.animateFloatAsState(
+        if (calOpen) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.85f, stiffness = 380f), label = "calendar",
+    )
+    val calHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(p.bg))) {
     val skyHeight = maxWidth * 430f / 412f + statusTop
     // everything on the page; it blurs while a time's meaning is open
-    Box(Modifier.fillMaxSize().then(if (blurRadius > 0.1.dp) Modifier.blur(blurRadius) else Modifier)) {
+    Box(Modifier.fillMaxSize().graphicsLayer { val k = 1f - 0.05f * calT.coerceIn(0f, 1f); scaleX = k; scaleY = k }.then(if (blurRadius > 0.1.dp) Modifier.blur(blurRadius) else Modifier)) {
     // The sky stays where it is; the cards below slide up over it.
     Sky(skyMin) {
             Row(
@@ -150,7 +157,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 Box(Modifier.size(44.dp)) // the settings button is drawn on top, further down
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Txt(s.placeName, 16, 700, white, shadow = true)
-                    Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true)
+                    // the date opens the calendar; it is hidden while the calendar, which grows out of it, is open
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50)).onGloballyPositioned { dateRect = it.boundsInRoot() }
+                            .clickable(enabled = scroll.value < 60) { calHaptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); calOpen = true }
+                            .padding(horizontal = 10.dp, vertical = 2.dp).graphicsLayer { alpha = if (calT > 0.02f) 0f else 1f },
+                    ) { Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true) }
                 }
                 Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
             }
@@ -285,6 +297,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }
     TimeDetailOverlay(detail, p, detailProg) { detail = null }
+    HijriCalendar(p, s.hijriShift, calOpen, calT, dateRect) { calOpen = false }
     }
 }
 
