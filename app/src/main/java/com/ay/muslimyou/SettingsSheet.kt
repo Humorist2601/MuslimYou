@@ -217,7 +217,7 @@ private fun RoundTop(p: Pal, label: String, lit: Boolean = false, onClick: () ->
 private fun SearchField(p: Pal, query: String, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Box(Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).border(1.5.dp, Color(p.pri), RoundedCornerShape(16.dp)).padding(horizontal = 18.dp, vertical = 16.dp)) {
+    Box(Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(50)).border(1.5.dp, Color(p.pri), RoundedCornerShape(50)).padding(horizontal = 24.dp, vertical = 16.dp)) {
         if (query.isEmpty()) Txt("Search settings", 16, 400, Color(p.mut))
         BasicTextField(
             value = query, onValueChange = onChange, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus),

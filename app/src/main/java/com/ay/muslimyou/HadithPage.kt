@@ -494,7 +494,7 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                         }
                         Column(Modifier.fillMaxSize().padding(24.dp)) {
                             Txt("Go to a hadith number in ${c.name}", 16, 600, on)
-                            Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(on.copy(alpha = 0.08f)).padding(horizontal = 18.dp, vertical = 16.dp)) {
+                            Box(Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(horizontal = 26.dp, vertical = 16.dp)) {
                                 BasicTextField(
                                     num, { num = it.filter { ch -> ch.isDigit() || ch == '.' }; bad = false }, singleLine = true,
                                     textStyle = TextStyle(color = on, fontSize = 20.sp, fontWeight = FontWeight.SemiBold),

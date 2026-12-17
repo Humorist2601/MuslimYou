@@ -192,7 +192,7 @@ fun CityDialog(p: Pal, s: Settings, message: String?, locationOff: Boolean, onCh
     }
     DialogShell(p, onDismiss, tall = true) {
         DialogHeader(p, MIcon.EXPLORE, "City", "Prayer times are worked out for it.")
-        Box(Modifier.padding(top = 14.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(p.on).copy(alpha = 0.08f)).padding(horizontal = 18.dp, vertical = 13.dp)) {
+        Box(Modifier.padding(top = 14.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(p.on).copy(alpha = 0.08f)).padding(horizontal = 24.dp, vertical = 14.dp)) {
             if (query.isEmpty()) Txt("Search ${Cities.all.size} cities", 16, 400, Color(p.mut))
             BasicTextField(
                 value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),

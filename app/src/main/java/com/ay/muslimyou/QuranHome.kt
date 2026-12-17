@@ -672,14 +672,15 @@ internal fun ChipSearch(value: String, onValue: (String) -> Unit, label: String,
     val chipFg by animateColorAsState(if (focused) Color(p.onPri) else Color(p.mut), label = "chipFg")
     var boxH by remember { mutableIntStateOf(0) }
     var labelH by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = CircleShape   // fully rounded, like a pill
+    val inset = if (compact) 20.dp else 24.dp
     Box(
         Modifier.padding(horizontal = if (compact) 16.dp else 20.dp).padding(top = if (compact) 12.dp else 14.dp, bottom = if (compact) 6.dp else 8.dp).fillMaxWidth().heightIn(min = minH)
             .onSizeChanged { boxH = it.height }.background(on.copy(alpha = 0.07f), shape),
     ) {
         // the outline first, so the chip covers it
         Box(Modifier.matchParentSize().border(ringW, ring, shape))
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = inset, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).padding(vertical = if (compact) 12.dp else 18.dp)) {
                 BasicTextField(
                     value = value, onValueChange = onValue, singleLine = true,
@@ -703,7 +704,7 @@ internal fun ChipSearch(value: String, onValue: (String) -> Unit, label: String,
                 .graphicsLayer {
                     val restY = (boxH.coerceAtMost(minH.roundToPx()) - labelH) / 2f
                     val upY = -labelH * 0.75f / 2f
-                    translationX = androidx.compose.ui.util.lerp(6.dp.toPx(), 14.dp.toPx(), rise)
+                    translationX = androidx.compose.ui.util.lerp((inset - 10.dp).toPx(), inset.toPx(), rise)   // the risen chip sits where the pill's edge is flat
                     translationY = androidx.compose.ui.util.lerp(restY, upY, rise)
                     scaleX = androidx.compose.ui.util.lerp(1f, 0.75f, rise)
                     scaleY = scaleX
