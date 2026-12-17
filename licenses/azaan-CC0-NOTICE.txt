@@ -1,8 +1,3 @@
-Azaan recordings in app/src/main/res/raw/ (both CC0 1.0, public domain dedication; licence checked on Wikimedia Commons on 2026-12-17)
-
-azaan.ogg      = "Adhan.ogg" by Aishatu98 (own work, uploaded 2026-07-15), 42 s
-                 https://commons.wikimedia.org/wiki/File:Adhan.ogg
-azaan_fajr.ogg = "Beautiful adhan.ogg" by Adam-synagda (own work, 2022-04-29), 154 s
-                 https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
-
-CC0 needs no credit; it is given anyway. Not checked: whether either recording has the Fajr line (as-salatu khayrun minan-nawm).
+Azaan recording in app/src/main/res/raw/azaan.ogg: the opening takbirs, 16 s, cut with short fades from the azaan by Mohamed Tarek
+that the owner supplied. It is a commercial release with no free licence: it is here for the owner's private use only and must be removed before
+the app is shared or published. (The earlier stand-in was CC0, "Adhan.ogg" by Aishatu98, https://commons.wikimedia.org/wiki/File:Adhan.ogg)

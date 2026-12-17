@@ -54,7 +54,14 @@ internal const val CRESCENT = "M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 
 @Composable
 fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
     val context = LocalContext.current
-    val bg = Color(p.bg); val front = Color(p.pri); val back = Color(p.cont)
+    // the first frame is the system splash's own (its background and its square), then the colours slide to the app's live palette; starting
+    // straight on the live colours showed a square of another colour for a moment
+    val sysBg = remember { Color(context.getColor(R.color.splash_background)) }
+    val sysSquare = remember { Color(context.getColor(R.color.splash_square)) }
+    val slide = remember { Animatable(0f) }
+    val bg = androidx.compose.ui.graphics.lerp(sysBg, Color(p.bg), slide.value)
+    val front = androidx.compose.ui.graphics.lerp(sysSquare, Color(p.pri), slide.value)
+    val back = Color(p.cont)
     val finished by rememberUpdatedState(onFinished)
     val iconPx = with(LocalDensity.current) { SystemSplashIconSize.toPx() }
     val crescent = remember { PathParser().parsePathString(CRESCENT).toPath() }
@@ -72,6 +79,7 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
         val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         if (scale == 0f) { finished(); return@LaunchedEffect }
         coroutineScope {
+            launch { slide.animateTo(1f, tween(420, easing = Ease)) }
             launch { turn.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 260f)) }
             launch { rose.animateTo(1f, tween(250)) }
             launch { delay(450); disc.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }

@@ -40,7 +40,7 @@ val ALERT_TIMES = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
  *
  * The choices live in the "settings" preferences: remind (on or off), remindMode (0 azaan, 1 vibrate, 2 silent), remindLead (minutes before)
  * and rm_<Name> for each time (Sunrise is off until you turn it on). Azaan is offered only when the recording is in the app
- * (res/raw/azaan.*, and res/raw/azaan_fajr.* for Fajr); without it the mode falls back to silent.
+ * (res/raw/azaan.*: the first two takbirs, the same for every prayer); without it the mode falls back to silent.
  */
 object PrayerAlerts {
     private const val ALARM_CODE = 7001
@@ -51,7 +51,7 @@ object PrayerAlerts {
 
     // the ids are read from R directly: looked up by name against the package name they came back 0 in the nightly build, whose package
     // name has ".nightly" on the end while the resources keep the app's own
-    private fun rawId(@Suppress("UNUSED_PARAMETER") c: Context, name: String) = when (name) { "azaan" -> R.raw.azaan; "azaan_fajr" -> R.raw.azaan_fajr; else -> 0 }
+    private fun rawId(@Suppress("UNUSED_PARAMETER") c: Context, name: String) = when (name) { "azaan" -> R.raw.azaan; else -> 0 }
 
     /** Whether the azaan recording is in this build. */
     fun hasAzaan(c: Context) = rawId(c, "azaan") != 0
@@ -95,16 +95,15 @@ object PrayerAlerts {
 
     /** One channel for each way of alerting (a channel's sound and vibration cannot be changed once it exists). */
     private fun channel(c: Context, mode: Int, name: String): String {
-        val fajrOwn = mode == 0 && name == "Fajr" && rawId(c, "azaan_fajr") != 0
-        val id = when { fajrOwn -> "prayer_azaan_fajr"; mode == 0 -> "prayer_azaan"; mode == 1 -> "prayer_vibrate"; else -> "prayer_silent" }
+        val id = when { mode == 0 -> "prayer_azaan"; mode == 1 -> "prayer_vibrate"; else -> "prayer_silent" }
         val nm = c.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(id) == null) {
-            val label = when (id) { "prayer_azaan_fajr" -> "Prayer reminders, Fajr azaan"; "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate" -> "Prayer reminders, vibrate"; else -> "Prayer reminders, silent" }
+            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate" -> "Prayer reminders, vibrate"; else -> "Prayer reminders, silent" }
             val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_DEFAULT)
             ch.description = "A notification at the time of prayer"
             when (mode) {
                 0 -> {
-                    val raw = rawId(c, if (fajrOwn) "azaan_fajr" else "azaan")
+                    val raw = rawId(c, "azaan")
                     ch.setSound(Uri.parse("android.resource://${c.packageName}/$raw"), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                     ch.enableVibration(false)
                 }
@@ -192,7 +191,7 @@ class AzaanService : Service() {
             val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
             val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attrs).build().also { am.requestAudioFocus(it) }
-            val fd = resources.openRawResourceFd(if (n == "Fajr") R.raw.azaan_fajr else R.raw.azaan)
+            val fd = resources.openRawResourceFd(R.raw.azaan)
             player = MediaPlayer().apply {
                 setAudioAttributes(attrs)
                 setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close()
@@ -266,7 +265,7 @@ object AzaanPreview {
         stop()
         if (again) return
         try {
-            val fd = c.resources.openRawResourceFd(if (which == 1) R.raw.azaan_fajr else R.raw.azaan)
+            val fd = c.resources.openRawResourceFd(R.raw.azaan)
             mp = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
                 setDataSource(fd.fileDescriptor, fd.startOffset, fd.length); fd.close()

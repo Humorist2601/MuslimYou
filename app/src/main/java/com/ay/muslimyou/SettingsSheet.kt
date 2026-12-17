@@ -513,15 +513,13 @@ private fun RemindersSettings(p: Pal) {
             SRow(p, MIcon.BEDTIME, 2, 2, "Remind me", leadLabel(Prefs.int("settings", "remindLead", 0)), { dialog = "lead" }) { Chevron(p) }
             if (azaan && mode == 0) {
                 fun clock(t: Int) = "${t / 60}:${"%02d".format(t % 60)}"
-                listOf("Listen to the azaan" to "Plays here, at the media volume", "Listen to the Fajr azaan" to "The one used at Fajr").forEachIndexed { i, (t, d) ->
-                    val now = AzaanPreview.playing == i
-                    SRow(p, MIcon.MOSQUE, 3 + i, 2, t, if (now) "Playing  ${clock(AzaanPreview.seconds)} of ${clock(AzaanPreview.length)}" else d, { AzaanPreview.toggle(context, i) }) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(p.pri)), contentAlignment = Alignment.Center) {
-                            Canvas(Modifier.size(20.dp)) {
-                                val w = size.width
-                                if (now) drawRoundRect(Color(p.onPri), androidx.compose.ui.geometry.Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
-                                else drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.28f, w * 0.14f); lineTo(w * 0.88f, w * 0.5f); lineTo(w * 0.28f, w * 0.86f); close() }, Color(p.onPri))
-                            }
+                val now = AzaanPreview.playing == 0
+                SRow(p, MIcon.MOSQUE, 3, 2, "Listen to the azaan", if (now) "Playing  ${clock(AzaanPreview.seconds)} of ${clock(AzaanPreview.length)}" else "Plays here, at the media volume", { AzaanPreview.toggle(context, 0) }) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(Color(p.pri)), contentAlignment = Alignment.Center) {
+                        Canvas(Modifier.size(20.dp)) {
+                            val w = size.width
+                            if (now) drawRoundRect(Color(p.onPri), androidx.compose.ui.geometry.Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
+                            else drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.28f, w * 0.14f); lineTo(w * 0.88f, w * 0.5f); lineTo(w * 0.28f, w * 0.86f); close() }, Color(p.onPri))
                         }
                     }
                 }
