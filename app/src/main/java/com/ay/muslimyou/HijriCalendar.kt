@@ -129,16 +129,18 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
         val xT = with(d) { 12.dp.toPx() }; val yT = topPx + with(d) { 52.dp.toPx() }
         val o = origin ?: Rect(wT / 2f - 60f, topPx + 60f, wT / 2f + 60f, topPx + 100f)
         val e = t
-        val w = lerp(o.width, wT, e).coerceAtLeast(1f); val h = lerp(o.height, hT, e).coerceAtLeast(1f)
+        // the date first widens into a bar, then the bar drops open: width and place lead, height follows a little behind
+        val eh = ((e - 0.14f) / 0.86f).coerceIn(0f, 1.03f)
+        val w = lerp(o.width, wT, e).coerceAtLeast(1f); val h = lerp(o.height, hT, eh).coerceAtLeast(1f)
         val x = lerp(o.left, xT, e); val y = lerp(o.top, yT, e)
-        val corner = lerp(o.height / 2f, with(d) { 32.dp.toPx() }, e.coerceIn(0f, 1f))
+        val corner = lerp(o.height / 2f, with(d) { 32.dp.toPx() }, eh.coerceIn(0f, 1f))
         val shape = RoundedCornerShape(corner)
         // a dim over the page; a tap on it closes
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f * e.coerceIn(0f, 1f))).pointerInput(open) { detectTapGestures { onClose() } })
         Box(
             Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .size(with(d) { w.toDp() }, with(d) { h.toDp() })
-                .shadow(14.dp * e.coerceIn(0f, 1f), shape).clip(shape).background(Color(p.card))
+                .shadow(14.dp * e.coerceIn(0f, 1f), shape).clip(shape).background(Color(p.card).copy(alpha = (e / 0.3f).coerceIn(0f, 1f)))
                 .pointerInput(open) {
                     var dx = 0f; var dy = 0f
                     detectDragGestures(
@@ -154,8 +156,12 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
                     )
                 },
         ) {
-            val contentAlpha = ((e - 0.42f) / 0.35f).coerceIn(0f, 1f)   // once the card is wide enough that nothing is cut off
-            Box(Modifier.align(Alignment.TopCenter).requiredSize(targetW, targetH).graphicsLayer { alpha = contentAlpha }) {
+            val contentAlpha = ((e - 0.78f) / 0.2f).coerceIn(0f, 1f)   // once the card is wide enough that nothing is cut off
+            Box(Modifier.align(Alignment.TopCenter).requiredSize(targetW, targetH).graphicsLayer {
+                alpha = contentAlpha
+                translationY = -with(d) { 18.dp.toPx() } * (1f - contentAlpha)   // settles down into place as it appears
+                scaleX = 0.96f + 0.04f * contentAlpha; scaleY = scaleX
+            }) {
                 CalendarBody(p, shift, ym, todayY to todayM, todayD, sel, e, changed, { sel = it }, { go(-1) }, { go(1) }, { if (ym != todayY to todayM) { ym = todayY to todayM; changed = true; tick() }; sel = todayD })
             }
         }
@@ -165,8 +171,15 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
 /** Months slide the way you move and the old one shrinks away; "Today" and the arrows use it too. */
 private val monthSpec: AnimatedContentTransitionScope<Pair<Int, Int>>.() -> ContentTransform = {
     val s = if (targetState.first * 12 + targetState.second > initialState.first * 12 + initialState.second) 1 else -1
-    (slideInHorizontally(spring(0.8f, 380f)) { it * s / 2 } + fadeIn(tween(240)) + scaleIn(spring(0.8f, 400f), initialScale = 0.9f)) togetherWith
-        (slideOutHorizontally(spring(0.9f, 520f)) { -it * s / 3 } + fadeOut(tween(140)) + scaleOut(tween(200), targetScale = 0.92f))
+    (slideInHorizontally(spring(0.8f, 380f)) { it * s / 2 } + fadeIn(tween(200, delayMillis = 70)) + scaleIn(spring(0.8f, 400f), initialScale = 0.9f)) togetherWith
+        (slideOutHorizontally(spring(0.9f, 520f)) { -it * s / 3 } + fadeOut(tween(80)) + scaleOut(tween(200), targetScale = 0.92f))
+}
+
+/** The title leaves first and the next one arrives a moment later, so the two names never sit on top of each other. */
+private val titleSpec: AnimatedContentTransitionScope<Pair<Int, Int>>.() -> ContentTransform = {
+    val s = if (targetState.first * 12 + targetState.second > initialState.first * 12 + initialState.second) 1 else -1
+    (slideInHorizontally(spring(0.85f, 450f)) { it * s / 5 } + fadeIn(tween(160, delayMillis = 90))) togetherWith
+        (slideOutHorizontally(tween(120)) { -it * s / 6 } + fadeOut(tween(80)))
 }
 
 @Composable
@@ -179,7 +192,7 @@ private fun CalendarBody(
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onPrev), contentAlignment = Alignment.Center) { Txt("‹", 26, 600, pri) }
-            AnimatedContent(ym, Modifier.weight(1f), transitionSpec = monthSpec, contentAlignment = Alignment.Center, label = "title") { (y, m) ->
+            AnimatedContent(ym, Modifier.weight(1f), transitionSpec = titleSpec, contentAlignment = Alignment.Center, label = "title") { (y, m) ->
                 val len = hijri(y, m, 1)?.lengthOfMonth() ?: 29
                 val a = if (hijri(y, m, 1) != null) civil(y, m, 1) else LocalDate.now()
                 val b = if (hijri(y, m, 1) != null) civil(y, m, len) else LocalDate.now()
@@ -241,7 +254,7 @@ private fun CalendarBody(
         // the day you touched; it changes with a short slide and fade
         AnimatedContent(
             Triple(ym.first, ym.second, sel), Modifier.fillMaxWidth().padding(top = 10.dp),
-            transitionSpec = { (fadeIn(tween(200)) + slideInVertically(spring(0.8f, 500f)) { it / 5 }) togetherWith fadeOut(tween(100)) }, label = "day",
+            transitionSpec = { (fadeIn(tween(180, delayMillis = 80)) + slideInVertically(spring(0.8f, 500f)) { it / 5 }) togetherWith fadeOut(tween(70)) }, label = "day",
         ) { (y, m, d) ->
             val first = hijri(y, m, 1)
             val length = first?.lengthOfMonth() ?: 29
