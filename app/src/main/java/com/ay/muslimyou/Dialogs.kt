@@ -136,7 +136,7 @@ private fun OptionRow(p: Pal, title: String, sub: String?, selected: Boolean, sh
 }
 
 @Composable
-private fun TextAction(p: Pal, text: String, color: Color = Color(p.pri), onClick: () -> Unit) =
+private fun TextAction(p: Pal, text: String, onClick: () -> Unit, color: Color = Color(p.pri)) =
     Txt(text, 16, 600, color, Modifier.clip(CircleShape).pressClick(0.95f, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp))
 
 /** One choice from a short list, each with a line saying what it means. A tap applies it and closes the dialog. */
@@ -160,7 +160,7 @@ fun ConfirmDialog(p: Pal, icon: MIcon, title: String, text: String, confirm: Str
         DialogHeader(p, icon, title, text, tint = err, onTint = if (Color(p.bg).luminance() > 0.5f) Color.White else Color(0xFF410002))
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
             TextAction(p, "Cancel", onDismiss)
-            TextAction(p, confirm, err) { onConfirm(); onDismiss() }
+            TextAction(p, confirm, { onConfirm(); onDismiss() }, err)
         }
     }
 }
