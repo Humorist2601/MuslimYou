@@ -48,7 +48,10 @@ private val reminders = listOf(
 
 /** On Fridays, a card under the prayer times that shows one reminder at a time; swipe for the next. */
 @Composable
-fun FridayCard(p: Pal) = ReminderCard(p, "Friday reminder", reminders)
+/** The first page of the Friday card, which the Friday notification sends. */
+internal fun fridayFirst() = reminders[0]
+
+fun FridayCard(p: Pal, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp)) = ReminderCard(p, "Friday reminder", reminders, shape)
 
 /** One page of a card. [live] is false for the invisible copies that only measure the height. */
 @Composable
@@ -75,11 +78,11 @@ private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier)
 
 /** The card itself: a label, then one reminder at a time to swipe through. Every page is as tall as the tallest, so nothing jumps. */
 @Composable
-internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>) {
+internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp)) {
     val bg = Color(p.rem)
     val accent = Color(p.onRem)
     val state = rememberPagerState { reminders.size }
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg)) {
+    Box(Modifier.fillMaxWidth().clip(shape).background(bg)) {
         SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Txt(label, 12, 500, accent, Modifier.padding(horizontal = 20.dp))

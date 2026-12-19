@@ -40,7 +40,7 @@ private fun fastDays(now: LocalDateTime, hijriShift: Int): List<Reminder> {
 }
 
 // Pages that follow the reminder of the day on every fasting day; unchecked by a scholar, see HANDOVER.md.
-private val fastTips = listOf(
+internal val fastTips = listOf(
     Reminder("Eat suhoor", "There is blessing in the meal before dawn."),
     Reminder("Break your fast on time", "At Maghrib, with dates or water."),
     Reminder("Guard your tongue", "If someone insults you, say: I am fasting."),

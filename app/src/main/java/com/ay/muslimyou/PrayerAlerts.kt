@@ -64,6 +64,7 @@ object PrayerAlerts {
 
     /** Cancels the waiting alarm and, when reminders are on, sets one for the next time you asked to be reminded of. */
     fun reschedule(context: Context) {
+        DailyAlerts.reschedule(context)   // the daily notifications have their own alarm; put it back at the same moments
         val c = context.applicationContext
         val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         am.cancel(pending(c))
@@ -133,7 +134,7 @@ object PrayerAlerts {
         val next = if (after != null) "Next: ${after.first} at ${after.second.format(fmt)}" else null
         val big = listOfNotNull(line, if (playing) "Playing the azaan" else null, next).joinToString("\n")
         val b = NotificationCompat.Builder(c, channel(c, effMode, name))
-            .setSmallIcon(R.drawable.ic_launcher_monochrome)
+            .setSmallIcon(R.drawable.ic_stat_nur)
             .setColor(0xFF7B5CB8.toInt())
             .setContentTitle(title)
             .setContentText(if (playing) "Playing the azaan \u00B7 $time" else line)
@@ -144,7 +145,8 @@ object PrayerAlerts {
             .setContentIntent(open)
         if (playing) b.addAction(0, "Stop", PendingIntent.getService(c, 7200, Intent(c, AzaanService::class.java).setAction("stop"), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true).setOnlyAlertOnce(true)
-        else b.setAutoCancel(true).setTimeoutAfter(60L * 60 * 1000)
+        // an early reminder goes away at the time itself, so its countdown never runs below zero; the others stay an hour
+        else b.setAutoCancel(true).setTimeoutAfter(if (lead > 0) (atMs - System.currentTimeMillis()).coerceAtLeast(1_000L) else 60L * 60 * 1000)
         b.addAction(0, "Snooze 5 min", PendingIntent.getBroadcast(c, 7100 + ALERT_TIMES.indexOf(name), Intent(c, PrayerAlarmReceiver::class.java).putExtra("snooze", true).putExtra("name", name).putExtra("at", atMs), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         return b.build()
     }

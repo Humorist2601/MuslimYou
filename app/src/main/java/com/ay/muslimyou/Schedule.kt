@@ -26,7 +26,7 @@ data class Moment(
 }
 
 object Schedule {
-    private fun dayFor(s: Settings, date: java.time.LocalDate, zone: ZoneId) =
+    internal fun dayFor(s: Settings, date: java.time.LocalDate, zone: ZoneId) =
         PrayerTimes.day(date, s.lat, s.lng, zone, s.method, s.hanafi, s.highLat).let {
             it.copy(
                 fajr = it.fajr.plusMinutes(s.fajrAdj.toLong()), dhuhr = it.dhuhr.plusMinutes(s.dhuhrAdj.toLong()), asr = it.asr.plusMinutes(s.asrAdj.toLong()),

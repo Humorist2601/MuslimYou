@@ -239,19 +239,19 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                     Schedule.extras(s, now).map { Triple(it.label, it.at.format(clock), it.red) }, p,
                 ) { detail = it }
             }
-            if (friday && Prefs.bool("settings", "cardFriday", true)) {
-                Box(Modifier.height(12.dp))
-                FridayCard(p)
-            }
+            // the reminder cards sit together like one list: a thin gap, big corners at the ends of the group, small ones where two cards meet
             val fasts = remember(now.toLocalDate(), now.hour / 3, s.hijriShift, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift) }
-            if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) {
-                Box(Modifier.height(12.dp))
-                key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts) }
-            }
             val timed = remember(now.toLocalDate(), now.hour * 6 + now.minute / 10, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
-            for (c in timed) if (Prefs.bool("settings", c.pref, true)) {
-                Box(Modifier.height(12.dp))
-                key(c.pref, c.reminders[0].title) { ReminderCard(p, c.label, c.reminders) }
+            val group = buildList<@Composable (androidx.compose.ui.graphics.Shape) -> Unit> {
+                if (friday && Prefs.bool("settings", "cardFriday", true)) add { sh -> FridayCard(p, sh) }
+                if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) add { sh -> key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts, sh) } }
+                for (c in timed) if (Prefs.bool("settings", c.pref, true)) add { sh -> key(c.pref, c.reminders[0].title) { ReminderCard(p, c.label, c.reminders, sh) } }
+            }
+            if (group.isNotEmpty()) Box(Modifier.height(12.dp))
+            group.forEachIndexed { i, card ->
+                if (i > 0) Box(Modifier.height(3.dp))
+                val big = 28.dp; val small = 6.dp
+                card(RoundedCornerShape(topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small, bottomStart = if (i == group.lastIndex) big else small, bottomEnd = if (i == group.lastIndex) big else small))
             }
             if (Prefs.bool("settings", "cardVerse", true)) Box(Modifier.height(12.dp))
             val verseCtx = LocalContext.current

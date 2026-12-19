@@ -32,10 +32,34 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 
 class MainActivity : ComponentActivity() {
+    /** A tap on a daily notification: opens the verse, the hadith or the adhkar it was about (the others just land on the Namaz page). */
+    private fun openFrom(i: android.content.Intent?) {
+        if (i == null) return
+        val key = i.getStringExtra("open") ?: return
+        val date = java.time.LocalDate.ofEpochDay(i.getLongExtra("day", java.time.LocalDate.now().toEpochDay()))
+        i.removeExtra("open")
+        when (key) {
+            "verse" -> {
+                val v = Daily.verse(this, date)
+                val idx = QuranData.surahs[v.surah - 1].start + v.ayah - 1
+                QuranOpen.pendingAyah = idx; QuranOpen.pendingVerse = true; QuranOpen.pending = QuranData.pageOfAyah(idx)
+            }
+            "hadith" -> HadithOpen.pending = Daily.hadith(this, date).source
+            "cardAdhkar" -> AdhkarOpen.pending = true
+        }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openFrom(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Prefs.init(this)
         PrayerAlerts.reschedule(this)
+        openFrom(intent)
         // the animated splash (Splash.kt) takes over from the system one at once: no fade of Android's own splash over it
         if (android.os.Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove() }
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))

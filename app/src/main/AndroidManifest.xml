@@ -24,6 +24,7 @@
             </intent-filter>
         </activity>
         <receiver android:name=".PrayerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".DailyAlarmReceiver" android:exported="false" />
         <service android:name=".AzaanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".PrayerBootReceiver" android:exported="true">
             <intent-filter>
