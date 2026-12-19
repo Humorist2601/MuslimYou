@@ -254,6 +254,8 @@ class AzaanService : Service() {
 internal fun snoozeAlert(c: Context, name: String, atMs: Long) {
     c.stopService(Intent(c, AzaanService::class.java))
     NotificationManagerCompat.from(c).cancel(PrayerAlerts.notifId(name))
+    // a reminder is at most 15 minutes early: a time further off than that is not one to snooze (it would come back as "Fajr in 628 min")
+    if (atMs - System.currentTimeMillis() > 20 * 60_000L) return
     val whenMs = System.currentTimeMillis() + 5 * 60_000L
     val left = ((atMs - whenMs + 59_999L) / 60_000L).toInt().coerceAtLeast(0)
     val pi = PendingIntent.getBroadcast(c, 7002, Intent(c, PrayerAlarmReceiver::class.java).putExtra("name", name).putExtra("at", atMs).putExtra("lead", left).putExtra("quiet", true), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

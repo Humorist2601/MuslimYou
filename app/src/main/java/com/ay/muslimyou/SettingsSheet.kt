@@ -20,6 +20,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.dropShadow
 import androidx.graphics.shapes.toPath
@@ -698,45 +699,102 @@ private val REMINDER_GROUPS = listOf(
     )),
 )
 
-/** A small round chip showing whether the card or the notification of a reminder is on. */
+/** A round button for one half of a reminder (the card or the bell): filled is on, one tap turns it on or off. */
 @Composable
-private fun StateChip(p: Pal, bell: Boolean, on: Boolean) {
-    val ink = if (on) Color(p.onPri) else Color(p.mut).copy(alpha = 0.55f)
-    Box(Modifier.size(width = 40.dp, height = 28.dp).clip(CircleShape).background(if (on) Color(p.pri) else Color(p.on).copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(18.dp)) { drawMIcon(if (bell) MIcon.NOTIFICATIONS else MIcon.GRID_VIEW, ink) }
-    }
+private fun RoundToggle(p: Pal, bell: Boolean, on: Boolean, label: String, onChange: (Boolean) -> Unit) {
+    val ink = if (on) Color(p.onPri) else Color(p.mut)
+    Box(
+        Modifier.size(44.dp).clip(CircleShape)
+            .background(if (on) Color(p.pri) else Color.Transparent)
+            .border(1.5.dp, if (on) Color(p.pri) else Color(p.mut).copy(alpha = 0.35f), CircleShape)
+            .semantics { contentDescription = label + if (on) ", on" else ", off" }
+            .pressClick(0.9f, tick = true) { onChange(!on) },
+        contentAlignment = Alignment.Center,
+    ) { Canvas(Modifier.size(22.dp)) { drawMIcon(if (bell) MIcon.NOTIFICATIONS else MIcon.GRID_VIEW, ink) } }
 }
 
-/** Every reminder in a few cards, like the groups on Brief You's Feeds page. Tap a row for its switches. */
+/** Every reminder in a few cards, like Brief You's Feed settings: round buttons that switch in place, filter chips, and an All row. Tap a name for its times and a test. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun ReminderList(p: Pal) {
     val context = LocalContext.current
     var open by remember { mutableStateOf<ReminderItem?>(null) }
+    var filter by remember { mutableStateOf(0) }
     var asked by remember { mutableStateOf(0) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked++; DailyAlerts.reschedule(context) }
     val allowed = asked >= 0 && (android.os.Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    Txt("The first chip is the card under the prayer times, the second is the notification. Filled means on. Tap a reminder to change it. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
-    REMINDER_GROUPS.forEachIndexed { gi, g ->
-        val n = g.items.size
-        val notify = g.items.count { pref("settings", "nt_${it.notify}", DailyAlerts.defaultOn(it.notify)) }
-        val outer = RoundedCornerShape(topStart = if (gi == 0) 28.dp else 6.dp, topEnd = if (gi == 0) 28.dp else 6.dp, bottomStart = if (gi == REMINDER_GROUPS.lastIndex) 28.dp else 6.dp, bottomEnd = if (gi == REMINDER_GROUPS.lastIndex) 28.dp else 6.dp)
-        Column(Modifier.padding(horizontal = 20.dp).padding(top = if (gi == 0) 0.dp else 3.dp).fillMaxWidth().clip(outer).background(Color(p.card)).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
+    fun cardOn(r: ReminderItem) = pref("settings", r.card, true)
+    fun notifyOn(r: ReminderItem) = pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify))
+    fun setNotify(r: ReminderItem, on: Boolean) {
+        Prefs.setBool("settings", "nt_${r.notify}", on)
+        DailyAlerts.reschedule(context)
+        if (on && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    val all = REMINDER_GROUPS.flatMap { it.items }
+    val cards = all.count { cardOn(it) }
+    val notifying = all.count { notifyOn(it) }
+    Txt("The first circle shows the card under the prayer times. The second sends the notification. Filled means on. Tap a name for its times and a test. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 12.dp))
+    Row(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("All ${all.size}", "Notifying $notifying", "Cards $cards").forEachIndexed { i, label ->
+            val sel = filter == i
+            Txt(
+                label, 14, 600, if (sel) Color(p.onCont) else Color(p.on),
+                Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) Color(p.cont) else Color.Transparent)
+                    .border(1.5.dp, if (sel) Color(p.cont) else Color(p.mut).copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                    .pressClick(0.95f, tick = true) { filter = i }.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+    }
+    // all at once
+    Row(
+        Modifier.padding(horizontal = 20.dp).padding(bottom = 3.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)).background(Color(p.card)).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.GRID_VIEW, Color(p.onRem)) } }
+        Column(Modifier.weight(1f)) {
+            Txt("All reminders", 16, 600, Color(p.on))
+            Txt("Set every reminder at once", 14, 400, Color(p.mut))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RoundToggle(p, false, cards == all.size, "All cards") { on -> all.forEach { Prefs.setBool("settings", it.card, on) } }
+            RoundToggle(p, true, notifying == all.size, "All notifications") { on ->
+                all.forEach { Prefs.setBool("settings", "nt_${it.notify}", on) }
+                DailyAlerts.reschedule(context)
+                if (on && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+    val groups = REMINDER_GROUPS.map { g -> g to g.items.filter { filter == 0 || (filter == 1 && notifyOn(it)) || (filter == 2 && cardOn(it)) } }.filter { it.second.isNotEmpty() }
+    groups.forEachIndexed { gi, (g, items) ->
+        val n = items.size
+        val notify = items.count { notifyOn(it) }
+        val last = gi == groups.lastIndex
+        val outer = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = if (last) 28.dp else 6.dp, bottomEnd = if (last) 28.dp else 6.dp)
+        Column(Modifier.padding(horizontal = 20.dp).padding(top = 3.dp).fillMaxWidth().clip(outer).background(Color(p.card)).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
             Row(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(18.dp)) { drawMIcon(g.icon, Color(p.pri)) }
                 Txt(g.title.uppercase(), 13, 700, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
                 Txt("$notify of $n notify", 13, 600, Color(p.mut))
             }
-            g.items.forEachIndexed { i, r ->
+            items.forEachIndexed { i, r ->
                 val shape = RoundedCornerShape(topStart = if (i == 0) 16.dp else 6.dp, topEnd = if (i == 0) 16.dp else 6.dp, bottomStart = if (i == n - 1) 16.dp else 6.dp, bottomEnd = if (i == n - 1) 16.dp else 6.dp)
                 Row(
-                    Modifier.padding(top = if (i == 0) 0.dp else 3.dp).fillMaxWidth().clip(shape).background(Color(p.bg)).pressClick(0.98f, tick = true) { open = r }.padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                    Modifier.padding(top = if (i == 0) 0.dp else 3.dp).fillMaxWidth().clip(shape).background(Color(p.bg)).padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.padding(end = 12.dp).size(36.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(20.dp)) { drawMIcon(r.icon, Color(p.onRem)) } }
-                    Txt(r.title, 16, 600, Color(p.on), Modifier.weight(1f))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StateChip(p, false, pref("settings", r.card, true))
-                        StateChip(p, true, pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify)))
+                    Row(
+                        Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = { open = r }, onLongClick = { open = r }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(r.icon, Color(p.onRem)) } }
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Txt(r.title, 16, 600, Color(p.on))
+                            Txt(r.at, 14, 400, Color(p.mut))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RoundToggle(p, false, cardOn(r), r.title + ", card") { Prefs.setBool("settings", r.card, it) }
+                        RoundToggle(p, true, notifyOn(r), r.title + ", notification") { setNotify(r, it) }
                     }
                 }
             }
@@ -744,12 +802,8 @@ private fun ReminderList(p: Pal) {
     }
     open?.let { r ->
         SheetDialog(p, r.icon, r.title, r.desc, { open = null }) {
-            SToggle(p, MIcon.GRID_VIEW, 0, 2, "Show the card", "On the Namaz page, when it is the time", pref("settings", r.card, true)) { Prefs.setBool("settings", r.card, it) }
-            SToggle(p, MIcon.MOSQUE, 1, 2, "Send a notification", r.at, pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify))) {
-                Prefs.setBool("settings", "nt_${r.notify}", it)
-                DailyAlerts.reschedule(context)
-                if (it && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
+            SToggle(p, MIcon.GRID_VIEW, 0, 2, "Show the card", "On the Namaz page, when it is the time", cardOn(r)) { Prefs.setBool("settings", r.card, it) }
+            SToggle(p, MIcon.MOSQUE, 1, 2, "Send a notification", r.at, notifyOn(r)) { setNotify(r, it) }
             SRow(p, MIcon.SHIELD, 2, 1, "Send a test now", "Shows how the notification looks", { if (allowed) DailyAlerts.test(context, r.notify) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) })
         }
     }
