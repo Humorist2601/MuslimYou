@@ -120,11 +120,11 @@ object PrayerAlerts {
     internal fun notifId(name: String) = ALERT_TIMES.indexOf(name) + NOTIF_BASE
 
     /** The notification for one time. [playing] is the one the azaan service holds while the azaan sounds: it has a Stop button and stays. */
-    internal fun build(c: Context, name: String, atMs: Long, lead: Int, effMode: Int, playing: Boolean): android.app.Notification {
+    internal fun build(c: Context, name: String, atMs: Long, lead: Int, effMode: Int, playing: Boolean, test: Boolean = false): android.app.Notification {
         val p = prefs(c)
         val fmt = DateTimeFormatter.ofPattern(if (p.getBoolean("h12", false)) "h:mm a" else "HH:mm")
         val time = ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()).format(fmt)
-        val title = when { lead > 0 -> "$name in $lead min"; name == "Sunrise" -> "Sunrise"; else -> "$name time" }
+        val title = (when { lead > 0 -> "$name in $lead min"; name == "Sunrise" -> "Sunrise"; else -> "$name time" }).let { if (test) "Test: $it" else it }
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val city = SettingsStore.load(c).placeName
         // the time after this one, for the second line when the notification is opened out
@@ -149,6 +149,31 @@ object PrayerAlerts {
         else b.setAutoCancel(true).setTimeoutAfter(if (lead > 0) (atMs - System.currentTimeMillis()).coerceAtLeast(1_000L) else 60L * 60 * 1000)
         b.addAction(0, "Snooze 5 min", PendingIntent.getBroadcast(c, 7100 + ALERT_TIMES.indexOf(name), Intent(c, PrayerAlarmReceiver::class.java).putExtra("snooze", true).putExtra("name", name).putExtra("at", atMs), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         return b.build()
+    }
+
+    /** The next reminder: when it rings and what it is (for Settings). */
+    fun next(context: Context): Pair<ZonedDateTime, String>? {
+        val c = context.applicationContext
+        if (!prefs(c).getBoolean("remind", false)) return null
+        val lead = prefs(c).getInt("remindLead", 0)
+        val m = mode(c)
+        val now = ZonedDateTime.now()
+        return Schedule.alertTimes(SettingsStore.load(c), now).filter { on(it.first, c) }.flatMap { (n, t) ->
+            buildList {
+                if (lead > 0) add(t.minusMinutes(lead.toLong()) to "$n in $lead min")
+                if (lead == 0 || (m == 0 && n != "Sunrise")) add(t to (if (n == "Sunrise") "Sunrise" else "$n time"))
+            }
+        }.filter { it.first.isAfter(now) }.minByOrNull { it.first }
+    }
+
+    /** Sends the next prayer's notification now, without sound, to see how it looks and that notifications work. */
+    @SuppressLint("MissingPermission")
+    fun test(context: Context) {
+        val c = context.applicationContext
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val (name, at) = Schedule.alertTimes(SettingsStore.load(c), ZonedDateTime.now()).first { it.second.isAfter(ZonedDateTime.now()) }
+        val m = mode(c)
+        NotificationManagerCompat.from(c).notify(199, build(c, name, at.toInstant().toEpochMilli(), 0, if (m == 0) 2 else m, false, test = true))
     }
 
     @SuppressLint("MissingPermission")

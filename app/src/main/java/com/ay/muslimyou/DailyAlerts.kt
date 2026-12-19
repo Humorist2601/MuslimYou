@@ -109,6 +109,40 @@ object DailyAlerts {
         return CHANNEL
     }
 
+    private fun granted(c: Context) = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+
+    /** Shows one notification now. A test says so in its title and always has something to show. */
+    @SuppressLint("MissingPermission")
+    private fun post(c: Context, s: Settings, t: Trigger, test: Boolean = false) {
+        if (!granted(c)) return
+        val (title, text, label) = content(c, s, t) ?: if (test) Triple("A reminder", "This is how a reminder looks.", "Reminder") else return
+        val open = PendingIntent.getActivity(
+            c, 7300 + KEYS.indexOf(t.key),
+            Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra("open", t.key).putExtra("day", t.at.toLocalDate().toEpochDay()),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val n = NotificationCompat.Builder(c, channel(c))
+            .setSmallIcon(R.drawable.ic_stat_nur).setColor(0xFF7B5CB8.toInt())
+            .setContentTitle(if (test) "Test: $title" else title).setContentText(text).setSubText(label)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentIntent(open).setAutoCancel(true).setTimeoutAfter(12L * 60 * 60 * 1000)
+            .build()
+        NotificationManagerCompat.from(c).notify(300 + KEYS.indexOf(t.key) * 2 + t.kind + if (test) 40 else 0, n)
+    }
+
+    /** Sends one now, to see how it looks and that notifications work. */
+    fun test(c: Context, key: String) = post(c, SettingsStore.load(c), Trigger(key, ZonedDateTime.now()), test = true)
+
+    /** The next daily notification: when it comes and what it is. */
+    fun next(c: Context): Pair<ZonedDateTime, String>? {
+        if (KEYS.none { on(c, it) }) return null
+        val s = SettingsStore.load(c)
+        val t = try { triggers(c, s, ZonedDateTime.now()).minByOrNull { it.at } } catch (e: Exception) { null } ?: return null
+        return t.at to (content(c, s, t)?.third ?: t.key)
+    }
+
     /** Shows the notification the alarm was set for (and any other due in the same two minutes), then sets the next alarm. */
     @SuppressLint("MissingPermission")
     internal fun fire(c: Context, key: String, kind: Int, atMs: Long) {
@@ -120,23 +154,7 @@ object DailyAlerts {
             val now = ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs - 1_000L), zone)
             val due = (triggers(c, s, now).filter { it.at.toInstant().toEpochMilli() in atMs..(atMs + 120_000L) } + Trigger(key, ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), zone), kind))
                 .distinctBy { it.key + it.kind }
-            for (t in due) {
-                val (title, text, label) = content(c, s, t) ?: continue
-                val open = PendingIntent.getActivity(
-                    c, 7300 + KEYS.indexOf(t.key),
-                    Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                        .putExtra("open", t.key).putExtra("day", t.at.toLocalDate().toEpochDay()),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                )
-                val n = NotificationCompat.Builder(c, channel(c))
-                    .setSmallIcon(R.drawable.ic_stat_nur).setColor(0xFF7B5CB8.toInt())
-                    .setContentTitle(title).setContentText(text).setSubText(label)
-                    .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-                    .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                    .setContentIntent(open).setAutoCancel(true).setTimeoutAfter(12L * 60 * 60 * 1000)
-                    .build()
-                NotificationManagerCompat.from(c).notify(300 + KEYS.indexOf(t.key) * 2 + t.kind, n)
-            }
+            for (t in due) post(c, s, t)
         }
         reschedule(c)
     }

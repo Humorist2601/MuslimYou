@@ -108,3 +108,5 @@
 - The status-bar icon for prayer notifications is the Nur star filling its square (it was tiny); an early reminder disappears at the prayer time so its countdown never goes below zero.
 
 - Quran page-by-page themes (reader settings, Page colour): App, Light, Dark, Sepia, Sepia dark, AMOLED (Light, Dark and Sepia dark are new; Cream, Paper and Forest were replaced). The progress line under the page keeps one thickness; the para you are in is only brighter.
+
+- Settings tidied: one Notifications page (prayer alerts, a link to Reminders, "Next notification", "Send a test notification" for a prayer, the verse, the hadith or Friday, and a shortcut to the phone's battery setting); one Reminders and cards page where each of the 11 reminders has a Card switch (Namaz page) and a Notify switch; one Adjust times page (minutes for each prayer, makruh minutes, far north and south, Hijri date); one Keep the screen on while reading switch in the App section; Dua text size; the Quran "Translation" is now "Language" like Hadith; every Clear saved items row is in Backup and reset. The Nightly build has its own launcher icon (night sky), so it can sit beside the normal one.
