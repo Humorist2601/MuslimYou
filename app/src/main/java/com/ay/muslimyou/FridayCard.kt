@@ -46,11 +46,11 @@ private val reminders = listOf(
     Reminder("The hour of acceptance", "A dua is answered in one hour of Friday. Many look for it after Asr."),
 )
 
-/** On Fridays, a card under the prayer times that shows one reminder at a time; swipe for the next. */
-@Composable
 /** The first page of the Friday card, which the Friday notification sends. */
 internal fun fridayFirst() = reminders[0]
 
+/** On Fridays, a card under the prayer times that shows one reminder at a time; swipe for the next. */
+@Composable
 fun FridayCard(p: Pal, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp)) = ReminderCard(p, "Friday reminder", reminders, shape)
 
 /** One page of a card. [live] is false for the invisible copies that only measure the height. */
