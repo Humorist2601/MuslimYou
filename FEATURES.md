@@ -106,3 +106,5 @@
 - Daily notifications (Settings, Daily notifications): a notification for the verse of the day (20 minutes after Fajr), the hadith of the day (20 minutes after Dhuhr) and each of the nine reminder cards (Friday, Fasting, Last third, Duha, Adhkar, Witr, Dhul Hijjah, Laylat al-Qadr, Eid), each with its own switch; Friday and Fasting are on by default. A reminder says what its card's first page says. Tapping the verse or hadith opens it; the adhkar one opens the adhkar. Asks for notification permission when a switch is turned on.
 - The reminder cards on the Namaz page sit together as one joined list (thin gap, big corners at the ends of the group, small where two meet).
 - The status-bar icon for prayer notifications is the Nur star filling its square (it was tiny); an early reminder disappears at the prayer time so its countdown never goes below zero.
+
+- Quran page-by-page themes (reader settings, Page colour): App, Light, Dark, Sepia, Sepia dark, AMOLED (Light, Dark and Sepia dark are new; Cream, Paper and Forest were replaced). The progress line under the page keeps one thickness; the para you are in is only brighter.

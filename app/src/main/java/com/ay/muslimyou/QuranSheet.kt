@@ -222,7 +222,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                         ) {
                             if (i == 0) Box(Modifier.size(44.dp).clip(CircleShape).background(Brush.horizontalGradient(0f to Color(0xFF0A2A22), 0.5f to Color(0xFF0A2A22), 0.5f to Color(0xFFF7F0DC), 1f to Color(0xFFF7F0DC))))
                             if (sel) Canvas(Modifier.size(20.dp)) {
-                                val ink = if (quranSwatch(i) == 0xFF000000L || i == 4 || i == 0) Color.White else Color(0xFF1B1B1B)
+                                val ink = if (i == 0 || i == 2 || i == 4 || i == 5) Color.White else Color(0xFF1B1B1B)
                                 drawLine(ink, Offset(size.width * 0.2f, size.height * 0.55f), Offset(size.width * 0.42f, size.height * 0.78f), 2.5.dp.toPx(), StrokeCap.Round)
                                 drawLine(ink, Offset(size.width * 0.42f, size.height * 0.78f), Offset(size.width * 0.82f, size.height * 0.28f), 2.5.dp.toPx(), StrokeCap.Round)
                             }

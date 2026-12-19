@@ -108,19 +108,24 @@ internal fun pushRecentPage(c: Context, page: Int) {
     quranPrefs(c).edit().putString("recent", list.joinToString(",")).apply()
 }
 
-val QURAN_THEMES = listOf("App", "Cream", "Paper", "Sepia", "Forest", "AMOLED")
+val QURAN_THEMES = listOf("App", "Light", "Dark", "Sepia", "Sepia dark", "AMOLED")
 
 /** The colour of each swatch in the settings. */
 fun quranSwatch(theme: Int): Long = when (theme) {
-    1 -> 0xFFF7F0DC; 2 -> 0xFFFFFFFF; 3 -> 0xFFEAD9B5; 4 -> 0xFF0A2A22; 5 -> 0xFF000000; else -> 0xFF0A2A22
+    1 -> 0xFFF6F6F2; 2 -> 0xFF121212; 3 -> 0xFFEAD9B5; 4 -> 0xFF241D14; 5 -> 0xFF000000; else -> 0xFF0A2A22
 }
 
-/** The page colours of the Quran: the app's own, or a fixed set for reading (cream, paper, sepia, forest, AMOLED). The accent is always the app's. */
+/**
+ * The page colours of the Quran: the app's own, or a fixed set for reading. The accent is always the app's. The new ones follow what the research on reading
+ * on screens agrees on (see HANDOVER.md): dark text on a light page reads best for most eyes, but not pure white and pure black (they glare and smear), so
+ * Light is an off-white with near-black text (15.7:1) and Dark is Material's dark grey #121212 with soft white text (14.2:1); Sepia dark is the same idea in warm
+ * brown (10.6:1). AMOLED stays true black for the battery; its text is already soft.
+ */
 fun quranPal(base: Pal, theme: Int): Pal = when (theme) {
-    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF7F0DC, 0xFFEFE6CC, 0xFF2B2418, 0xFF7A6F58, base.pri, base.onPri, 0xFFE6DDC0, 0xFF2B2418)
-    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFFFFFFF, 0xFFF3F3F3, 0xFF1B1B1B, 0xFF6B6B6B, base.pri, base.onPri, 0xFFEAF2EE, 0xFF16352A)
+    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF6F6F2, 0xFFECECE6, 0xFF1C1C1C, 0xFF6A6A63, base.pri, base.onPri, 0xFFE6EEE9, 0xFF16352A)
+    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF121212, 0xFF1E1E1E, 0xFFE0E0E0, 0xFFA0A0A0, base.pri, base.onPri, 0xFF1E3A31, 0xFFCDEFDF)
     3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, base.pri, base.onPri, 0xFFDCC79B, 0xFF3B2A14)
-    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF0A2A22, 0xFF12382E, 0xFFDDF1E6, 0xFF8FB5A3, base.pri, base.onPri, 0xFF1E4A3C, 0xFFCDEFDF)
+    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF241D14, 0xFF2E261B, 0xFFDCCDB0, 0xFFA39578, base.pri, base.onPri, 0xFF3B3022, 0xFFEBDDBF)
     5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, base.pri, base.onPri, 0xFF14211C, 0xFFCDEFDF)
     else -> base
 }

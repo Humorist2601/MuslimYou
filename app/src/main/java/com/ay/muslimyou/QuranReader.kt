@@ -170,7 +170,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
                     )
                 }
             }
-            // a very slight progress line: one segment per para (as long as the para), filling from the right as the pages go, the para you are in a little thicker.
+            // a very slight progress line: one segment per para (as long as the para), filling from the right as the pages go, the para you are in brighter (the same thickness).
             // It is also the way into the sheet (tap it, or swipe up anywhere), so there is no separate pill
             ProgressStrip(shown, Color(p.pri), on, onClick = { openSheet(SheetReq(1, null)) })
         }
@@ -446,12 +446,12 @@ private fun ProgressStrip(page: Int, accent: Color, on: Color, onClick: () -> Un
             val right = w - w * (start - 1) / total - gap / 2f
             val left = w - w * (next - 1) / total + gap / 2f
             val current = page in start until next
-            val th = (if (current) 4.dp else 2.dp).toPx()
+            val th = 2.dp.toPx()
             val top = (size.height - th) / 2f
             val r = androidx.compose.ui.geometry.CornerRadius(th / 2f)
-            drawRoundRect(on.copy(alpha = 0.12f), androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Size(right - left, th), r)
+            drawRoundRect(on.copy(alpha = if (current) 0.28f else 0.12f), androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Size(right - left, th), r)
             val done = when { page >= next -> 1f; current -> ((page - start + 1).toFloat() / (next - start)).coerceIn(0f, 1f); else -> 0f }
-            if (done > 0f) drawRoundRect(accent.copy(alpha = if (current) 0.95f else 0.55f), androidx.compose.ui.geometry.Offset(right - (right - left) * done, top), androidx.compose.ui.geometry.Size((right - left) * done, th), r)
+            if (done > 0f) drawRoundRect(accent.copy(alpha = if (current) 1f else 0.5f), androidx.compose.ui.geometry.Offset(right - (right - left) * done, top), androidx.compose.ui.geometry.Size((right - left) * done, th), r)
         }
     }
 }
