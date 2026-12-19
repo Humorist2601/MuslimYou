@@ -671,52 +671,86 @@ private fun angles(m: Method): String {
     return "Fajr ${d(m.fajr)}°, " + if (m.ishaMinutesAfterMaghrib > 0) "Isha ${m.ishaMinutesAfterMaghrib} min after Maghrib" else "Isha ${d(m.isha)}°"
 }
 
-/** One reminder: the card on the Namaz page, and the notification, each with its own switch. */
-private class ReminderItem(val title: String, val desc: String, val icon: MIcon, val card: String, val notify: String)
+/** One reminder: the card on the Namaz page, and the notification, each with its own switch. [at] says when the notification comes. */
+private class ReminderItem(val title: String, val desc: String, val at: String, val icon: MIcon, val card: String, val notify: String)
 
-private val REMINDER_ITEMS = listOf(
-    ReminderItem("Verse of the day", "Card opens verse by verse. Notification 20 minutes after Fajr", MIcon.MENU_BOOK, "cardVerse", "verse"),
-    ReminderItem("Hadith of the day", "Card opens the hadith. Notification 20 minutes after Dhuhr", MIcon.ARTICLE, "cardHadith", "hadith"),
-    ReminderItem("Friday", "Al-Kahf, getting ready, salawat, the hour of acceptance. Notification after sunrise", MIcon.MOSQUE, "cardFriday", "friday"),
-    ReminderItem("Fasting", "Mondays and Thursdays, white days, Arafah, Ashura, Shawwal. Notification before dawn and the evening before", MIcon.BEDTIME, "cardFast", "fast"),
-    ReminderItem("Last third of the night", "Tahajjud and dua, until Fajr", MIcon.BEDTIME, "cardLastThird", "cardLastThird"),
-    ReminderItem("Duha prayer", "From after sunrise until before Dhuhr", MIcon.WB_TWILIGHT, "cardDuha", "cardDuha"),
-    ReminderItem("Morning and evening adhkar", "Notification after Fajr and after Asr", MIcon.MENU_BOOK, "cardAdhkar", "cardAdhkar"),
-    ReminderItem("Witr", "After Isha, until Fajr. Notification an hour after Isha", MIcon.BEDTIME, "cardWitr", "cardWitr"),
-    ReminderItem("Dhul Hijjah", "The first nine days", MIcon.VOLUNTEER_ACTIVISM, "cardHijjah", "cardHijjah"),
-    ReminderItem("Laylat al-Qadr", "The odd nights of the last ten of Ramadan", MIcon.BEDTIME, "cardQadr", "cardQadr"),
-    ReminderItem("Eid", "The days of Eid al-Fitr and Eid al-Adha", MIcon.MOSQUE, "cardEid", "cardEid"),
+private class ReminderGroup(val title: String, val icon: MIcon, val items: List<ReminderItem>)
+
+private val REMINDER_GROUPS = listOf(
+    ReminderGroup("Every day", MIcon.MENU_BOOK, listOf(
+        ReminderItem("Verse of the day", "Opens verse by verse", "20 minutes after Fajr", MIcon.MENU_BOOK, "cardVerse", "verse"),
+        ReminderItem("Hadith of the day", "Opens the hadith", "20 minutes after Dhuhr", MIcon.ARTICLE, "cardHadith", "hadith"),
+    )),
+    ReminderGroup("Through the week", MIcon.MOSQUE, listOf(
+        ReminderItem("Friday", "Al-Kahf, getting ready, salawat, the hour of acceptance", "On Friday morning, after sunrise", MIcon.MOSQUE, "cardFriday", "friday"),
+        ReminderItem("Fasting", "Mondays and Thursdays, white days, Arafah, Ashura, Shawwal", "Before dawn, and the evening before", MIcon.BEDTIME, "cardFast", "fast"),
+    )),
+    ReminderGroup("Night and day", MIcon.BEDTIME, listOf(
+        ReminderItem("Last third of the night", "Tahajjud and dua, until Fajr", "When it begins", MIcon.BEDTIME, "cardLastThird", "cardLastThird"),
+        ReminderItem("Duha prayer", "From after sunrise until before Dhuhr", "When the time for Duha begins", MIcon.WB_TWILIGHT, "cardDuha", "cardDuha"),
+        ReminderItem("Morning and evening adhkar", "Opens the adhkar", "After Fajr, and after Asr", MIcon.MENU_BOOK, "cardAdhkar", "cardAdhkar"),
+        ReminderItem("Witr", "After Isha, until Fajr", "An hour after Isha", MIcon.BEDTIME, "cardWitr", "cardWitr"),
+    )),
+    ReminderGroup("Special days", MIcon.VOLUNTEER_ACTIVISM, listOf(
+        ReminderItem("Dhul Hijjah", "The first nine days", "Each morning of the nine days", MIcon.VOLUNTEER_ACTIVISM, "cardHijjah", "cardHijjah"),
+        ReminderItem("Laylat al-Qadr", "The odd nights of the last ten of Ramadan", "After Isha on those nights", MIcon.BEDTIME, "cardQadr", "cardQadr"),
+        ReminderItem("Eid", "The days of Eid al-Fitr and Eid al-Adha", "On the morning of Eid", MIcon.MOSQUE, "cardEid", "cardEid"),
+    )),
 )
 
-/** A small switch with a word under it, for one half of a reminder. */
+/** A small round chip showing whether the card or the notification of a reminder is on. */
 @Composable
-private fun HalfSwitch(p: Pal, label: String, on: Boolean, onChange: (Boolean) -> Unit) {
-    Column(Modifier.pressClick(0.94f, tick = true) { onChange(!on) }.padding(horizontal = 6.dp, vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        AppSwitch(p, on)
-        Txt(label, 12, 600, Color(p.mut), Modifier.padding(top = 4.dp))
+private fun StateChip(p: Pal, bell: Boolean, on: Boolean) {
+    val ink = if (on) Color(p.onPri) else Color(p.mut).copy(alpha = 0.55f)
+    Box(Modifier.size(width = 40.dp, height = 28.dp).clip(CircleShape).background(if (on) Color(p.pri) else Color(p.on).copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(18.dp)) { drawMIcon(if (bell) MIcon.NOTIFICATIONS else MIcon.GRID_VIEW, ink) }
     }
 }
 
-/** Every reminder in one list. Each has two switches: the card on the Namaz page, and the notification. */
+/** Every reminder in a few cards, like the groups on Brief You's Feeds page. Tap a row for its switches. */
 @Composable
 private fun ReminderList(p: Pal) {
     val context = LocalContext.current
+    var open by remember { mutableStateOf<ReminderItem?>(null) }
     var asked by remember { mutableStateOf(0) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked++; DailyAlerts.reschedule(context) }
     val allowed = asked >= 0 && (android.os.Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    Txt("Each reminder can show a card under the prayer times, send a notification, or both. Most cards show only at their own time of day or year. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
-    JoinedGroup(p) {
-        REMINDER_ITEMS.forEachIndexed { i, r ->
-            SRow(p, r.icon, i, 2, r.title, r.desc, null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    HalfSwitch(p, "Card", pref("settings", r.card, true)) { Prefs.setBool("settings", r.card, it) }
-                    HalfSwitch(p, "Notify", pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify))) {
-                        Prefs.setBool("settings", "nt_${r.notify}", it)
-                        DailyAlerts.reschedule(context)
-                        if (it && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    Txt("The first chip is the card under the prayer times, the second is the notification. Filled means on. Tap a reminder to change it. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    REMINDER_GROUPS.forEachIndexed { gi, g ->
+        val n = g.items.size
+        val notify = g.items.count { pref("settings", "nt_${it.notify}", DailyAlerts.defaultOn(it.notify)) }
+        val outer = RoundedCornerShape(topStart = if (gi == 0) 28.dp else 6.dp, topEnd = if (gi == 0) 28.dp else 6.dp, bottomStart = if (gi == REMINDER_GROUPS.lastIndex) 28.dp else 6.dp, bottomEnd = if (gi == REMINDER_GROUPS.lastIndex) 28.dp else 6.dp)
+        Column(Modifier.padding(horizontal = 20.dp).padding(top = if (gi == 0) 0.dp else 3.dp).fillMaxWidth().clip(outer).background(Color(p.card)).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
+            Row(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Canvas(Modifier.size(18.dp)) { drawMIcon(g.icon, Color(p.pri)) }
+                Txt(g.title.uppercase(), 13, 700, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
+                Txt("$notify of $n notify", 13, 600, Color(p.mut))
+            }
+            g.items.forEachIndexed { i, r ->
+                val shape = RoundedCornerShape(topStart = if (i == 0) 16.dp else 6.dp, topEnd = if (i == 0) 16.dp else 6.dp, bottomStart = if (i == n - 1) 16.dp else 6.dp, bottomEnd = if (i == n - 1) 16.dp else 6.dp)
+                Row(
+                    Modifier.padding(top = if (i == 0) 0.dp else 3.dp).fillMaxWidth().clip(shape).background(Color(p.bg)).pressClick(0.98f, tick = true) { open = r }.padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.padding(end = 12.dp).size(36.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(20.dp)) { drawMIcon(r.icon, Color(p.onRem)) } }
+                    Txt(r.title, 16, 600, Color(p.on), Modifier.weight(1f))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        StateChip(p, false, pref("settings", r.card, true))
+                        StateChip(p, true, pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify)))
                     }
                 }
             }
+        }
+    }
+    open?.let { r ->
+        SheetDialog(p, r.icon, r.title, r.desc, { open = null }) {
+            SToggle(p, MIcon.GRID_VIEW, 0, 2, "Show the card", "On the Namaz page, when it is the time", pref("settings", r.card, true)) { Prefs.setBool("settings", r.card, it) }
+            SToggle(p, MIcon.MOSQUE, 1, 2, "Send a notification", r.at, pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify))) {
+                Prefs.setBool("settings", "nt_${r.notify}", it)
+                DailyAlerts.reschedule(context)
+                if (it && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            SRow(p, MIcon.SHIELD, 2, 1, "Send a test now", "Shows how the notification looks", { if (allowed) DailyAlerts.test(context, r.notify) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) })
         }
     }
 }

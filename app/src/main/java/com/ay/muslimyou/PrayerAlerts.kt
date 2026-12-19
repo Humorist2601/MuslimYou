@@ -147,7 +147,7 @@ object PrayerAlerts {
             .setOngoing(true).setOnlyAlertOnce(true)
         // an early reminder goes away at the time itself, so its countdown never runs below zero; the others stay an hour
         else b.setAutoCancel(true).setTimeoutAfter(if (lead > 0) (atMs - System.currentTimeMillis()).coerceAtLeast(1_000L) else 60L * 60 * 1000)
-        b.addAction(0, "Snooze 5 min", PendingIntent.getBroadcast(c, 7100 + ALERT_TIMES.indexOf(name), Intent(c, PrayerAlarmReceiver::class.java).putExtra("snooze", true).putExtra("name", name).putExtra("at", atMs), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+        if (!test) b.addAction(0, "Snooze 5 min", PendingIntent.getBroadcast(c, 7100 + ALERT_TIMES.indexOf(name), Intent(c, PrayerAlarmReceiver::class.java).putExtra("snooze", true).putExtra("name", name).putExtra("at", atMs), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
         return b.build()
     }
 

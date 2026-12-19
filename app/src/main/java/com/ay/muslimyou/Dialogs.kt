@@ -151,6 +151,16 @@ fun ChoiceDialog(p: Pal, icon: MIcon, title: String, hint: String?, options: Lis
     }
 }
 
+/** A dialog that holds your own rows (switches, buttons) under a title, with a Done button. */
+@Composable
+fun SheetDialog(p: Pal, icon: MIcon, title: String, hint: String?, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    DialogShell(p, onDismiss) {
+        DialogHeader(p, icon, title, hint)
+        Column(Modifier.padding(top = 8.dp).weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) { TextAction(p, "Done", onDismiss) }
+    }
+}
+
 /** A question before something that cannot be undone. */
 @Composable
 fun ConfirmDialog(p: Pal, icon: MIcon, title: String, text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
