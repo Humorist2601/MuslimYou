@@ -399,11 +399,8 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                Text(
-                    current?.title ?: title, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(color = on, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(600), fontFamily = Sans),
-                )
-                Txt("$title · ${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
+                Txt(title, 20, 600, on)
+                Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
         }
         Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
@@ -498,6 +495,15 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, narration: B
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // the dua's own title sits on its page, so the header (the list's name, "n of N" and the bar) stays still while you swipe
+        Txt(d.title, 20, 700, on, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 2.dp))
+        // a dua of several parts can be kept whole, as well as part by part
+        if (d.parts.size > 1 && '#' !in d.number) {
+            val whole = d.number in saved
+            Row(Modifier.padding(start = 10.dp, bottom = 2.dp)) {
+                DuaAction(p, if (whole) "Saved: all ${d.parts.size} parts" else "Save all ${d.parts.size} parts", whole, { c -> drawMIcon(MIcon.BOOKMARK, c, whole) }, { onSave(d.number) })
+            }
+        }
         d.parts.forEachIndexed { i, part ->
             val key = if (d.parts.size > 1 && '#' !in d.number) "${d.number}#$i" else d.number
             val isSaved = key in saved
