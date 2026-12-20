@@ -80,7 +80,9 @@ class SkyRenderer(private val ctx: Context) {
     private val ocB = bmp(); private val oc = Canvas(ocB)
     private val rcB = bmp(); private val rc = Canvas(rcB)
     private val mxB = bmp(); private val mx = Canvas(mxB)
-    private val outs = arrayOf(bmp(), bmp())
+    // four finished pictures in turn, so the one the screen may still be drawing is never the one being written
+    private val outs = Array(4) { bmp() }
+    private val copyP = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC) }
     private var outI = 0
 
     private val cache = object : LruCache<Int, Bitmap>(16) {}
@@ -655,9 +657,10 @@ class SkyRenderer(private val ctx: Context) {
         }
         topColor = AColor.rgb(tr / 16, tg / 16, tb / 16)
 
-        outI = 1 - outI
+        outI = (outI + 1) % outs.size
         val out = outs[outI]
-        Canvas(out).apply { drawColor(0, PorterDuff.Mode.CLEAR); drawBitmap(mB, 0f, 0f, null) }
+        // copied over in one step (SRC), never cleared first: a moment of empty picture would show as a flash
+        Canvas(out).drawBitmap(mB, 0f, 0f, copyP)
         return out
     }
 }

@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The status-bar icon for notifications: a crescent and a star, filling the square (white; the system tints it). -->
+<!-- The status-bar icon for notifications: the app icon's own crescent and star (same paths as ic_launcher_foreground), cropped to fill the square, white; the system tints it. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFF" android:pathData="M15.2,4.2A8.2,8.2 0 1 0 20,16.8 6.8,6.8 0 0 1 15.2,4.2Z" />
-    <path android:fillColor="#FFFFFF" android:pathData="M17.6,3.8L18.4,6L20.7,6.1L18.9,7.6L19.5,9.9L17.6,8.6L15.7,9.9L16.3,7.6L14.5,6.1L16.8,6z" />
+    android:viewportWidth="19" android:viewportHeight="19">
+    <group android:translateX="-45" android:translateY="-45">
+        <path android:fillColor="#FFFFFF" android:pathData="M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 0 1 0 59.65,57.77Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M60.00,46.30L60.79,48.41L63.04,48.51L61.28,49.92L61.88,52.09L60.00,50.84L58.12,52.09L58.72,49.92L56.96,48.51L59.21,48.41Z" />
+    </group>
 </vector>

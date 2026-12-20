@@ -419,7 +419,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
         SRow(p, MIcon.MENU_BOOK, 4, 2, "Quran", "${if (pref("quran", "verseMode", false)) "Verse by verse" else "Page by page"} \u00B7 ${LANGS3[Prefs.int("quran", "lang", 2).coerceIn(0, 2)]} · ${SIZES[Prefs.int("quran", "mushafSize", 1).coerceIn(0, 2)].lowercase()} text · $tiles tiles", { go("quran") }) { Chevron(p) }
         val hl = listOf("Arabic only", "English only", "Arabic and English")[Prefs.int("hadith", "lang", 2).coerceIn(0, 2)]
         SRow(p, MIcon.ARTICLE, 5, 2, "Hadith", "$hl · ${SIZES[Prefs.int("hadith", "size", 1).coerceIn(0, 2)].lowercase()} · grade ${if (pref("hadith", "grade", true)) "shown" else "hidden"}", { go("hadith") }) { Chevron(p) }
-        SRow(p, MIcon.VOLUNTEER_ACTIVISM, 2, 2, "Dua", "Transliteration ${if (pref("dua", "translit", true)) "on" else "off"} · narration ${if (pref("dua", "short", true)) "hidden" else "shown"}", { go("dua") }) { Chevron(p) }
+        SRow(p, MIcon.VOLUNTEER_ACTIVISM, 2, 2, "Dua", "Transliteration ${if (pref("dua", "translit", true)) "on" else "off"} · narration ${if (pref("dua", "short", false)) "hidden" else "shown"}", { go("dua") }) { Chevron(p) }
     }
     Section("App", p)
     JoinedGroup(p) {
@@ -894,7 +894,7 @@ private fun DuaSettings(p: Pal) {
     Section("Reading", p)
     JoinedGroup(p) {
         SToggle(p, MIcon.VOLUNTEER_ACTIVISM, 2, 2, "Transliteration", "The dua in Latin letters, under the Arabic", pref("dua", "translit", true)) { Prefs.setBool("dua", "translit", it) }
-        SToggle(p, MIcon.ARTICLE, 3, 2, "Hide the narration", "Leave out lines such as \"Jabir said:\"", pref("dua", "short", true)) { Prefs.setBool("dua", "short", it) }
+        SToggle(p, MIcon.ARTICLE, 3, 2, "Hide the narration", "Leave out the line before a dua, such as \"The Prophet would say:\"", pref("dua", "short", false)) { Prefs.setBool("dua", "short", it) }
         SChoice(p, MIcon.TUNE, 4, 2, "Text size", null, SIZES, Prefs.int("dua", "size", 24).let { if (it <= 22) 0 else if (it <= 28) 1 else 2 }) { Prefs.setInt("dua", "size", listOf(22, 24, 32)[it]) }
     }
 }
@@ -1043,7 +1043,7 @@ private fun DevSettings(p: Pal, onClose: () -> Unit) {
 }
 
 private const val PARA1 = "The landscape in the sky is adapted from \"The 25th Hour\" by Louis Coyle (louie.co.nz/25th_hour), through the MIT-licensed port by Ju1-js."
-private const val PARA2 = "Quran: IndoPak text and 16-line page layout from the Quran Revision Companion app (MIT). Urdu translation: Junagarhi, from Tanzil (tanzil.net). Verses: English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty and Forty Hadith Qudsi via hadith-api, Riyad as-Salihin from the hadith-json dataset. Duas: Hisn al-Muslim by Sa'id al-Qahtani, text from the Hugging Face dataset M-AI-C/hisnulmuslim (licence not yet confirmed). Fonts: Digital Khatt IndoPak, surah-name and Bismillah calligraphy, Mehr Nastaliq (licences not yet confirmed)."
+private const val PARA2 = "Quran: IndoPak text and 16-line page layout from the Quran Revision Companion app (MIT). Urdu translation: Junagarhi, from Tanzil (tanzil.net). Verses: English by Saheeh International. Hadith: Bukhari, Muslim and the Sunan via hadith-api, Nawawi's Forty and Forty Hadith Qudsi via hadith-api, Riyad as-Salihin from the hadith-json dataset. Duas: Hisn al-Muslim by Sa'id al-Qahtani, in the arrangement and translations of the Hisnul Muslim app (not licensed to this app: private use only). Fonts: Digital Khatt IndoPak, surah-name and Bismillah calligraphy, Mehr Nastaliq (licences not yet confirmed)."
 
 /** The row a reading sheet shows in place of the choices that moved to Settings. */
 @Composable

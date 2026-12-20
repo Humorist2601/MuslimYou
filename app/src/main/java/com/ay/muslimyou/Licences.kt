@@ -20,5 +20,5 @@ val SOURCES = listOf(
     Source("Tafseer Ibn Kathir", "Urdu and English, via tafsir_api", "", 1, "Packaging is MIT; the texts come from quran.com and Darussalam."),
     Source("Hadith collections", "Bukhari, Muslim, the Sunan, Muwatta, Nawawi's Forty and Hadith Qudsi, from hadith-api; grades by al-Albani", "", 1),
     Source("Riyad as-Salihin", "From the hadith-json dataset", "", 1),
-    Source("Hisn al-Muslim", "Dataset M-AI-C/hisnulmuslim on Hugging Face; it states no licence", "", 1),
+    Source("Hisn al-Muslim", "The Hisnul Muslim app's categories, chapters, Arabic, transliteration and English, taken from that app (a compiled work, not licensed to this app)", "Not confirmed", 1, "Private use only: take it out or replace it before the app is shared"),
 )

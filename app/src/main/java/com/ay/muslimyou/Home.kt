@@ -242,16 +242,16 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             // the reminder cards sit together like one list: a thin gap, big corners at the ends of the group, small ones where two cards meet
             val fasts = remember(now.toLocalDate(), now.hour / 3, s.hijriShift, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift) }
             val timed = remember(now.toLocalDate(), now.hour * 6 + now.minute / 10, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
-            val group = buildList<@Composable (androidx.compose.ui.graphics.Shape) -> Unit> {
-                if (friday && Prefs.bool("settings", "cardFriday", true)) add { sh -> FridayCard(p, sh) }
-                if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) add { sh -> key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts, sh) } }
-                for (c in timed) if (Prefs.bool("settings", c.pref, true)) add { sh -> key(c.pref, c.reminders[0].title) { ReminderCard(p, c.label, c.reminders, sh) } }
+            val group = buildList<@Composable (androidx.compose.ui.graphics.Shape, Boolean) -> Unit> {
+                if (friday && Prefs.bool("settings", "cardFriday", true)) add { sh, pat -> FridayCard(p, sh, pat) }
+                if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) add { sh, pat -> key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts, sh, pat) } }
+                for (c in timed) if (Prefs.bool("settings", c.pref, true)) add { sh, pat -> key(c.pref, c.reminders[0].title) { ReminderCard(p, c.label, c.reminders, sh, pat) } }
             }
             if (group.isNotEmpty()) Box(Modifier.height(12.dp))
             group.forEachIndexed { i, card ->
                 if (i > 0) Box(Modifier.height(3.dp))
                 val big = 28.dp; val small = 6.dp
-                card(RoundedCornerShape(topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small, bottomStart = if (i == group.lastIndex) big else small, bottomEnd = if (i == group.lastIndex) big else small))
+                card(RoundedCornerShape(topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small, bottomStart = if (i == group.lastIndex) big else small, bottomEnd = if (i == group.lastIndex) big else small), i == 0)
             }
             if (Prefs.bool("settings", "cardVerse", true)) Box(Modifier.height(12.dp))
             val verseCtx = LocalContext.current

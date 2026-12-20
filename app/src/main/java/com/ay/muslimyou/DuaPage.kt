@@ -87,7 +87,7 @@ import kotlinx.coroutines.withContext
 
 private fun duaPrefs(c: Context) = c.getSharedPreferences("dua", Context.MODE_PRIVATE)
 private fun savedNumbers(c: Context): Set<String> = HashSet(duaPrefs(c).getStringSet("bm", emptySet()) ?: emptySet())
-private fun savedDuas(c: Context): List<Dua> = savedNumbers(c).mapNotNull { DuaData.byNumber(it) }.sortedBy { DuaData.all.indexOf(it) }
+private fun savedDuas(c: Context): List<Dua> = DuaData.savedIn(savedNumbers(c))
 private fun toggleSaved(c: Context, number: String): Set<String> {
     val s = savedNumbers(c).toMutableSet()
     if (!s.add(number)) s.remove(number)
@@ -115,8 +115,12 @@ private fun DuaListFirst(p: Pal, o: DuaOpen, onSwitch: (List<Dua>, String, Int) 
                         Modifier.size(44.dp).clip(CircleShape).background(Color(p.on).copy(alpha = 0.1f)).semantics { contentDescription = "Back" }.pressClick(0.9f) { back?.onBackPressed() },
                         contentAlignment = Alignment.Center,
                     ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(Color(p.on)) } }
+                    Column(Modifier.weight(1f).padding(start = 6.dp)) {
+                        Txt(o.title, 20, 600, Color(p.on))
+                        Txt("${o.list.size} duas · ${o.list.sumOf { it.parts.size }} parts", 12, 500, Color(p.mut))
+                    }
                 }
-                DuaListTab(p, o.list, o.title, -1, saved) { chosen = it }
+                DuaChapterList(p, o.list, saved) { chosen = it }
             }
         },
         reader = { chosen?.let { c -> DuaReader(p, o.list, o.title, c, onSwitch) } },
@@ -196,7 +200,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
             ) {
                 item(key = "search") { ChipSearch(query, { query = it }, "Search a dua or a situation", p) { results.firstOrNull()?.let(openDua) } }
                 if (q.isEmpty()) {
-                    item(key = "hero") { DuaHero(p, pick) { onOpen(pick.items, pick.openTitle, -1) } }
+                    item(key = "hero") { DuaHero(p, pick) { onOpen(pick.items, pick.openTitle, if (pick.items.size == 1) 0 else -1) } }
                     if (saved.isNotEmpty()) item(key = "saved") {
                         DuaRow(p, MIcon.BOOKMARK, "Saved duas", "${saved.size}", true, true, Modifier.padding(top = 10.dp)) { onOpen(saved, "Saved duas", -1) }
                     }
@@ -261,19 +265,20 @@ private fun SituationChip(p: Pal, s: DuaSituation, onClick: () -> Unit) {
     }
 }
 
-/** What the card shows: the title, the line under it, the duas it opens and the title of that list. */
-private class HeroPick(val title: String, val items: List<Dua>, val openTitle: String, val source: String = "from the Hisn al-Muslim")
+/** What the card shows: the title, the duas it opens and the title of that list. */
+private class HeroPick(val title: String, val items: List<Dua>, val openTitle: String)
 
-/** The duas that suit this hour: morning adhkar until midday, those after the prayer in the early afternoon, evening adhkar until dusk, then those for the night. */
+/** The duas that suit this hour: the morning remembrance until midday, those after the prayer in the early afternoon, the evening remembrance until dusk, then those for sleeping. */
 private fun heroPick(): HeroPick {
     val hour = LocalDateTime.now().hour
     val morning = DuaData.groups.first { it.id == "morning" }
-    fun chapter(group: String, ch: String) = DuaData.groups.first { it.id == group }.items.filter { it.chapter.contains(ch, true) }
+    fun chapter(group: String, ch: String) = DuaData.groups.first { it.id == group }.items.filter { it.chapter.contains(ch, true) }.take(1)
+    fun pick(title: String, items: List<Dua>) = if (items.isEmpty()) HeroPick("Morning and evening adhkar", morning.items, morning.name) else HeroPick(title, items, title)
     return when {
-        hour in 4..10 -> HeroPick("Morning adhkar", morning.items, morning.name)
-        hour in 11..14 -> chapter("prayer", "After salam").let { if (it.isEmpty()) HeroPick("Morning and evening adhkar", morning.items, morning.name) else HeroPick("After the prayer", it, "After the prayer") }
-        hour in 15..19 -> HeroPick("Evening adhkar", morning.items, morning.name)
-        else -> chapter("sleep", "Before sleeping").let { if (it.isEmpty()) HeroPick("Evening adhkar", morning.items, morning.name) else HeroPick("Before you sleep", it, "Before sleeping") }
+        hour in 4..10 -> pick("Morning adhkar", chapter("morning", "said in the morning"))
+        hour in 11..14 -> pick("After the prayer", chapter("prayer", "Remembrance after salaam"))
+        hour in 15..19 -> pick("Evening adhkar", chapter("morning", "said in the evening"))
+        else -> pick("Before you sleep", chapter("morning", "Remembrance before sleeping"))
     }
 }
 
@@ -294,10 +299,10 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
         Column(Modifier.padding(24.dp)) {
             Txt("For this time of day", 14, 600, onPri.copy(alpha = 0.8f))
             Txt(title, 26, 700, onPri, Modifier.padding(top = 2.dp))
-            Txt("${group.items.size} duas, from the Hisn al-Muslim", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
+            Txt("${group.items.sumOf { it.parts.size }} duas, from the Hisnul Muslim", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    group.items.first().arabic, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    (group.items.firstOrNull { it.arabic.isNotBlank() }?.arabic ?: ""), Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = TextStyle(color = onPri, fontSize = 21.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl),
                 )
                 Box(
@@ -324,7 +329,7 @@ internal fun DrawScope.drawChevronLeft(c: Color) {
 
 /** One line of a connected list: a round icon, a name and how many; the group's ends are rounder than its middle (24 and 6 dp). */
 @Composable
-private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, marked: Boolean = false, onClick: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     val big = 24.dp; val small = 6.dp
@@ -341,7 +346,28 @@ private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Bool
             Canvas(Modifier.size(22.dp)) { drawMIcon(icon, Color(p.pri)) }
         }
         Txt(name, 16, 600, on, Modifier.padding(start = 14.dp).weight(1f))
+        if (marked) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
         Txt(count, 14, 500, Color(p.mut), Modifier.padding(start = 8.dp))
+        Canvas(Modifier.padding(start = 2.dp).size(16.dp)) { drawChevronRight(Color(p.mut)) }
+    }
+}
+
+/** The page of a category (or a situation, or the saved ones) before the reader: one connected row per dua, with how many parts it holds. */
+@Composable
+private fun DuaChapterList(p: Pal, list: List<Dua>, saved: Set<String>, onOpen: (Int) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val q = query.trim().lowercase()
+    val shown = remember(list, q) { list.withIndex().filter { v -> q.isEmpty() || (v.value.title + " " + v.value.haystack).lowercase().contains(q) } }
+    val icons = remember { DuaData.groups.associate { it.name to it.icon } }
+    Column(Modifier.fillMaxSize()) {
+        ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onOpen(it.index) } }
+        if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, Color(p.mut), Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp)) {
+            itemsIndexed(shown, key = { _, v -> v.value.number }) { n, v ->
+                val d = v.value
+                DuaRow(p, icons[d.group] ?: MIcon.FAVORITE, d.title, "${d.parts.size}", n == 0, n == shown.lastIndex, marked = d.number in saved) { onOpen(v.index) }
+            }
+        }
     }
 }
 
@@ -353,7 +379,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
     val translit = Prefs.bool("dua", "translit", true)
     var arSize by remember { mutableIntStateOf(prefs.getInt("size", 24)) }
-    val short = Prefs.bool("dua", "short", true)
+    val short = Prefs.bool("dua", "short", false)
     val keepOn = Prefs.bool("dua", "keepon", false)
     val dview = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.DisposableEffect(keepOn) { dview.keepScreenOn = keepOn; onDispose { dview.keepScreenOn = false } }
@@ -373,8 +399,11 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
                 contentAlignment = Alignment.Center,
             ) { Canvas(Modifier.size(18.dp)) { drawChevronLeft(on) } }
             Column(Modifier.weight(1f).padding(start = 6.dp)) {
-                Txt(title, 20, 600, on)
-                Txt("${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
+                Text(
+                    current?.title ?: title, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(color = on, fontSize = 20.sp, lineHeight = 24.sp, fontWeight = androidx.compose.ui.text.font.FontWeight(600), fontFamily = Sans),
+                )
+                Txt("$title · ${pager.currentPage + 1} of ${list.size}", 12, 500, mut)
             }
         }
         Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
@@ -383,7 +412,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i ->
                 val d = list[i]
-                DuaCard(p, d, translit, arSize, short, d.number in saved, onSave = { saved = toggleSaved(context, d.number) })
+                DuaCard(p, d, translit, arSize, !short, saved, onSave = { key -> saved = toggleSaved(context, key) })
             }
             // the card runs to the bottom and fades under the controls
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(170.dp).drawBehind { drawRect(edgeFadeBrush(bg, solidAtBottom = true)) })
@@ -457,47 +486,70 @@ internal fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Un
     }
 }
 
-/** One dua: its chapter, the Arabic, the transliteration, the English and notes as printed, where it comes from, and what to do with it. */
+/**
+ * One dua: a card for each of its parts (the line before it, the Arabic, how it is said, the English, how many times, and Save, Copy and Share),
+ * then the references printed for the whole dua. Save keeps the part ("h1.93#1"), or the dua when it has one part.
+ */
 @Composable
-private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, short: Boolean, saved: Boolean, onSave: () -> Unit) {
+private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, narration: Boolean, saved: Set<String>, onSave: (String) -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
-            .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Txt(d.title, 20, 700, on)
-        if (d.title != d.chapter) Txt(d.chapter, 14, 500, mut, Modifier.padding(top = 2.dp))
-        Text(
-            if (short) d.arabicShort else d.arabic, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
-            style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
-        )
-        Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
-        (if (short) d.blocksShort else d.blocks).forEach { b ->
-            when (b.kind) {
-                't' -> if (translit) Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
-                'n' -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = FontStyle.Italic))
-                else -> Text(b.text, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
+        d.parts.forEachIndexed { i, part ->
+            val key = if (d.parts.size > 1 && '#' !in d.number) "${d.number}#$i" else d.number
+            val isSaved = key in saved
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp)) {
+                if (part.times > 1) Txt(
+                    "Say ${part.times} times", 13, 700, Color(p.pri),
+                    Modifier.padding(bottom = 12.dp).clip(RoundedCornerShape(50)).background(Color(p.pri).copy(alpha = 0.16f)).padding(horizontal = 12.dp, vertical = 5.dp),
+                )
+                // the line before the dua; when a part has no Arabic that line is all it holds, so it always shows
+                if (part.top.isNotBlank() && (narration || part.arabic.isBlank())) Text(
+                    part.top, Modifier.padding(bottom = 12.dp),
+                    style = TextStyle(color = mut, fontSize = 14.sp, lineHeight = 21.sp, fontFamily = Sans),
+                )
+                if (part.arabic.isNotBlank()) Text(
+                    part.arabic, Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+                )
+                val said = (translit && part.translit.isNotBlank()) || part.english.isNotBlank()
+                if (part.arabic.isNotBlank() && said) Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+                if (translit && part.translit.isNotBlank()) Text(
+                    part.translit, Modifier.padding(bottom = 10.dp),
+                    style = TextStyle(color = mut, fontSize = 15.sp, lineHeight = 22.sp, fontFamily = Sans, fontStyle = FontStyle.Italic),
+                )
+                if (part.english.isNotBlank()) Text(
+                    part.english, Modifier.padding(bottom = 10.dp),
+                    style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans),
+                )
+                if (part.bottom.isNotBlank()) Text(
+                    part.bottom, Modifier.padding(bottom = 10.dp),
+                    style = TextStyle(color = mut, fontSize = 13.sp, lineHeight = 19.sp, fontFamily = Sans, fontStyle = FontStyle.Italic),
+                )
+                Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DuaAction(p, if (isSaved) "Saved" else "Save", isSaved, { c -> drawMIcon(MIcon.BOOKMARK, c, isSaved) }, { onSave(key) })
+                    DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
+                        (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, part, translit, narration)))
+                        Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                    })
+                    // as in the Quran: tap shares the text, hold shares it as a picture
+                    DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
+                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, part, translit, narration))
+                        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }, {
+                        val lines = listOf(ShareCard.Part(DuaData.english(part).ifBlank { part.top }, false))
+                        ShareCard.share(context, part.arabic.ifBlank { part.top }, lines, "${d.title} · Hisnul Muslim", null)
+                    })
+                }
             }
         }
-        Txt("Hisn al-Muslim ${d.number}", 14, 700, mut, Modifier.padding(top = 6.dp))
-        if (d.reference.isNotBlank()) Text(d.reference, Modifier.padding(top = 2.dp), style = TextStyle(color = mut, fontSize = 12.5.sp, lineHeight = 18.sp, fontFamily = Sans))
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
-            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
-                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Dua", DuaData.shareText(d, translit, short)))
-                Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-            })
-            // as in the Quran: tap shares the text, hold shares it as a picture
-            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, DuaData.shareText(d, translit, short))
-                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }, {
-                val parts = listOf(ShareCard.Part(d.english.ifBlank { d.chapter }, false))
-                ShareCard.share(context, if (short) d.arabicShort else d.arabic, parts, "${d.title} · Hisn al-Muslim ${d.number}", null)
-            })
-        }
+        if (d.reference.isNotBlank()) Text(
+            d.reference, Modifier.padding(start = 10.dp, end = 10.dp, top = 2.dp),
+            style = TextStyle(color = mut, fontSize = 12.5.sp, lineHeight = 18.sp, fontFamily = Sans),
+        )
     }
 }
 

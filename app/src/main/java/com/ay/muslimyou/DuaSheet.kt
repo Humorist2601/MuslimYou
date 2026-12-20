@@ -109,7 +109,7 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
                         )
                         // a dua with a title of its own (from its first words) needs no second line saying the same
                         if (d.distinct == null) androidx.compose.material3.Text(
-                            d.english.ifBlank { "Hisn al-Muslim ${d.number}" }, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            d.english.ifBlank { "Hisnul Muslim" }, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = androidx.compose.ui.text.TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans),
                         )
                     }
@@ -152,7 +152,7 @@ private fun DuaCategoriesTab(p: Pal, current: String, onPick: (DuaGroup) -> Unit
 @Composable
 private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, onOpen: (List<Dua>, Int) -> Unit) {
     val on = Color(p.on); val mut = Color(p.mut)
-    val list = remember(saved) { saved.mapNotNull { DuaData.byNumber(it) }.sortedBy { DuaData.all.indexOf(it) } }
+    val list = remember(saved) { DuaData.savedIn(saved) }
     if (list.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Canvas(Modifier.size(44.dp)) { drawMIcon(MIcon.BOOKMARK, on.copy(alpha = 0.35f)) }

@@ -51,7 +51,7 @@ internal fun fridayFirst() = reminders[0]
 
 /** On Fridays, a card under the prayer times that shows one reminder at a time; swipe for the next. */
 @Composable
-fun FridayCard(p: Pal, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp)) = ReminderCard(p, "Friday reminder", reminders, shape)
+fun FridayCard(p: Pal, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), pattern: Boolean = true) = ReminderCard(p, "Friday reminder", reminders, shape, pattern)
 
 /** One page of a card. [live] is false for the invisible copies that only measure the height. */
 @Composable
@@ -78,12 +78,13 @@ private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier)
 
 /** The card itself: a label, then one reminder at a time to swipe through. Every page is as tall as the tallest, so nothing jumps. */
 @Composable
-internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp)) {
+internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), pattern: Boolean = true) {
     val bg = Color(p.rem)
     val accent = Color(p.onRem)
     val state = rememberPagerState { reminders.size }
     Box(Modifier.fillMaxWidth().clip(shape).background(bg)) {
-        SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
+        // in a joined group only the first card has the turning pattern, so the group has one design at its top right
+        if (pattern) SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
             Txt(label, 12, 500, accent, Modifier.padding(horizontal = 20.dp))
             Box(Modifier.fillMaxWidth().padding(top = 4.dp)) {

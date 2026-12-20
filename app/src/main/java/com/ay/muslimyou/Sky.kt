@@ -42,6 +42,9 @@ private fun realMoonAge(): Float {
 private var lastImage: ImageBitmap? = null
 private var lastTop: Color? = null
 
+// One renderer for the whole app: a new one on every return to the Namaz page allocated about 28 MB on the main thread and restarted the clouds and mist from their first positions, which showed as a jump.
+private var shared: SkyRenderer? = null
+
 /**
  * The sky for a moment of the day. [minute] is the sky clock (sunrise 420, sunset 1020), stretched to the real prayer times.
  * The scene is anchored to the bottom, and any extra height (the status bar) is just more sky.
@@ -50,7 +53,7 @@ private var lastTop: Color? = null
 fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val inset = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
     val context = LocalContext.current.applicationContext
-    val renderer = remember { SkyRenderer(context) }
+    val renderer = remember { shared ?: SkyRenderer(context).also { shared = it } }
     val minuteNow by rememberUpdatedState(minute)
     val frames = remember { mutableMapOf<android.graphics.Bitmap, ImageBitmap>() }
     var image by remember { mutableStateOf(lastImage) }
@@ -73,7 +76,7 @@ fun Sky(minute: Float, modifier: Modifier = Modifier, content: @Composable BoxSc
             if (mode != 2 && now - last < (if (mode == 1) 110_000_000L else 38_000_000L)) continue
             last = now
             val age = if (SkyTest.moonAge >= 0f) SkyTest.moonAge else realMoonAge()
-            val bm = withContext(Dispatchers.Default) { renderer.render(minuteNow, System.nanoTime() / 1e9, age) }
+            val bm = withContext(Dispatchers.Default) { synchronized(renderer) { renderer.render(minuteNow, System.nanoTime() / 1e9, age) } }
             image = frames.getOrPut(bm) { bm.asImageBitmap() }
             top = Color(renderer.topColor)
             lastImage = image; lastTop = top
