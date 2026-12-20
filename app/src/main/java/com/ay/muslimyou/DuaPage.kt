@@ -329,7 +329,7 @@ internal fun DrawScope.drawChevronLeft(c: Color) {
 
 /** One line of a connected list: a round icon, a name and how many; the group's ends are rounder than its middle (24 and 6 dp). */
 @Composable
-private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, marked: Boolean = false, onClick: () -> Unit) {
+private fun DuaRow(p: Pal, icon: MIcon?, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, marked: Boolean = false, onClick: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     val big = 24.dp; val small = 6.dp
@@ -342,10 +342,11 @@ private fun DuaRow(p: Pal, icon: MIcon, name: String, count: String, first: Bool
             .background(on.copy(alpha = 0.07f)).clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
+        if (icon != null) Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(22.dp)) { drawMIcon(icon, Color(p.pri)) }
         }
-        Txt(name, 16, 600, on, Modifier.padding(start = 14.dp).weight(1f))
+        // inside a list of duas the rows carry no icon: only the categories on the home do
+        Txt(name, 16, 600, on, Modifier.padding(start = if (icon != null) 14.dp else 6.dp, top = if (icon != null) 0.dp else 4.dp, bottom = if (icon != null) 0.dp else 4.dp).weight(1f))
         if (marked) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
         Txt(count, 14, 500, Color(p.mut), Modifier.padding(start = 8.dp))
         Canvas(Modifier.padding(start = 2.dp).size(16.dp)) { drawChevronRight(Color(p.mut)) }
@@ -358,14 +359,13 @@ private fun DuaChapterList(p: Pal, list: List<Dua>, saved: Set<String>, onOpen: 
     var query by remember { mutableStateOf("") }
     val q = query.trim().lowercase()
     val shown = remember(list, q) { list.withIndex().filter { v -> q.isEmpty() || (v.value.title + " " + v.value.haystack).lowercase().contains(q) } }
-    val icons = remember { DuaData.groups.associate { it.name to it.icon } }
     Column(Modifier.fillMaxSize()) {
         ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onOpen(it.index) } }
         if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, Color(p.mut), Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp)) {
             itemsIndexed(shown, key = { _, v -> v.value.number }) { n, v ->
                 val d = v.value
-                DuaRow(p, icons[d.group] ?: MIcon.FAVORITE, d.title, "${d.parts.size}", n == 0, n == shown.lastIndex, marked = d.number in saved) { onOpen(v.index) }
+                DuaRow(p, null, d.title, "${d.parts.size}", n == 0, n == shown.lastIndex, marked = d.number in saved) { onOpen(v.index) }
             }
         }
     }
@@ -404,7 +404,7 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
             }
         }
         Box(Modifier.padding(horizontal = 22.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(on.copy(alpha = 0.12f))) {
-            Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth((pager.currentPage + 1f) / list.size.coerceAtLeast(1)).height(3.dp).clip(CircleShape).background(Color(p.pri)))
+            Box(Modifier.align(Alignment.CenterStart).fillMaxWidth((pager.currentPage + 1f) / list.size.coerceAtLeast(1)).height(3.dp).clip(CircleShape).background(Color(p.pri)))
         }
         Box(Modifier.weight(1f).fillMaxWidth().padding(top = 12.dp)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 12.dp) { i ->
@@ -491,8 +491,9 @@ internal fun DuaCounter(p: Pal, count: Int, onTap: () -> Unit, onReset: () -> Un
 private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, narration: Boolean, saved: Set<String>, onSave: (String) -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
+    val scroll = androidx.compose.foundation.rememberScrollState()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // the dua's own title sits on its page, so the header (the list's name, "n of N" and the bar) stays still while you swipe

@@ -177,9 +177,10 @@ private fun NameCard(p: Pal, kind: NamesKind, e: NameEntry, saved: Boolean, onSa
     val context = LocalContext.current
     val text = "${e.arabic}\n${e.say}: ${e.meaning}" + if (e.source.isNotBlank()) "\n${e.source}" else ""
 
+    val scroll = androidx.compose.foundation.rememberScrollState()
     Column(
         Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
+            .background(on.copy(alpha = 0.07f)).scrollThumb(scroll, on).verticalScroll(scroll)
             .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 130.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -416,9 +416,10 @@ private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int)
 private fun HadithPageCard(p: Pal, c: HCollection, section: String, item: HItem?, saved: Boolean, onSave: () -> Unit) {
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
+    val scroll = androidx.compose.foundation.rememberScrollState()
     Column(
         Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
+            .background(on.copy(alpha = 0.07f)).scrollThumb(scroll, on).verticalScroll(scroll)
             .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
     ) {
         if (item == null) return@Column

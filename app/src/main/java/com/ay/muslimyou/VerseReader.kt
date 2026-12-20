@@ -211,9 +211,10 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
     val arabic = remember(s, a) { QuranData.ayahText(s + 1, a + 1) ?: "" }
     val urdu = remember(abs) { QuranData.translation(context, abs) }
     val english = remember(abs) { QuranData.english(context, abs) }
+    val scroll = androidx.compose.foundation.rememberScrollState()
     Column(
         Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).verticalScroll(rememberScrollState())
+            .background(on.copy(alpha = 0.07f)).scrollThumb(scroll, on).verticalScroll(scroll)
             .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
     ) {
         Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 14, 600, mut)
