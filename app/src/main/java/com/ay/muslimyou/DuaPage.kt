@@ -295,28 +295,18 @@ internal fun DrawScope.drawChevronLeft(c: Color) {
 
 /** One line of a connected list: a round icon, a name and how many; the group's ends are rounder than its middle (24 and 6 dp). */
 @Composable
-private fun DuaRow(p: Pal, icon: MIcon?, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, marked: Boolean = false, onClick: () -> Unit) {
-    val on = Color(p.on)
-    val haptic = LocalHapticFeedback.current
-    val big = 24.dp; val small = 6.dp
-    val shape = RoundedCornerShape(
-        topStart = if (first) big else small, topEnd = if (first) big else small,
-        bottomStart = if (last) big else small, bottomEnd = if (last) big else small,
+private fun DuaRow(
+    p: Pal, icon: MIcon?, name: String, count: String, first: Boolean, last: Boolean, modifier: Modifier = Modifier, marked: Boolean = false,
+    number: Int = 0, onClick: () -> Unit,
+) {
+    val n = count.toIntOrNull() ?: 0
+    // a category holds duas; a dua holds parts
+    val sub = if (icon != null) "$n ${if (n == 1) "dua" else "duas"}" else "$n ${if (n == 1) "part" else "parts"}"
+    ListRow(
+        p, name, sub, onClick, modifier, first, last, titleLines = 2,
+        lead = { if (icon != null) IconTile(p, icon) else NumTile(p, number) },
+        trail = if (marked) ({ Canvas(Modifier.size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) } }) else null,
     )
-    Row(
-        modifier.padding(horizontal = 16.dp).padding(top = if (first) 0.dp else 3.dp).fillMaxWidth().clip(shape)
-            .background(on.copy(alpha = 0.07f)).clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) Box(Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(22.dp)) { drawMIcon(icon, Color(p.pri)) }
-        }
-        // inside a list of duas the rows carry no icon: only the categories on the home do
-        Txt(name, 16, 600, on, Modifier.padding(start = if (icon != null) 14.dp else 6.dp, top = if (icon != null) 0.dp else 4.dp, bottom = if (icon != null) 0.dp else 4.dp).weight(1f))
-        if (marked) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
-        Txt(count, 14, 500, Color(p.mut), Modifier.padding(start = 8.dp))
-        Canvas(Modifier.padding(start = 2.dp).size(16.dp)) { drawChevronRight(Color(p.mut)) }
-    }
 }
 
 /** The page of a category (or the saved ones) before the reader: one connected row per dua, with how many parts it holds. */
@@ -331,7 +321,7 @@ private fun DuaChapterList(p: Pal, list: List<Dua>, saved: Set<String>, onOpen: 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp)) {
             itemsIndexed(shown, key = { _, v -> v.value.number }) { n, v ->
                 val d = v.value
-                DuaRow(p, null, d.title, "${d.parts.size}", n == 0, n == shown.lastIndex, marked = d.number in saved) { onOpen(v.index) }
+                DuaRow(p, null, d.title, "${d.parts.size}", n == 0, n == shown.lastIndex, marked = d.number in saved, number = v.index + 1) { onOpen(v.index) }
             }
         }
     }

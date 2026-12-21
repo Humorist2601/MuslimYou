@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -91,37 +95,23 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
         }
         ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onJump(it.index) } }
         if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
-        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
-            items(shown, key = { it.value.number }) { (i, d) ->
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState, contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
+            itemsIndexed(shown, key = { _, v -> v.value.number }) { n, (i, d) ->
                 val cur = i == index
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
-                        .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
-                        Txt("${i + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
-                    }
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        androidx.compose.material3.Text(
-                            d.title, maxLines = if (d.distinct != null) 2 else 1, overflow = TextOverflow.Ellipsis,
-                            style = androidx.compose.ui.text.TextStyle(color = on, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontFamily = Sans),
-                        )
-                        // a dua with a title of its own (from its first words) needs no second line saying the same
-                        if (d.distinct == null) androidx.compose.material3.Text(
-                            d.english.ifBlank { "Hisnul Muslim" }, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            style = androidx.compose.ui.text.TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans),
-                        )
-                    }
-                    androidx.compose.material3.Text(
-                        d.arabic, Modifier.padding(start = 10.dp).width(78.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        style = androidx.compose.ui.text.TextStyle(
-                            color = on.copy(alpha = 0.75f), fontSize = 16.sp, fontFamily = IndoPak,
-                            textDirection = androidx.compose.ui.text.style.TextDirection.Rtl, textAlign = androidx.compose.ui.text.style.TextAlign.Right,
-                        ),
-                    )
-                    if (d.number in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
-                }
+                ListRow(
+                    p, d.title, if (d.distinct == null) d.english.ifBlank { "Hisnul Muslim" } else null, { onJump(i) },
+                    first = n == 0, last = n == shown.lastIndex, current = cur, titleLines = 2, chevron = false,
+                    lead = { NumTile(p, i + 1, cur) },
+                    trail = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (d.number in saved) Canvas(Modifier.padding(end = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
+                            Text(
+                                d.arabic, Modifier.width(78.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(color = on.copy(alpha = 0.75f), fontSize = 16.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+                            )
+                        }
+                    },
+                )
             }
         }
     }
@@ -130,21 +120,14 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
 @Composable
 private fun DuaCategoriesTab(p: Pal, current: String, onPick: (DuaGroup) -> Unit) {
     val on = Color(p.on)
-    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
         itemsIndexed(DuaData.groups, key = { _, g -> g.id }) { i, g ->
             val cur = g.name == current
-            val big = 24.dp; val small = 6.dp
-            val last = i == DuaData.groups.lastIndex
-            Row(
-                Modifier.fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = if (i == 0) big else small, topEnd = if (i == 0) big else small, bottomStart = if (last) big else small, bottomEnd = if (last) big else small))
-                    .background(if (cur) Color(p.pri) else on.copy(alpha = 0.07f)).clickable { onPick(g) }.padding(horizontal = 14.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Canvas(Modifier.size(22.dp)) { drawMIcon(g.icon, if (cur) Color(p.onPri) else Color(p.pri)) }
-                Txt(g.name, 16, 600, if (cur) Color(p.onPri) else on, Modifier.padding(start = 14.dp).weight(1f))
-                Txt("${g.items.size}", 14, 500, if (cur) Color(p.onPri).copy(alpha = 0.8f) else Color(p.mut))
-            }
+            val c = g.items.size
+            ListRow(
+                p, g.name, "$c ${if (c == 1) "dua" else "duas"}", { onPick(g) }, first = i == 0, last = i == DuaData.groups.lastIndex, current = cur,
+                lead = { IconTile(p, g.icon, cur) },
+            )
         }
     }
 }
@@ -161,20 +144,13 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
         itemsIndexed(list, key = { _, d -> d.number }) { i, d ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onOpen(list, i) }
-                    .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
-                Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Txt(d.title, 16, 700, on)
-                    Txt(d.group, 12, 500, mut)
-                }
-                Txt("Remove", 14, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onToggle(d.number) }.padding(horizontal = 12.dp, vertical = 8.dp))
-            }
+            ListRow(
+                p, d.title, d.group, { onOpen(list, i) }, first = i == 0, last = i == list.lastIndex, titleLines = 2, chevron = false,
+                lead = { IconTile(p, MIcon.BOOKMARK, tint = Tint.bookmark) },
+                trail = { RemoveButton(p, d.title) { onToggle(d.number) } },
+            )
         }
     }
 }

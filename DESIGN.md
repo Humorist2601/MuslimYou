@@ -54,3 +54,6 @@ Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset u
 
 ## Colours that do not follow the sky (Tint.kt)
 Bookmark orange, partial-on orange, makruh red, error red (light and dark) and the notification purple (the app icon's #7859CC) are each written once in `Tint`.
+
+## Lists (ListRow.kt)
+Every list of things to open uses `ListRow`: a joined card (24 dp ends, 6 dp between rows, 3 dp gap, 7% fill, 16 dp from the screen edge, press squeeze), a 44 dp rounded tile (16 dp corners) with the number or an icon, a title (16, 600, up to two lines) with a line under it (12, 500, muted), what belongs at the end (calligraphy, count, bookmark, or a round cross on saved lists), and a chevron when nothing else sits at the end. The row you are on is tinted and its tile filled. This holds on the home lists and in the jump sheets alike (surahs, Names, hadith sections, duas, saved lists). Search results with a quote show it at 14, up to three lines. Settings has its own joined groups and is not part of this.

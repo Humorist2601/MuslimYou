@@ -181,7 +181,7 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                     } else {
                         // the hadith numbers in the titles are read in the background, so a long list never stalls the keyboard
                         val titles by produceState(emptyList<String>(), hits) { value = withContext(Dispatchers.IO) { hits.map { h -> h.c.name + " " + (HadithData.get(context, h.c, h.index)?.number ?: "") } } }
-                        hits.forEachIndexed { n, h -> HadithRow(p, titles.getOrNull(n) ?: h.c.name, h.snippet) { open(HOpen(h.c.id, h.index)) } }
+                        hits.forEachIndexed { n, h -> HadithRow(p, titles.getOrNull(n) ?: h.c.name, h.snippet, n == 0, n == hits.lastIndex) { open(HOpen(h.c.id, h.index)) } }
                         if (hits.size >= 40) Txt("Showing the first 40. Add a word to narrow it.", 12, 500, mut, Modifier.padding(24.dp, 10.dp))
                     }
                 } else if (!ready) {
@@ -204,16 +204,8 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
 }
 
 @Composable
-private fun HadithRow(p: Pal, title: String, sub: String, onClick: () -> Unit) {
-    val on = Color(p.on)
-    Column(
-        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-            .background(on.copy(alpha = 0.07f)).pressClick(0.98f) { onClick() }.padding(horizontal = 18.dp, vertical = 14.dp),
-    ) {
-        Txt(title, 16, 600, on)
-        Text(sub, Modifier.padding(top = 4.dp), maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Color(p.mut), fontSize = 14.sp, fontFamily = Sans))
-    }
-}
+private fun HadithRow(p: Pal, title: String, sub: String, first: Boolean = true, last: Boolean = true, onClick: () -> Unit) =
+    ListRow(p, title, sub, onClick, first = first, last = last, subLines = 3, subSize = 14)
 
 /** Where you stopped: the Dua hero card's build (36 dp corners, press squeeze, cookie button), with the progress bar filling from the right. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
@@ -327,23 +319,14 @@ private fun HadithBooks(p: Pal, c: HCollection, current: Int, onPick: (Int) -> U
         }
         ChipSearch(query, { query = it }, "Search the books", p, compact = true) { shown.firstOrNull()?.let { onPick(it.value.start) } }
         if (shown.isEmpty()) Txt("No book here matches \"$query\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
-        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = ls, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
-            items(shown, key = { it.index }) { (k, s) ->
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = ls, contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
+            itemsIndexed(shown, key = { _, v -> v.index }) { n, (k, s) ->
                 val cur = k == current
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
-                        .clickable { onPick(s.start) }.padding(horizontal = 10.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
-                        Txt("${k + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
-                    }
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(s.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
-                        Text("Hadith ${s.first}–${s.last}", maxLines = 1, style = TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans))
-                    }
-                    Text("${s.count}", Modifier.padding(start = 10.dp), style = TextStyle(color = on.copy(alpha = 0.75f), fontSize = 14.sp, fontFamily = Sans, textAlign = TextAlign.Right))
-                }
+                ListRow(
+                    p, s.name, "Hadith ${s.first}–${s.last}", { onPick(s.start) }, first = n == 0, last = n == shown.lastIndex, current = cur, titleLines = 2,
+                    lead = { NumTile(p, k + 1, cur) },
+                    trail = { Txt("${s.count}", 14, 500, mut) },
+                )
             }
         }
     }
@@ -541,13 +524,14 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                                 .sortedWith(compareBy({ HadithData.collections.indexOf(it.first) }, { it.second }))
                         }
                         if (list.isEmpty()) Txt("Nothing saved yet. Tap the bookmark on a hadith.", 14, 500, mut, Modifier.padding(24.dp))
-                        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(12.dp, 20.dp, 12.dp, 20.dp)) {
-                            itemsIndexed(list) { _, (cc, n) ->
+                        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(0.dp, 20.dp, 0.dp, 20.dp)) {
+                            itemsIndexed(list) { idx, (cc, n) ->
                                 val it2 by produceState<HItem?>(null, cc, n) { value = withContext(Dispatchers.IO) { HadithData.get(context, cc, n) } }
-                                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).clickable { onOpen(cc.id, n) }.padding(horizontal = 12.dp, vertical = 10.dp)) {
-                                    Txt("${cc.name} ${it2?.number ?: ""}", 14, 700, Color(p.pri))
-                                    Txt((it2?.en ?: "").replace(NARRATOR, ""), 14, 400, on, Modifier.padding(top = 2.dp).fillMaxWidth())
-                                }
+                                ListRow(
+                                    p, "${cc.name} ${it2?.number ?: ""}", (it2?.en ?: "").replace(NARRATOR, "").trim(), { onOpen(cc.id, n) },
+                                    first = idx == 0, last = idx == list.lastIndex, subLines = 2,
+                                    lead = { IconTile(p, MIcon.BOOKMARK, tint = Tint.bookmark) },
+                                )
                             }
                         }
                     }

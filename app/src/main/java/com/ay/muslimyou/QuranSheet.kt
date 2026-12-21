@@ -122,22 +122,15 @@ private fun SurahsTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         // the same search box as the Quran page, compressed
         ChipSearch(query, { query = it }, "Search the 114 surahs", p, compact = true) { shown.singleOrNull()?.let { onGo(QuranData.surahs[it].page) } }
-        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
-            itemsIndexed(shown, key = { _, i -> i }) { _, i ->
+        LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
+            itemsIndexed(shown, key = { _, i -> i }) { n, i ->
                 val s = QuranData.surahs[i]
                 val cur = i == here
-                Row(
-                    Modifier.animateItem().fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
-                        .clickable { onGo(s.page) }.padding(horizontal = 10.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    NumberBadge(i + 1, on, if (cur) Color(p.pri) else null, Color(p.onPri))
-                    Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                        Txt(s.en, 16, 600, on)
-                        Txt("${s.count} ayahs · page ${s.page}", 12, 500, mut)
-                    }
-                    Text(String(intArrayOf(s.glyph, 0xE903), 0, 2), style = TextStyle(color = on, fontSize = 22.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl))
-                }
+                ListRow(
+                    p, s.en, "${s.count} ayahs · page ${s.page}", { onGo(s.page) }, Modifier.animateItem(), first = n == 0, last = n == shown.lastIndex, current = cur, chevron = false,
+                    lead = { NumTile(p, i + 1, cur) },
+                    trail = { Text(String(intArrayOf(s.glyph, 0xE903), 0, 2), style = TextStyle(color = on, fontSize = 22.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl)) },
+                )
             }
         }
     }
@@ -188,19 +181,13 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
         return
     }
     LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(list) { _, pg ->
+        itemsIndexed(list) { n, pg ->
             val info = QuranData.pageInfo(pg)
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onGo(pg) }.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Canvas(Modifier.size(20.dp)) { drawBookmark(Tint.bookmark, true) }
-                Column(Modifier.weight(1f).padding(start = 14.dp)) {
-                    Txt("Page $pg", 16, 700, on)
-                    Txt("${QuranData.surahs[info.first].en} · para ${info.second}", 12, 500, mut)
-                }
-                Txt("Remove", 14, 600, Color(p.pri), Modifier.clip(RoundedCornerShape(50)).clickable { onRemove(pg) }.padding(horizontal = 12.dp, vertical = 8.dp))
-            }
+            ListRow(
+                p, "Page $pg", "${QuranData.surahs[info.first].en} · para ${info.second}", { onGo(pg) }, first = n == 0, last = n == list.lastIndex, chevron = false,
+                lead = { IconTile(p, MIcon.BOOKMARK, tint = Tint.bookmark) },
+                trail = { RemoveButton(p, "page $pg") { onRemove(pg) } },
+            )
         }
     }
 }

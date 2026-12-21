@@ -229,27 +229,22 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, saved: Set<String>, 
                 Txt(kind.title, 16, 700, on, Modifier.weight(1f))
                 Txt("${list.size} names", 12, 500, mut)
             }
-            LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = state, contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 20.dp, bottom = 20.dp)) {
+            LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = state, contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
                 itemsIndexed(list) { i, e ->
                     val cur = i == index
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri).copy(alpha = 0.16f) else Color.Transparent)
-                            .clickable { onJump(i) }.padding(horizontal = 10.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(if (cur) Color(p.pri) else on.copy(alpha = 0.09f)), contentAlignment = Alignment.Center) {
-                            Txt("${i + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
-                        }
-                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(e.say, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
-                            Text(e.meaning, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans))
-                        }
-                        Text(
-                            e.arabic, Modifier.padding(start = 10.dp).width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
-                        )
-                        if ("${kind.name}:$i" in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
-                    }
+                    ListRow(
+                        p, e.say, e.meaning, { onJump(i) }, first = i == 0, last = i == list.lastIndex, current = cur, chevron = false,
+                        lead = { NumTile(p, i + 1, cur) },
+                        trail = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                if ("${kind.name}:$i" in saved) Canvas(Modifier.padding(end = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
+                                Text(
+                                    e.arabic, Modifier.width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+                                )
+                            }
+                        },
+                    )
                 }
             }
         }

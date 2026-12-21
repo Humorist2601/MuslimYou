@@ -507,11 +507,11 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                     }
                 }
                 if (q.isNotEmpty() || tab == 0) {
-                    itemsIndexed(found, key = { _, i -> "s$i" }) { _, i ->
+                    itemsIndexed(found, key = { _, i -> "s$i" }) { n, i ->
                         val s = QuranData.surahs[i]
                         ListTile(
                             p, i + 1, s.en, "${s.count} ayahs · page ${s.page} · para ${QuranData.paraOfPage(s.page)}", i == info.first,
-                            Modifier.animateItem(), { onOpenAyah(s.start) },
+                            Modifier.animateItem(), { onOpenAyah(s.start) }, n == 0, n == found.lastIndex,
                         ) {
                             Text(String(intArrayOf(s.glyph, 0xE903), 0, 2), style = TextStyle(color = on, fontSize = 24.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl))
                         }
@@ -520,7 +520,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                     itemsIndexed(QuranData.paras, key = { i, _ -> "p$i" }) { i, para ->
                         ListTile(
                             p, i + 1, "Para ${i + 1}", "${QuranData.surahs[QuranData.pageInfo(para.page).first].en} · page ${para.page}", i + 1 == info.second,
-                            Modifier.animateItem(), { onOpenAyah(para.start) },
+                            Modifier.animateItem(), { onOpenAyah(para.start) }, i == 0, i == QuranData.paras.lastIndex,
                         ) {
                             Text(para.name, style = TextStyle(color = on, fontSize = 20.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl))
                         }
@@ -536,25 +536,10 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
  * name in calligraphy at the end. The one you are reading is tinted in the accent.
  */
 @Composable
-private fun ListTile(p: Pal, number: Int, title: String, sub: String, current: Boolean, modifier: Modifier, onClick: () -> Unit, end: @Composable () -> Unit) {
-    val on = Color(p.on)
-    val fill by animateColorAsState(if (current) Color(p.pri).copy(alpha = 0.18f) else on.copy(alpha = 0.06f), tween(200), label = "tileFill")
-    Row(
-        modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(fill)
-            .pressClick(0.98f, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (current) Color(p.pri) else Color(p.pri).copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center,
-        ) { Txt("$number", 16, 700, if (current) Color(p.onPri) else Color(p.pri)) }
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Txt(title, 16, 700, on)
-            Txt(sub, 12, 500, Color(p.mut), Modifier.padding(top = 1.dp))
-        }
-        end()
-    }
-}
+private fun ListTile(
+    p: Pal, number: Int, title: String, sub: String, current: Boolean, modifier: Modifier, onClick: () -> Unit,
+    first: Boolean = true, last: Boolean = true, end: @Composable () -> Unit,
+) = ListRow(p, title, sub, onClick, modifier, first, last, current, chevron = false, lead = { NumTile(p, number, current) }, trail = end)
 
 /** A part of the home page that folds in and out. */
 @Composable
