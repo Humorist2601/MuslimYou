@@ -64,7 +64,7 @@ private fun meaning(label: String): Pair<String, String> = when {
     else -> "Islamic midnight" to "The middle of the night between Maghrib and Fajr. Isha is best prayed before it."
 }
 
-private fun tileTint(red: Boolean, p: Pal) = if (red) Color(0xFF9C2F1F).copy(alpha = 0.40f) else Color(p.pri).copy(alpha = 0.12f)
+private fun tileTint(red: Boolean, p: Pal) = if (red) Tint.makruh.copy(alpha = 0.40f) else Color(p.pri).copy(alpha = 0.12f)
 
 /** Each tile pops in a beat after the one before: scales up from 80% with a small springy overshoot while fading in. */
 @Composable

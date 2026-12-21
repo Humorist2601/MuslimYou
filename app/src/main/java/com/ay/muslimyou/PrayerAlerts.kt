@@ -135,7 +135,7 @@ object PrayerAlerts {
         val big = listOfNotNull(line, if (playing) "Playing the azaan" else null, next).joinToString("\n")
         val b = NotificationCompat.Builder(c, channel(c, effMode, name))
             .setSmallIcon(R.drawable.ic_stat_nur)
-            .setColor(0xFF7B5CB8.toInt())
+            .setColor(Tint.appPurple)
             .setContentTitle(title)
             .setContentText(if (playing) "Playing the azaan \u00B7 $time" else line)
             .setStyle(NotificationCompat.BigTextStyle().bigText(big))

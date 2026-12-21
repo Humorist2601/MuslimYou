@@ -194,7 +194,7 @@ private fun SavedTab(p: Pal, bookmarks: Set<Int>, onGo: (Int) -> Unit, onRemove:
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).clickable { onGo(pg) }.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Canvas(Modifier.size(20.dp)) { drawBookmark(Color(0xFFFF9800), true) }
+                Canvas(Modifier.size(20.dp)) { drawBookmark(Tint.bookmark, true) }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Txt("Page $pg", 16, 700, on)
                     Txt("${QuranData.surahs[info.first].en} · para ${info.second}", 12, 500, mut)
@@ -227,7 +227,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                                 drawLine(ink, Offset(size.width * 0.42f, size.height * 0.78f), Offset(size.width * 0.82f, size.height * 0.28f), 2.5.dp.toPx(), StrokeCap.Round)
                             }
                         }
-                        Txt(name, 11, if (sel) 700 else 500, if (sel) on else Color(p.mut), Modifier.padding(top = 6.dp))
+                        Txt(name, 12, if (sel) 700 else 500, if (sel) on else Color(p.mut), Modifier.padding(top = 6.dp))
                     }
                 }
             }
@@ -320,7 +320,7 @@ private fun AyahTab(p: Pal, ayah: Int?, page: Int, pageBookmarked: Boolean, tran
     val number = QuranData.ayahInSurah(ayah)
     val arabic = remember(ayah) { QuranData.ayahFull(ayah) }
     val tSize = listOf(16, 19, 23)[trans.coerceIn(0, 2)]
-    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 20.dp)) {
+    Column(Modifier.fillMaxSize().sheetFade(Color(p.bg)).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Txt(QuranData.surahs[surah].en, 20, 700, on)

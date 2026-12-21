@@ -70,7 +70,7 @@
 - Quran search box like Brief You's text fields; surah and para lists as tiles with the current one tinted
 - Reader uses the app's accent in every page colour; the page number is in the app font and the names sit clear of the first line
 
-- Dua page: Hisn al-Muslim in 13 categories with Arabic, transliteration and English; search, time-of-day card, saved duas, a tap counter, copy and share; a "How are you feeling?" row of situations (worried, afraid, in debt, unwell, doubts, forgiveness, travelling) and categories under four headings; Names of Allah (99) and of the Prophet (99, the sourced ones first); a searchable dua list with the list button on the right; an option to hide the narration lines. Categories, situations, Saved and the time-of-day card open a list of their duas first; tap one to read it, Back returns to the list
+- Dua page: Hisn al-Muslim in 13 categories with Arabic, transliteration and English; search, time-of-day card, saved duas, a tap counter, copy and share; categories (no "How are you feeling?" row any more); Names of Allah (99) and of the Prophet (99, the sourced ones first); a searchable dua list with the list button on the right; an option to hide the narration lines. Categories, Saved and the time-of-day card open a list of their duas first; tap one to read it, Back returns to the list
 
 - Namaz page: a fasting reminder card (Monday and Thursday, white days); Quran page: swipe row of tiles (Al-Kahf on Fridays, Ayat al-Kursi after prayer, Al-Mulk, As-Sajdah and Baqarah 285-286 at night); Settings can show each of them
 

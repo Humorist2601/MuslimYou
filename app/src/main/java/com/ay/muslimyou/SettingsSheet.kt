@@ -170,7 +170,7 @@ private fun ScreenBody(
     Column(Modifier.fillMaxSize().verticalScroll(scroll).navigationBarsPadding()) {
         Txt(
             screenTitle(shown), 34, 600, on,
-            Modifier.padding(start = 28.dp, end = 24.dp, top = 14.dp, bottom = 18.dp).graphicsLayer {
+            Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp, bottom = 18.dp).graphicsLayer {
                 val t = collapse(scroll, 56.dp.toPx())
                 alpha = 1f - t; scaleX = 1f - 0.18f * t; scaleY = scaleX
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
@@ -218,7 +218,7 @@ private fun RoundTop(p: Pal, label: String, lit: Boolean = false, onClick: () ->
 private fun SearchField(p: Pal, query: String, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    Box(Modifier.padding(horizontal = 20.dp).padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(50)).border(1.5.dp, Color(p.pri), RoundedCornerShape(50)).padding(horizontal = 24.dp, vertical = 16.dp)) {
+    Box(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(50)).border(1.5.dp, Color(p.pri), RoundedCornerShape(50)).padding(horizontal = 24.dp, vertical = 16.dp)) {
         if (query.isEmpty()) Txt("Search settings", 16, 400, Color(p.mut))
         BasicTextField(
             value = query, onValueChange = onChange, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -253,7 +253,7 @@ private fun SearchResults(p: Pal, query: String, open: (String) -> Unit) {
     val q = query.trim()
     if (q.isEmpty()) return
     val matches = HITS.filter { it.title.contains(q, ignoreCase = true) }
-    Txt(if (matches.size == 1) "1 result" else "${matches.size} results", 14, 600, Color(p.mut), Modifier.padding(horizontal = 28.dp, vertical = 12.dp))
+    Txt(if (matches.size == 1) "1 result" else "${matches.size} results", 14, 600, Color(p.mut), Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
     if (matches.isEmpty()) return
     JoinedGroup(p) {
         matches.forEachIndexed { i, h ->
@@ -279,7 +279,7 @@ private fun JoinedGroup(p: Pal, content: @Composable () -> Unit) {
     var rows by remember { mutableStateOf(emptyList<Pair<Int, Int>>()) }
     Layout(
         content = content,
-        modifier = Modifier.padding(horizontal = 20.dp).drawBehind {
+        modifier = Modifier.padding(horizontal = 16.dp).drawBehind {
             val n = rows.size
             rows.forEachIndexed { i, (top, h) ->
                 val big = 24.dp.toPx(); val small = 6.dp.toPx()
@@ -306,7 +306,7 @@ private fun JoinedGroup(p: Pal, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Section(title: String, p: Pal) = Txt(title, 14, 600, Color(p.mut), Modifier.padding(start = 28.dp, top = 22.dp, bottom = 8.dp))
+private fun Section(title: String, p: Pal) = Txt(title, 14, 600, Color(p.mut), Modifier.padding(start = 24.dp, top = 22.dp, bottom = 8.dp))
 
 /** The icon on a cookie shape, tinted by the section: tone 0 the accent, 1 neutral, 2 the reminder tint. */
 @Composable
@@ -460,7 +460,7 @@ private fun BackupSettings(p: Pal, onChange: (Settings) -> Unit) {
             if (text != null && Backup.valid(text)) restoring = text else say("This is not a Muslim You backup")
         }
     }
-    Txt("A backup is one file kept where you choose. It holds your settings, bookmarks, saved duas and where you stopped reading.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Txt("A backup is one file kept where you choose. It holds your settings, bookmarks, saved duas and where you stopped reading.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     Section("Backup", p)
     JoinedGroup(p) {
         SRow(p, MIcon.SHARE, 0, 1, "Save a backup", "Writes one file to a place you pick", { save.launch("MuslimYou-backup-${java.time.LocalDate.now()}.json") })
@@ -602,7 +602,7 @@ private fun RemindersSettings(p: Pal) {
                 }
             }
         }
-        Txt("Your phone's silent and do-not-disturb modes still apply. If reminders arrive late, allow the app to run without battery limits.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, top = 14.dp))
+        Txt("Your phone's silent and do-not-disturb modes still apply. If reminders arrive late, allow the app to run without battery limits.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
         when (dialog) {
             "mode" -> ChoiceDialog(
                 p, MIcon.TUNE, "Alert with", "How a reminder tells you.",
@@ -635,7 +635,7 @@ private fun adjustSummary(s: Settings): String {
 private fun AdjustSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
     var dialog by remember { mutableStateOf("") }
     Section("Each prayer", p)
-    Txt("Move a time by whole minutes to match your mosque. Sunrise is not moved.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Txt("Move a time by whole minutes to match your mosque. Sunrise is not moved.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     fun v(m: Int) = (if (m > 0) "+" else "") + "$m min"
     fun step(m: Int, d: Int) = (m + d).coerceIn(-30, 30)
     JoinedGroup(p) {
@@ -646,7 +646,7 @@ private fun AdjustSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
         SStepper(p, MIcon.BEDTIME, 4, 0, "Isha", null, v(s.ishaAdj), { onChange(s.copy(ishaAdj = step(s.ishaAdj, -1))) }, { onChange(s.copy(ishaAdj = step(s.ishaAdj, 1))) }, prayer = "Isha")
     }
     Section("Times when prayer is disliked (makruh)", p)
-    Txt("Starting points to check with your imam; they are not a ruling.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Txt("Starting points to check with your imam; they are not a ruling.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     JoinedGroup(p) {
         SStepper(p, MIcon.WB_TWILIGHT, 0, 0, "After sunrise", null, "${s.afterSunrise} min", { onChange(s.copy(afterSunrise = (s.afterSunrise - 5).coerceAtLeast(0))) }, { onChange(s.copy(afterSunrise = (s.afterSunrise + 5).coerceAtMost(60))) })
         SStepper(p, MIcon.SHIELD, 1, 0, "Before Dhuhr", null, "${s.beforeDhuhr} min", { onChange(s.copy(beforeDhuhr = (s.beforeDhuhr - 5).coerceAtLeast(0))) }, { onChange(s.copy(beforeDhuhr = (s.beforeDhuhr + 5).coerceAtMost(60))) })
@@ -733,8 +733,8 @@ private fun ReminderList(p: Pal) {
     val all = REMINDER_GROUPS.flatMap { it.items }
     val cards = all.count { cardOn(it) }
     val notifying = all.count { notifyOn(it) }
-    Txt("The first circle shows the card under the prayer times. The second sends the notification. Filled means on. Tap a name for its times and a test. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 12.dp))
-    Row(Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Txt("The first circle shows the card under the prayer times. The second sends the notification. Filled means on. Tap a name for its times and a test. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp))
+    Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("All ${all.size}", "Notifying $notifying", "Cards $cards").forEachIndexed { i, label ->
             val sel = filter == i
             Txt(
@@ -747,7 +747,7 @@ private fun ReminderList(p: Pal) {
     }
     // all at once
     Row(
-        Modifier.padding(horizontal = 20.dp).padding(bottom = 3.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)).background(Color(p.card)).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.padding(horizontal = 16.dp).padding(bottom = 3.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)).background(Color(p.card)).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.GRID_VIEW, Color(p.onRem)) } }
@@ -770,11 +770,11 @@ private fun ReminderList(p: Pal) {
         val notify = items.count { notifyOn(it) }
         val last = gi == groups.lastIndex
         val outer = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = if (last) 28.dp else 6.dp, bottomEnd = if (last) 28.dp else 6.dp)
-        Column(Modifier.padding(horizontal = 20.dp).padding(top = 3.dp).fillMaxWidth().clip(outer).background(Color(p.card)).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp).padding(top = 3.dp).fillMaxWidth().clip(outer).background(Color(p.card)).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
             Row(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(18.dp)) { drawMIcon(g.icon, Color(p.pri)) }
-                Txt(g.title.uppercase(), 13, 700, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
-                Txt("$notify of $n notify", 13, 600, Color(p.mut))
+                Txt(g.title, 14, 600, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
+                Txt("$notify of $n notify", 14, 600, Color(p.mut))
             }
             items.forEachIndexed { i, r ->
                 val shape = RoundedCornerShape(topStart = if (i == 0) 16.dp else 6.dp, topEnd = if (i == 0) 16.dp else 6.dp, bottomStart = if (i == n - 1) 16.dp else 6.dp, bottomEnd = if (i == n - 1) 16.dp else 6.dp)
@@ -817,7 +817,7 @@ private fun NotificationSettings(p: Pal, go: (String) -> Unit) {
     var dialog by remember { mutableStateOf("") }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked++; DailyAlerts.reschedule(context) }
     val allowed = asked >= 0 && (android.os.Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    Txt("Notifications on your phone, at the times shown. Nothing leaves it.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Txt("Notifications on your phone, at the times shown. Nothing leaves it.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     if (!allowed) JoinedGroup(p) { SRow(p, MIcon.SHIELD, 2, 1, "Notifications are off", "Allow them for Muslim You to receive these", { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Pill(p, "Allow") } }
     Section("Prayer times", p)
     RemindersSettings(p)
@@ -919,20 +919,20 @@ private fun SourcesSettings(p: Pal) {
     val open = SOURCES.count { it.state == 1 }
     if (open > 0) Txt(
         "$open of ${SOURCES.size} sources have no confirmed licence yet. Settle them before sharing the app.", 14, 600, Color(p.onCont),
-        Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(p.cont)).padding(horizontal = 20.dp, vertical = 16.dp),
+        Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(p.cont)).padding(horizontal = 20.dp, vertical = 16.dp),
     )
     JoinedGroup(p) {
         SOURCES.forEachIndexed { i, src ->
             SRow(p, null, i, 1, src.name, src.what + (if (src.note != null) "\n" + src.note else ""), null) { LicenceChip(p, src.state, src.licence) }
         }
     }
-    Txt("Religious texts have not been checked by a scholar.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, top = 14.dp))
+    Txt("Religious texts have not been checked by a scholar.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
 }
 
 /** The licence as a small pill: green-ish for confirmed, amber for not confirmed. */
 @Composable
 private fun LicenceChip(p: Pal, state: Int, text: String) {
-    val color = if (state == 1) Color(0xFFFFB74D) else Color(p.pri)
+    val color = if (state == 1) Tint.partial else Color(p.pri)
     Txt(if (state == 1) "Not confirmed" else text, 12, 600, color, Modifier.clip(CircleShape).background(color.copy(alpha = 0.16f)).padding(horizontal = 10.dp, vertical = 5.dp))
 }
 
@@ -1013,7 +1013,7 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
 
 @Composable
 private fun DevSettings(p: Pal, onClose: () -> Unit) {
-    Txt("Tools for checking the cards and the sky. They are off again when the app restarts.", 14, 400, Color(p.mut), Modifier.padding(start = 28.dp, end = 28.dp, bottom = 8.dp))
+    Txt("Tools for checking the cards and the sky. They are off again when the app restarts.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
     Section("Namaz page", p)
     JoinedGroup(p) {
         SToggle(p, MIcon.BEDTIME, 0, 1, "Pretend it is Ramadan", "Fajr and Maghrib become Sehri and Iftar", FastTest.ramadan) { FastTest.ramadan = it }

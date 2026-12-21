@@ -123,7 +123,7 @@ object DailyAlerts {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(c, channel(c))
-            .setSmallIcon(R.drawable.ic_stat_nur).setColor(0xFF7B5CB8.toInt())
+            .setSmallIcon(R.drawable.ic_stat_nur).setColor(Tint.appPurple)
             .setContentTitle(if (test) "Test: $title" else title).setContentText(text).setSubText(label)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

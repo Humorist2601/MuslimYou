@@ -188,7 +188,7 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
                     }
                     else -> {
                         GlideNumber(abs(off).toFloat(), 64, on)
-                        Txt(if (near) "a little more" else if (off < 0) "turn left" else "turn right", 17, 600, accent)
+                        Txt(if (near) "a little more" else if (off < 0) "turn left" else "turn right", 16, 600, accent)
                     }
                 }
             }

@@ -212,30 +212,55 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
     val urdu = remember(abs) { QuranData.translation(context, abs) }
     val english = remember(abs) { QuranData.english(context, abs) }
     val scroll = androidx.compose.foundation.rememberScrollState()
+    val showU = showUrdu && urdu != null
+    val showE = showEnglish && english != null
+    // as in the dua reader: the title sits on the page, then a separate card for each thing to read, and the tafseer last
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).scrollThumb(scroll, on).verticalScroll(scroll)
-            .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 14, 600, mut)
-        Text(
-            arabic, Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp),
-            style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
-        )
-        if (showUrdu && urdu != null) {
-            Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+        Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 20, 700, on, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 2.dp))
+        // Save, Copy and Share go at the foot of the last card that reads
+        val actions: @Composable () -> Unit = {
+            Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
+                DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
+                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Ayah", verseShare(context, s, a, showUrdu, showEnglish)))
+                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                })
+                DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, verseShare(context, s, a, showUrdu, showEnglish))
+                    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }, {
+                    val parts = buildList {
+                        if (showU) add(ShareCard.Part(urdu!!, true))
+                        if (showE) add(ShareCard.Part(english!!, false))
+                    }
+                    ShareCard.share(context, arabic, parts, "${QuranData.surahs[s].en} · ${s + 1}:${a + 1}", QuranData.surahs[s].glyph)
+                })
+            }
+        }
+        val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp)
+        Column(card) {
             Text(
-                urdu, Modifier.fillMaxWidth(),
+                arabic, Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+            )
+            if (!showU && !showE) actions()
+        }
+        if (showU) Column(card) {
+            Text(
+                urdu!!, Modifier.fillMaxWidth(),
                 style = TextStyle(color = on, fontSize = 20.sp, lineHeight = 40.sp, fontFamily = UrduNastaliq, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
             )
+            if (!showE) actions()
         }
-        if (showEnglish && english != null) {
-            Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
-            Text(english, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 17.sp, lineHeight = 25.sp, fontFamily = Sans))
+        if (showE) Column(card) {
+            Text(english!!, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 16.sp, lineHeight = 24.sp, fontFamily = Sans))
+            actions()
         }
         Row(
-            Modifier.padding(top = 20.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.09f)).clickable(onClick = onTafsir)
-                .padding(horizontal = 18.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).clickable(onClick = onTafsir).padding(horizontal = 22.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -243,23 +268,6 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
                 Txt("Ibn Kathir, in Urdu and English", 12, 500, mut)
             }
             Canvas(Modifier.size(20.dp)) { drawChevronRight(on) }
-        }
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
-            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
-                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Ayah", verseShare(context, s, a, showUrdu, showEnglish)))
-                Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-            })
-            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, verseShare(context, s, a, showUrdu, showEnglish))
-                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }, {
-                val parts = buildList {
-                    if (showUrdu && urdu != null) add(ShareCard.Part(urdu, true))
-                    if (showEnglish && english != null) add(ShareCard.Part(english, false))
-                }
-                ShareCard.share(context, arabic, parts, "${QuranData.surahs[s].en} · ${s + 1}:${a + 1}", QuranData.surahs[s].glyph)
-            })
         }
     }
 }
@@ -338,7 +346,7 @@ private fun VerseSheet(
                                     Box(
                                         Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Remove from saved" }.clickable { onToggleSaved("${sr + 1}:${ay + 1}") },
                                         contentAlignment = Alignment.Center,
-                                    ) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) } }
+                                    ) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) } }
                                 }
                             }
                         }

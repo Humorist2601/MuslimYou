@@ -105,7 +105,7 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         androidx.compose.material3.Text(
                             d.title, maxLines = if (d.distinct != null) 2 else 1, overflow = TextOverflow.Ellipsis,
-                            style = androidx.compose.ui.text.TextStyle(color = on, fontSize = 15.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontFamily = Sans),
+                            style = androidx.compose.ui.text.TextStyle(color = on, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, fontFamily = Sans),
                         )
                         // a dua with a title of its own (from its first words) needs no second line saying the same
                         if (d.distinct == null) androidx.compose.material3.Text(
@@ -120,7 +120,7 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
                             textDirection = androidx.compose.ui.text.style.TextDirection.Rtl, textAlign = androidx.compose.ui.text.style.TextAlign.Right,
                         ),
                     )
-                    if (d.number in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
+                    if (d.number in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
                 }
             }
         }
@@ -168,7 +168,7 @@ private fun DuaSavedTab(p: Pal, saved: Set<String>, onToggle: (String) -> Unit, 
                     .padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
+                Canvas(Modifier.size(20.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
                 Column(Modifier.weight(1f).padding(start = 14.dp)) {
                     Txt(d.title, 16, 700, on)
                     Txt(d.group, 12, 500, mut)

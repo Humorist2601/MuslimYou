@@ -259,7 +259,7 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
                     val w = size.width; val h = size.height
                     drawPath(
                         Path().apply { moveTo(w * 0.2f, 0f); lineTo(w * 0.8f, 0f); lineTo(w * 0.8f, h); lineTo(w * 0.5f, h * 0.72f); lineTo(w * 0.2f, h); close() },
-                        Color(0xFFFF9800),
+                        Tint.bookmark,
                     )
                 }
             }

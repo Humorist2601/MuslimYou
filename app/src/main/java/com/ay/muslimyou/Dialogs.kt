@@ -165,9 +165,9 @@ fun SheetDialog(p: Pal, icon: MIcon, title: String, hint: String?, onDismiss: ()
 @Composable
 fun ConfirmDialog(p: Pal, icon: MIcon, title: String, text: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     // something that cannot be undone: the icon's cookie and the button are in the error colour, as the Clear button on the Quran page is
-    val err = if (Color(p.bg).luminance() > 0.5f) Color(0xFFB3261E) else Color(0xFFFF8A80)
+    val err = Tint.error(Color(p.bg).luminance() > 0.5f)
     DialogShell(p, onDismiss) {
-        DialogHeader(p, icon, title, text, tint = err, onTint = if (Color(p.bg).luminance() > 0.5f) Color.White else Color(0xFF410002))
+        DialogHeader(p, icon, title, text, tint = err, onTint = Tint.onError(Color(p.bg).luminance() > 0.5f))
         Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.End) {
             TextAction(p, "Cancel", onDismiss)
             TextAction(p, confirm, { onConfirm(); onDismiss() }, err)

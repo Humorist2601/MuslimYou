@@ -230,7 +230,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                     ) {
                         Text(
                             "${s + 1}:${if (range.first == range.last) "${range.first}" else "${range.first}–${range.last}"}", maxLines = 1, softWrap = false,
-                            style = TextStyle(color = on, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = Sans),
+                            style = TextStyle(color = on, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans),
                         )
                     }
                     DuaRound(p, null, "Previous explanation", canPrev, false, true) { goPrev() }

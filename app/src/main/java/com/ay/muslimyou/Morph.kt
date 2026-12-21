@@ -52,8 +52,8 @@ fun CountdownMorph(
             )
             // only shown for Makruh time; "Now Isha" and the like are already marked in the prayer card
             if (chip != null) Txt(
-                chip, 13, 600, Color.White,
-                Modifier.clip(RoundedCornerShape(50)).background(Color(0xFF9C2F1F)).padding(horizontal = 14.dp, vertical = 6.dp),
+                chip, 14, 600, Color.White,
+                Modifier.clip(RoundedCornerShape(50)).background(Tint.makruh).padding(horizontal = 14.dp, vertical = 6.dp),
             )
         },
         modifier = modifier.fillMaxWidth(),

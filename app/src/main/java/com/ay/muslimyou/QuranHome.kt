@@ -379,7 +379,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                     if (a in 1..114) (a - 1) to (b - 1) else null
                 }.sortedWith(compareBy({ it.first }, { it.second }))
             }
-            val errorColor = if (bg.luminance() > 0.5f) Color(0xFFB3261E) else Color(0xFFFF8A80)
+            val errorColor = Tint.error(bg.luminance() > 0.5f)
             var query by remember { mutableStateOf("") }
             var tab by remember { mutableStateOf(0) }
             val q = query.trim()
@@ -424,13 +424,13 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "hero") { Reveal(showHome) { HeroCard(p, last, info.first, info.second, onOpen) } }
                 item(key = "mode") {
                     Reveal(showHome) {
-                        SlideSwitch(p, listOf("Page by page", "Verse by verse"), if (verseMode) 1 else 0, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) { onMode(it == 1) }
+                        SlideSwitch(p, listOf("Page by page", "Verse by verse"), if (verseMode) 1 else 0, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) { onMode(it == 1) }
                     }
                 }
                 item(key = "paramap") { Reveal(showHome) { ParaMap(p, on, info.second, onOpen) } }
                 item(key = "suggest") {
                     Reveal(showHome && suggestions.isNotEmpty()) {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(suggestions) { sg ->
                                 Row(
                                     Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.cont))
@@ -439,7 +439,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                                 ) {
                                     Column(Modifier.padding(end = if (sg.glyph != null) 12.dp else 0.dp)) {
                                         Text(sg.label, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.onCont).copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFamily = Sans))
-                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.onCont), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
+                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.onCont), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
                                     }
                                     if (sg.glyph != null) Text(
                                         String(intArrayOf(sg.glyph, 0xE903), 0, 2),
@@ -453,8 +453,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "recent") {
                     Reveal(showHome && recents.isNotEmpty()) {
                         Column {
-                            Txt("Recent", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
-                            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Txt("Recent", 14, 600, mut, Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
+                            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(recents) { pg -> PageChip(pg, on, onOpen) }
                                 // the last tile of the row, at its far end
                                 item {
@@ -471,8 +471,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "bookmarks") {
                     Reveal(showHome && (if (verseMode) ayahMarks.isNotEmpty() else bookmarks.isNotEmpty())) {
                         Column {
-                            Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 24.dp, top = 14.dp, bottom = 8.dp))
-                            LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
+                            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (verseMode) items(ayahMarks) { (sr, ay) ->
                                     Column(
                                         Modifier.clip(RoundedCornerShape(16.dp)).background(on.copy(alpha = 0.08f))
@@ -488,7 +488,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 }
                 item(key = "tabs") {
                     Reveal(showHome) {
-                        Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                             listOf("Surahs", "Paras").forEachIndexed { i, label ->
                                 val sel = tab == i
                                 val fill by animateColorAsState(if (sel) Color(p.pri) else on.copy(alpha = 0.08f), tween(220), label = "tabFill")
@@ -540,7 +540,7 @@ private fun ListTile(p: Pal, number: Int, title: String, sub: String, current: B
     val on = Color(p.on)
     val fill by animateColorAsState(if (current) Color(p.pri).copy(alpha = 0.18f) else on.copy(alpha = 0.06f), tween(200), label = "tileFill")
     Row(
-        modifier.padding(horizontal = 20.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(fill)
+        modifier.padding(horizontal = 16.dp, vertical = 3.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(fill)
             .pressClick(0.98f, onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -591,7 +591,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
     val go = remember { Animatable(0f) }
     val goScope = rememberCoroutineScope()
     Box(
-        with(press) { Modifier.padding(horizontal = 20.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
+        with(press) { Modifier.padding(horizontal = 16.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
             .clip(RoundedCornerShape(press.corner))
             .background(Color(p.pri))
             .clickable(interactionSource = press.interaction, indication = null) {
@@ -640,7 +640,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
 @Composable
 private fun ParaMap(p: Pal, on: Color, current: Int, onOpen: (Int) -> Unit) {
     val pri = Color(p.pri); val onPri = Color(p.onPri)
-    Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.06f)).padding(16.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.06f)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Txt("The 30 paras", 14, 600, on, Modifier.weight(1f))
             Txt("Para $current of 30", 12, 500, on.copy(alpha = 0.65f))

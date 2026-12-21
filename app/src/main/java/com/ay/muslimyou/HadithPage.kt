@@ -177,7 +177,7 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                     } else if (q.length < 3) {
                         Txt("Type three letters or more to search the English", 16, 500, mut, Modifier.padding(24.dp, 20.dp))
                     } else if (hits.isEmpty()) {
-                        Txt(if (searching) "Searching…" else "No hadith has \"$q\"", 15, 500, mut, Modifier.padding(24.dp, 20.dp))
+                        Txt(if (searching) "Searching…" else "No hadith has \"$q\"", 14, 500, mut, Modifier.padding(24.dp, 20.dp))
                     } else {
                         // the hadith numbers in the titles are read in the background, so a long list never stalls the keyboard
                         val titles by produceState(emptyList<String>(), hits) { value = withContext(Dispatchers.IO) { hits.map { h -> h.c.name + " " + (HadithData.get(context, h.c, h.index)?.number ?: "") } } }
@@ -189,9 +189,9 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                 } else {
                     val lc = last?.let { HadithData.byId(it.id) }
                     if (last != null && lc != null) ContinueCard(p, lc, last.index) { open(last) }
-                    Txt("Collections", 14, 600, mut, Modifier.padding(start = 24.dp, top = 18.dp, bottom = 8.dp))
+                    Txt("Collections", 14, 600, mut, Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp))
                     HadithData.collections.chunked(2).forEach { row ->
-                        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             row.forEach { c -> CollectionTile(p, c, Modifier.weight(1f)) { open(HOpen(c.id, -1)) } }
                             if (row.size == 1) Spacer(Modifier.weight(1f))
                         }
@@ -207,11 +207,11 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
 private fun HadithRow(p: Pal, title: String, sub: String, onClick: () -> Unit) {
     val on = Color(p.on)
     Column(
-        Modifier.padding(horizontal = 20.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(on.copy(alpha = 0.07f)).pressClick(0.98f) { onClick() }.padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Txt(title, 16, 600, on)
-        Text(sub, Modifier.padding(top = 4.dp), maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Color(p.mut), fontSize = 13.sp, fontFamily = Sans))
+        Text(sub, Modifier.padding(top = 4.dp), maxLines = 3, overflow = TextOverflow.Ellipsis, style = TextStyle(color = Color(p.mut), fontSize = 14.sp, fontFamily = Sans))
     }
 }
 
@@ -225,7 +225,7 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
     val sec = c.secs[HadithData.secOf(c, index)]
     val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
     Box(
-        with(press) { Modifier.padding(horizontal = 20.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
+        with(press) { Modifier.padding(horizontal = 16.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
             .clip(RoundedCornerShape(press.corner)).background(Color(p.pri))
             .clickable(interactionSource = press.interaction, indication = null, onClick = onClick),
     ) {
@@ -339,10 +339,10 @@ private fun HadithBooks(p: Pal, c: HCollection, current: Int, onPick: (Int) -> U
                         Txt("${k + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
                     }
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(s.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
+                        Text(s.name, maxLines = 2, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
                         Text("Hadith ${s.first}–${s.last}", maxLines = 1, style = TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans))
                     }
-                    Text("${s.count}", Modifier.padding(start = 10.dp), style = TextStyle(color = on.copy(alpha = 0.75f), fontSize = 13.sp, fontFamily = Sans, textAlign = TextAlign.Right))
+                    Text("${s.count}", Modifier.padding(start = 10.dp), style = TextStyle(color = on.copy(alpha = 0.75f), fontSize = 14.sp, fontFamily = Sans, textAlign = TextAlign.Right))
                 }
             }
         }
@@ -417,47 +417,56 @@ private fun HadithPageCard(p: Pal, c: HCollection, section: String, item: HItem?
     val context = LocalContext.current
     val on = Color(p.on); val mut = Color(p.mut)
     val scroll = androidx.compose.foundation.rememberScrollState()
+    // as in the dua reader: the title sits on the page, then a separate card for each thing to read
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).scrollThumb(scroll, on).verticalScroll(scroll)
-            .padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (item == null) return@Column
         val m = NARRATOR.find(item.en)
         val narrator = m?.groupValues?.get(1)?.replace(Regex("^(It was )?[Nn]arrated( by)?\\s*"), "")?.trim()
         val english = if (m != null) item.en.substring(m.range.last + 1).trim() else item.en.trim()
         val ref = "${c.name} ${item.number}"
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val lang = Prefs.int("hadith", "lang", 2) // 0 Arabic, 1 English, 2 both
+        val grow = floatArrayOf(0.9f, 1f, 1.15f)[Prefs.int("hadith", "size", 1).coerceIn(0, 2)]
+        Row(Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt("Hadith ${item.number}", 20, 700, on, Modifier.weight(1f))
             if (item.grade.isNotBlank() && Prefs.bool("hadith", "grade", true)) HChip(p, item.grade.replaceFirstChar { it.uppercase() }, true)
         }
-        Txt(section, 14, 500, mut, Modifier.padding(top = 2.dp))
-        val lang = Prefs.int("hadith", "lang", 2) // 0 Arabic, 1 English, 2 both
-        val grow = floatArrayOf(0.9f, 1f, 1.15f)[Prefs.int("hadith", "size", 1).coerceIn(0, 2)]
-        if (lang != 1) Text(
-            item.ar, Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp),
-            style = TextStyle(color = on, fontSize = (22 * grow).sp, lineHeight = (42 * grow).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
-        )
-        if (lang == 2) Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
-        if (lang != 0 && !narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(top = if (lang == 1) 14.dp else 0.dp, bottom = 10.dp), style = TextStyle(color = mut, fontSize = (13 * grow).sp, lineHeight = (19 * grow).sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
-        if (lang != 0) Text(english, Modifier.padding(top = if (lang == 1 && narrator.isNullOrBlank()) 14.dp else 0.dp, bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (17 * grow).sp, lineHeight = (25 * grow).sp, fontFamily = Sans))
-        Txt(ref, 14, 700, mut, Modifier.padding(top = 6.dp))
-        Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DuaAction(p, if (saved) "Saved" else "Save", saved, { c2 -> drawMIcon(MIcon.BOOKMARK, c2, saved) }, onSave)
-            DuaAction(p, "Copy", false, { c2 -> drawMIcon(MIcon.CONTENT_COPY, c2) }, {
-                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("Hadith", shareText(item, ref, english, narrator)))
-                android.widget.Toast.makeText(context, "Copied", android.widget.Toast.LENGTH_SHORT).show()
-            })
-            // as in the Quran: tap shares the text, hold shares it as a picture
-            DuaAction(p, "Share", false, { c2 -> drawMIcon(MIcon.SHARE, c2) }, {
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(item, ref, english, narrator))
-                context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }, {
-                val body = (if (!narrator.isNullOrBlank()) "Narrated by $narrator. " else "") + english
-                val short = if (body.length > 650) body.take(650).trimEnd() + "\u2026" else body
-                ShareCard.share(context, if (item.ar.length <= 380) item.ar else "", listOf(ShareCard.Part(short, false)), ref, null)
-            })
+        Txt(section, 14, 500, mut, Modifier.padding(start = 10.dp, end = 10.dp, bottom = 2.dp))
+        // Save, Copy and Share go at the foot of the last card
+        val actions: @Composable () -> Unit = {
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DuaAction(p, if (saved) "Saved" else "Save", saved, { c2 -> drawMIcon(MIcon.BOOKMARK, c2, saved) }, onSave)
+                DuaAction(p, "Copy", false, { c2 -> drawMIcon(MIcon.CONTENT_COPY, c2) }, {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("Hadith", shareText(item, ref, english, narrator)))
+                    android.widget.Toast.makeText(context, "Copied", android.widget.Toast.LENGTH_SHORT).show()
+                })
+                // as in the Quran: tap shares the text, hold shares it as a picture
+                DuaAction(p, "Share", false, { c2 -> drawMIcon(MIcon.SHARE, c2) }, {
+                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, shareText(item, ref, english, narrator))
+                    context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }, {
+                    val body = (if (!narrator.isNullOrBlank()) "Narrated by $narrator. " else "") + english
+                    val short = if (body.length > 650) body.take(650).trimEnd() + "\u2026" else body
+                    ShareCard.share(context, if (item.ar.length <= 380) item.ar else "", listOf(ShareCard.Part(short, false)), ref, null)
+                })
+            }
+        }
+        val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp)
+        if (lang != 1) Column(card) {
+            Text(
+                item.ar, Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                style = TextStyle(color = on, fontSize = (22 * grow).sp, lineHeight = (42 * grow).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
+            )
+            if (lang == 0) { Txt(ref, 14, 700, mut, Modifier.padding(top = 10.dp)); actions() }
+        }
+        if (lang != 0) Column(card) {
+            if (!narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = (14 * grow).sp, lineHeight = (21 * grow).sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+            Text(english, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (16 * grow).sp, lineHeight = (24 * grow).sp, fontFamily = Sans))
+            Txt(ref, 14, 700, mut)
+            actions()
         }
     }
 }

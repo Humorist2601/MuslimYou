@@ -12,7 +12,7 @@ Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Fle
 2. **Prayer card**: five connected tiles ("Now", "Next", past ones muted), sunrise underneath.
 3. **Verse** and **hadith** cards, same layout.
 4. **Continue reading**.
-5. Floating pill bar: Home, Quran, Hadith, Qibla. On scroll, a compact header with the countdown.
+5. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. Qibla opens from its button on the sky.
 
 ## Colours
 By default the whole screen follows the sky; a setting follows the phone's light or dark instead.
@@ -41,7 +41,16 @@ Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset u
 
 ## Tokens (0.1.91)
 - Corners: 6 (inside a joined group), 16 (small cards, fields), 24 (cards, group outside), 32 (sheets, big tiles), full round (buttons, pills).
-- Text: 12 small line, 14 secondary, 16 body and row titles, 20 reader titles (weight 600), 26 page titles on the home pages, 34 wide Settings title, 44 clock.
-- Round buttons are 44 dp; the edge gutter is 20 dp.
+- Text (Latin): 12 small line, 14 secondary, 16 body and row titles, 20 titles, 26 page titles on the home pages, 34 wide Settings title, 44 clock. No other sizes. Arabic and Urdu sizes are separate (the reader's size setting).
+- Round buttons are 44 dp. Side margins are 16 dp on every screen (the Brief You rule); text that lines up with a card's text sits 4 to 8 dp in from that.
 - Press: `pressClick` squeezes to 0.9 on round buttons and 0.96-0.98 on rows.
 - Settings rows: icon on a cookie shape (accent, neutral or reminder tint), 16 sp title, 14 sp live line.
+
+## Readers (Dua, Hadith, Verse by verse, Names)
+- The title sits on the page (20 sp, weight 700), then a separate 28 dp card for each thing to read (22 dp across, 20 dp down, 10 dp between, 16 dp from the screen edge). Save, Copy and Share sit at the foot of the last card. Tafseer is its own card after them.
+- The header holds the list's name (20, 600), "n of N" (12) and a 3 dp progress line. It does not change height while you swipe.
+- The progress line grows opposite to the swipe for "next": Dua (next is a swipe left) fills from the left; Names, Hadith, Verse and Quran (next is a swipe right) fill from the right.
+- A thin scroll thumb shows on the right while a long page scrolls (`Modifier.scrollThumb`).
+
+## Colours that do not follow the sky (Tint.kt)
+Bookmark orange, partial-on orange, makruh red, error red (light and dark) and the notification purple (the app icon's #7859CC) are each written once in `Tint`.

@@ -187,7 +187,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 // at least as tall as the screen below the top bar, so the page can always scroll until this sheet touches the bar, however short the verse and hadith are
                 .heightIn(min = this@BoxWithConstraints.maxHeight - with(LocalDensity.current) { barBottomPx.toDp() })
                 .clip(RoundedCornerShape(topStart = cardCorner, topEnd = cardCorner)).background(Color(p.bg))
-                .padding(12.dp).navigationBarsPadding(),
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp).navigationBarsPadding(),
         ) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color(p.card)).padding(6.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {

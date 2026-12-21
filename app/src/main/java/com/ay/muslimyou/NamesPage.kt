@@ -73,7 +73,7 @@ internal enum class NamesKind(val title: String, val arabic: String) {
 /** The two tiles under the time-of-day card. A small ﷺ follows النبي in the Arabic (the only app font that has the sign is Mehr Nastaliq). */
 @Composable
 internal fun NamesTiles(p: Pal, onOpen: (NamesKind) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         NamesKind.values().forEach { k -> NamesTile(p, k, Modifier.weight(1f)) { onOpen(k) } }
     }
 }
@@ -178,37 +178,38 @@ private fun NameCard(p: Pal, kind: NamesKind, e: NameEntry, saved: Boolean, onSa
     val text = "${e.arabic}\n${e.say}: ${e.meaning}" + if (e.source.isNotBlank()) "\n${e.source}" else ""
 
     val scroll = androidx.compose.foundation.rememberScrollState()
+    // as in the dua reader: a separate card for the name in Arabic, and one for what it says
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp).clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
-            .background(on.copy(alpha = 0.07f)).scrollThumb(scroll, on).verticalScroll(scroll)
-            .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 130.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.clip(RoundedCornerShape(32.dp)).background(on.copy(alpha = 0.09f)).padding(horizontal = 36.dp, vertical = 14.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
             Text(
                 e.arabic, maxLines = 2,
                 style = TextStyle(color = on, fontSize = 50.sp, lineHeight = 90.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
             )
         }
-        Txt(e.say, 26, 700, on, Modifier.padding(top = 22.dp), align = TextAlign.Center)
-        Txt(e.meaning, 20, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
-        if (e.source.isNotBlank()) {
-            Box(Modifier.padding(top = 22.dp, bottom = 16.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
-            Txt(e.source, 14, 500, mut, align = TextAlign.Center)
-        }
-        Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
-            DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
-                (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Name", text))
-                Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
-            })
-            // as in the duas: tap shares the text, hold shares it as a picture
-            DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
-                val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
-                context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-            }, {
-                ShareCard.share(context, e.arabic, listOf(ShareCard.Part("${e.say}: ${e.meaning}", false)), kind.title, null)
-            })
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Txt(e.say, 26, 700, on, align = TextAlign.Center)
+            Txt(e.meaning, 20, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
+            if (e.source.isNotBlank()) {
+                Box(Modifier.padding(top = 18.dp, bottom = 14.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.12f)))
+                Txt(e.source, 14, 500, mut, align = TextAlign.Center)
+            }
+            Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DuaAction(p, if (saved) "Saved" else "Save", saved, { c -> drawMIcon(MIcon.BOOKMARK, c, saved) }, onSave)
+                DuaAction(p, "Copy", false, { c -> drawMIcon(MIcon.CONTENT_COPY, c) }, {
+                    (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("Name", text))
+                    Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
+                })
+                // as in the duas: tap shares the text, hold shares it as a picture
+                DuaAction(p, "Share", false, { c -> drawMIcon(MIcon.SHARE, c) }, {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    context.startActivity(android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }, {
+                    ShareCard.share(context, e.arabic, listOf(ShareCard.Part("${e.say}: ${e.meaning}", false)), kind.title, null)
+                })
+            }
         }
     }
 }
@@ -240,14 +241,14 @@ private fun NamesSheet(p: Pal, kind: NamesKind, index: Int, saved: Set<String>, 
                             Txt("${i + 1}", 14, 700, if (cur) Color(p.onPri) else on.copy(alpha = 0.8f))
                         }
                         Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                            Text(e.say, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
+                            Text(e.say, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, fontFamily = Sans))
                             Text(e.meaning, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = mut, fontSize = 12.sp, fontFamily = Sans))
                         }
                         Text(
                             e.arabic, Modifier.padding(start = 10.dp).width(96.dp), maxLines = 1, overflow = TextOverflow.Ellipsis,
                             style = TextStyle(color = on.copy(alpha = 0.8f), fontSize = 18.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
                         )
-                        if ("${kind.name}:$i" in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Color(0xFFFF9800), true) }
+                        if ("${kind.name}:$i" in saved) Canvas(Modifier.padding(start = 8.dp).size(18.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) }
                     }
                 }
             }

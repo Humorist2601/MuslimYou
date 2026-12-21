@@ -29,8 +29,6 @@ class Dua(val number: String, val chapter: String, val arabic: String, val block
 
 class DuaGroup(val id: String, val name: String, val icon: MIcon, val items: List<Dua>)
 
-/** A situation ("Worried", "In debt"): duas gathered from several categories by words in their titles. */
-class DuaSituation(val id: String, val name: String, val icon: MIcon, val items: List<Dua>, val keys: String = "")
 
 /** One row on the Dua home: a category. */
 class DuaEntry(val name: String, val icon: MIcon, val items: List<Dua>)
@@ -46,7 +44,6 @@ class DuaShelf(val title: String, val entries: List<DuaEntry>)
 object DuaData {
     var groups: List<DuaGroup> = emptyList(); private set
     var all: List<Dua> = emptyList(); private set
-    var situations: List<DuaSituation> = emptyList(); private set
     var shelves: List<DuaShelf> = emptyList(); private set
     private var byNumber: Map<String, Dua> = emptyMap()
     private val singles = HashMap<String, Dua>()
@@ -111,36 +108,13 @@ object DuaData {
         }
     }
 
-    /**
-     * Which duas sit under each situation comes from words in the chapter titles, not from a scholar: see HANDOVER.md.
-     * A chapter in two categories (e.g. "When waking up") counts once.
-     */
     private fun build(gs: List<DuaGroup>) {
-        val everything = gs.flatMap { it.items }.distinctBy { it.chapter }
-        fun titled(pattern: String): List<Dua> { val r = Regex(pattern, RegexOption.IGNORE_CASE); return everything.filter { r.containsMatchIn(it.chapter) } }
-        fun g(id: String) = gs.first { it.id == id }
-        situations = listOf(
-            DuaSituation("worried", "Worried", MIcon.SENTIMENT_DISSATISFIED, titled("anxiety|distress|sorrow|grief|hardship|calamit|hopeless"), "anxious anxiety sad sadness grief sorrow stress distress depressed worry"),
-            DuaSituation("afraid", "Afraid", MIcon.SHIELD, titled("\\bfear|afraid|enemy|oppress|tyrant|apprehens"), "fear scared enemy afraid"),
-            DuaSituation("debt", "In debt", MIcon.PAYMENTS, titled("debt"), "loan money debtor"),
-            DuaSituation("unwell", "Unwell", MIcon.HEALING, titled("\\bsick|illness|\\bpain\\b|\\bcure\\b|ruqy|ailment"), "sick ill illness health sickness"),
-            DuaSituation("doubt", "Doubts in faith", MIcon.CLOUD, titled("doubt|whisper|shaytaan|devil"), "faith waswasa shaytan"),
-            DuaSituation("forgive", "Seeking forgiveness", MIcon.FAVORITE, titled("forgiv|repent|istagh|istigh"), "repent tawbah istighfar sin forgive"),
-            DuaSituation("travel", "Travelling", MIcon.FLIGHT, g("travel").items, "journey safar trip"),
-        ).filter { it.items.isNotEmpty() }
         // the home lists the app's own ten categories under one heading, in their order
         shelves = listOf(DuaShelf("Categories", gs.map { DuaEntry(it.name, it.icon, it.items) }))
     }
 
     /** The saved keys as duas, in book order (a saved part sits right after its dua). */
     fun savedIn(keys: Collection<String>): List<Dua> = keys.mapNotNull { byNumber(it) }.sortedBy { it.order }
-
-    /** Situations whose name holds every word typed. */
-    fun searchSituations(q: String): List<DuaSituation> {
-        val words = q.lowercase().split(' ').filter { it.isNotBlank() }
-        if (words.isEmpty()) return emptyList()
-        return situations.filter { s -> words.all { w -> (s.name + " " + s.keys).lowercase().contains(w) } }
-    }
 
     /** Duas whose title, English or category holds every word typed (the first 60). */
     fun search(q: String): List<Dua> {
