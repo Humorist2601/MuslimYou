@@ -48,7 +48,7 @@ fun CountdownMorph(
                     append("${minutesLeft % 60}")
                     withStyle(small) { append(" m") }
                 },
-                mix(72f, 16f, e).roundToInt(), 800, color, shadow = onSky, wide = true,
+                mix(72f, 16f, e).roundToInt(), 800, color.copy(alpha = color.alpha * mix(0.8f, 1f, e)), shadow = onSky, wide = true, // a little see-through over the sky, solid in the header
             )
             // only shown for Makruh time; "Now Isha" and the like are already marked in the prayer card
             if (chip != null) Txt(
