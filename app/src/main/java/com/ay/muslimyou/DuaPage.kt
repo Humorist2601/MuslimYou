@@ -252,14 +252,14 @@ private fun heroPick(): HeroPick {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
-    val onPri = Color(p.onPri)
+    val onPri = Color(p.onCont)
     val title = pick.title
     val group = pick
     val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
     Box(
         with(press) { Modifier.padding(horizontal = 16.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
             .clip(RoundedCornerShape(press.corner))
-            .background(Color(p.pri))
+            .background(p.heroBrush())
             .clickable(interactionSource = press.interaction, indication = null, onClick = onOpen),
     ) {
         Column(Modifier.padding(24.dp)) {
@@ -276,7 +276,7 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
                         .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(Color(p.pri)) }
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(Color(p.cont)) }
                 }
             }
         }
