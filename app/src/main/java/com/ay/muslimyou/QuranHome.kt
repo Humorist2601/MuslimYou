@@ -430,7 +430,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "paramap") { Reveal(showHome) { ParaMap(p, on, info.second, onOpen) } }
                 item(key = "suggest") {
                     Reveal(showHome && suggestions.isNotEmpty()) {
-                        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        val rowState1 = androidx.compose.foundation.lazy.rememberLazyListState()
+                        LazyRow(Modifier.rowFades(rowState1, bg), state = rowState1, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(suggestions) { sg ->
                                 Row(
                                     Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.cont))
@@ -454,7 +455,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                     Reveal(showHome && recents.isNotEmpty()) {
                         Column {
                             Txt("Recent", 14, 600, mut, Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
-                            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val rowState2 = androidx.compose.foundation.lazy.rememberLazyListState()
+                            LazyRow(Modifier.rowFades(rowState2, bg), state = rowState2, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(recents) { pg -> PageChip(pg, on, onOpen) }
                                 // the last tile of the row, at its far end
                                 item {
@@ -472,7 +474,8 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                     Reveal(showHome && (if (verseMode) ayahMarks.isNotEmpty() else bookmarks.isNotEmpty())) {
                         Column {
                             Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
-                            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val rowState3 = androidx.compose.foundation.lazy.rememberLazyListState()
+                            LazyRow(Modifier.rowFades(rowState3, bg), state = rowState3, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (verseMode) items(ayahMarks) { (sr, ay) ->
                                     Column(
                                         Modifier.clip(RoundedCornerShape(16.dp)).background(on.copy(alpha = 0.08f))

@@ -214,9 +214,9 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
     val scroll = androidx.compose.foundation.rememberScrollState()
     val showU = showUrdu && urdu != null
     val showE = showEnglish && english != null
-    // as in the dua reader: the title sits on the page, then a separate card for each thing to read, and the tafseer last
+    // as in the dua reader: the title sits on the page, then one card for the verse and its translations, and the tafseer last
     Column(
-        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).scrollTopFade(scroll, Color(p.bg)).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Txt("${QuranData.surahs[s].en} ${s + 1}:${a + 1}", 20, 700, on, Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 2.dp))
@@ -241,22 +241,23 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
             }
         }
         val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp)
+        // one card, as in the dua reader: the Arabic, a thin line, then each translation, and the actions at the foot
         Column(card) {
             Text(
                 arabic, Modifier.fillMaxWidth().padding(bottom = 4.dp),
                 style = TextStyle(color = on, fontSize = arSize.sp, lineHeight = (arSize * 1.9f).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
             )
-            if (!showU && !showE) actions()
-        }
-        if (showU) Column(card) {
-            Text(
-                urdu!!, Modifier.fillMaxWidth(),
-                style = TextStyle(color = on, fontSize = 20.sp, lineHeight = 40.sp, fontFamily = UrduNastaliq, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
-            )
-            if (!showE) actions()
-        }
-        if (showE) Column(card) {
-            Text(english!!, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 16.sp, lineHeight = 24.sp, fontFamily = Sans))
+            if (showU) {
+                Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+                Text(
+                    urdu!!, Modifier.fillMaxWidth(),
+                    style = TextStyle(color = on, fontSize = 20.sp, lineHeight = 40.sp, fontFamily = UrduNastaliq, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+                )
+            }
+            if (showE) {
+                Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+                Text(english!!, style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = 16.sp, lineHeight = 24.sp, fontFamily = Sans))
+            }
             actions()
         }
         Row(

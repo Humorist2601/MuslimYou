@@ -144,7 +144,8 @@ private fun TextAction(p: Pal, text: String, onClick: () -> Unit, color: Color =
 fun ChoiceDialog(p: Pal, icon: MIcon, title: String, hint: String?, options: List<Pair<String, String?>>, selected: Int, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
     DialogShell(p, onDismiss) {
         DialogHeader(p, icon, title, hint)
-        Column(Modifier.padding(top = 16.dp).weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.padding(top = 16.dp).weight(1f, fill = false).scrollFades(scroll, surface(p)).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             options.forEachIndexed { i, (label, sub) -> OptionRow(p, label, sub, i == selected, joined(i, options.size)) { onSelect(i); onDismiss() } }
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) { TextAction(p, "Cancel", onDismiss) }
@@ -156,7 +157,8 @@ fun ChoiceDialog(p: Pal, icon: MIcon, title: String, hint: String?, options: Lis
 fun SheetDialog(p: Pal, icon: MIcon, title: String, hint: String?, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     DialogShell(p, onDismiss) {
         DialogHeader(p, icon, title, hint)
-        Column(Modifier.padding(top = 8.dp).weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+        val scroll = rememberScrollState()
+        Column(Modifier.padding(top = 8.dp).weight(1f, fill = false).scrollFades(scroll, surface(p)).verticalScroll(scroll), content = content)
         Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.End) { TextAction(p, "Done", onDismiss) }
     }
 }
@@ -210,7 +212,8 @@ fun CityDialog(p: Pal, s: Settings, message: String?, locationOff: Boolean, onCh
             )
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            LazyColumn(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            val cityList = androidx.compose.foundation.lazy.rememberLazyListState()
+            LazyColumn(Modifier.fillMaxWidth().listFades(cityList, surface(p)), state = cityList, verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 // keyed, so as you type the cities that stay slide up into place and the others fade in and out, as the Quran page's search does
                 items(rows, key = { when (it) { is CityRow.Head -> "h" + it.text; is CityRow.Locate -> "locate"; is CityRow.Item -> "c" + it.city.name } }) { row ->
                     Box(Modifier.animateItem()) {
@@ -228,7 +231,6 @@ fun CityDialog(p: Pal, s: Settings, message: String?, locationOff: Boolean, onCh
                 }
                 if (rows.isEmpty()) item(key = "none") { Txt("No city matches", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(24.dp), TextAlign.Center) }
             }
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(24.dp).background(edgeFadeBrush(surface(p), solidAtBottom = true)))
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) { TextAction(p, "Cancel", onDismiss) }
     }

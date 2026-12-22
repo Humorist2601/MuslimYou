@@ -74,7 +74,7 @@ internal enum class NamesKind(val title: String, val arabic: String) {
 @Composable
 internal fun NamesTiles(p: Pal, onOpen: (NamesKind) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        NamesKind.values().forEach { k -> NamesTile(p, k, Modifier.weight(1f)) { onOpen(k) } }
+        listOf(NamesKind.PROPHET, NamesKind.ALLAH).forEach { k -> NamesTile(p, k, Modifier.weight(1f)) { onOpen(k) } }
     }
 }
 
@@ -178,18 +178,17 @@ private fun NameCard(p: Pal, kind: NamesKind, e: NameEntry, saved: Boolean, onSa
     val text = "${e.arabic}\n${e.say}: ${e.meaning}" + if (e.source.isNotBlank()) "\n${e.source}" else ""
 
     val scroll = androidx.compose.foundation.rememberScrollState()
-    // as in the dua reader: a separate card for the name in Arabic, and one for what it says
+    // one card, as in the dua reader: the name in Arabic, a thin line, then what it says
     Column(
-        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).scrollTopFade(scroll, Color(p.bg)).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp), contentAlignment = Alignment.Center) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 e.arabic, maxLines = 2,
                 style = TextStyle(color = on, fontSize = 50.sp, lineHeight = 90.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
             )
-        }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
             Txt(e.say, 26, 700, on, align = TextAlign.Center)
             Txt(e.meaning, 20, 500, Color(p.pri), Modifier.padding(top = 6.dp), align = TextAlign.Center)
             if (e.source.isNotBlank()) {

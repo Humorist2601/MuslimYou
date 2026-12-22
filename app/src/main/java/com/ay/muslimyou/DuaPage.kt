@@ -459,7 +459,7 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, narration: B
     val on = Color(p.on); val mut = Color(p.mut)
     val scroll = androidx.compose.foundation.rememberScrollState()
     Column(
-        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).scrollTopFade(scroll, Color(p.bg)).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // the dua's own title sits on its page, so the header (the list's name, "n of N" and the bar) stays still while you swipe

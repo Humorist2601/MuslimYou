@@ -167,7 +167,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                 Box(Modifier.align(Alignment.CenterEnd).fillMaxWidth(frac).height(3.dp).clip(CircleShape).background(Color(p.pri)))
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 150.dp)) {
+                LazyColumn(Modifier.fillMaxSize().listTopFade(listState, bg), state = listState, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 150.dp)) {
                     item(key = "switch") {
                         SlideSwitch(p, listOf("English", "Urdu"), lang) { lang = it; prefs.edit().putInt("tafsirLang2", it).apply() }
                     }

@@ -402,7 +402,7 @@ private fun HadithPageCard(p: Pal, c: HCollection, section: String, item: HItem?
     val scroll = androidx.compose.foundation.rememberScrollState()
     // as in the dua reader: the title sits on the page, then a separate card for each thing to read
     Column(
-        Modifier.fillMaxSize().scrollThumb(scroll, on).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
+        Modifier.fillMaxSize().scrollThumb(scroll, on).scrollTopFade(scroll, Color(p.bg)).verticalScroll(scroll).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (item == null) return@Column
@@ -438,17 +438,18 @@ private fun HadithPageCard(p: Pal, c: HCollection, section: String, item: HItem?
             }
         }
         val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 22.dp, vertical = 20.dp)
-        if (lang != 1) Column(card) {
-            Text(
+        // one card, as in the dua reader: the Arabic, a thin line, then the English, and the actions at the foot
+        Column(card) {
+            if (lang != 1) Text(
                 item.ar, Modifier.fillMaxWidth().padding(bottom = 4.dp),
                 style = TextStyle(color = on, fontSize = (22 * grow).sp, lineHeight = (42 * grow).sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Center),
             )
-            if (lang == 0) { Txt(ref, 14, 700, mut, Modifier.padding(top = 10.dp)); actions() }
-        }
-        if (lang != 0) Column(card) {
-            if (!narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = (14 * grow).sp, lineHeight = (21 * grow).sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
-            Text(english, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (16 * grow).sp, lineHeight = (24 * grow).sp, fontFamily = Sans))
-            Txt(ref, 14, 700, mut)
+            if (lang == 2) Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(on.copy(alpha = 0.1f)))
+            if (lang != 0) {
+                if (!narrator.isNullOrBlank()) Text("Narrated by $narrator", Modifier.padding(bottom = 10.dp), style = TextStyle(color = mut, fontSize = (14 * grow).sp, lineHeight = (21 * grow).sp, fontFamily = Sans, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic))
+                Text(english, Modifier.padding(bottom = 10.dp), style = TextStyle(color = on.copy(alpha = 0.92f), fontSize = (16 * grow).sp, lineHeight = (24 * grow).sp, fontFamily = Sans))
+            }
+            Txt(ref, 14, 700, mut, Modifier.padding(top = if (lang == 1) 0.dp else 10.dp))
             actions()
         }
     }

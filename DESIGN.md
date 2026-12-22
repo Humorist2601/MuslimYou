@@ -47,7 +47,7 @@ Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset u
 - Settings rows: icon on a cookie shape (accent, neutral or reminder tint), 16 sp title, 14 sp live line.
 
 ## Readers (Dua, Hadith, Verse by verse, Names)
-- The title sits on the page (20 sp, weight 700), then a separate 28 dp card for each thing to read (22 dp across, 20 dp down, 10 dp between, 16 dp from the screen edge). Save, Copy and Share sit at the foot of the last card. Tafseer is its own card after them.
+- The title sits on the page (20 sp, weight 700), then one 28 dp card for each thing you read (22 dp across, 20 dp down, 10 dp between cards, 16 dp from the screen edge): the Arabic, a thin 10% line, then the translation(s), all in the same card; a dua with several parts has one card per part. Save, Copy and Share sit at the foot of the card. Tafseer is its own card after it.
 - The header holds the list's name (20, 600), "n of N" (12) and a 3 dp progress line. It does not change height while you swipe.
 - The progress line grows opposite to the swipe for "next": Dua (next is a swipe left) fills from the left; Names, Hadith, Verse and Quran (next is a swipe right) fill from the right.
 - A thin scroll thumb shows on the right while a long page scrolls (`Modifier.scrollThumb`).
@@ -57,3 +57,6 @@ Bookmark orange, partial-on orange, makruh red, error red (light and dark) and t
 
 ## Lists (ListRow.kt)
 Every list of things to open uses `ListRow`: a joined card (24 dp ends, 6 dp between rows, 3 dp gap, 7% fill, 16 dp from the screen edge, press squeeze), a 44 dp rounded tile (16 dp corners) with the number or an icon, a title (16, 600, up to two lines) with a line under it (12, 500, muted), what belongs at the end (calligraphy, count, bookmark, or a round cross on saved lists), and a chevron when nothing else sits at the end. The row you are on is tinted and its tile filled. This holds on the home lists and in the jump sheets alike (surahs, Names, hadith sections, duas, saved lists). Search results with a quote show it at 14, up to three lines. Settings has its own joined groups and is not part of this.
+
+## Edge fades (Fades.kt, EdgeFade.kt)
+Every scrolling list fades into the page at an edge that has more to scroll to, with the one S-curve: sheets 18 dp at both ends (`sheetFade`); home lists 28 dp under the header; readers (Dua, Hadith, verse, Names, Tafseer) 28 dp under the header once the page has scrolled, and 170 dp at the bottom under the controls; dialog lists 24 dp top and bottom only while there is more that way; sideways chip and card rows 20 dp at the start and end only while there is more that way. A fade that would sit on top of a list's first or last lines is not drawn while the list is at that end.
