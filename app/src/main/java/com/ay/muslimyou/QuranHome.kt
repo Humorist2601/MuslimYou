@@ -439,7 +439,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.padding(end = if (sg.glyph != null) 12.dp else 0.dp)) {
-                                        Text(sg.label, maxLines = 1, softWrap = false, style = TextStyle(color = p.heroOn().copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFamily = Sans))
+                                        CapLabel(sg.label, Color(p.pri))
                                         Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = p.heroOn(), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
                                     }
                                     if (sg.glyph != null) Text(
@@ -454,7 +454,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "recent") {
                     Reveal(showHome && recents.isNotEmpty()) {
                         Column {
-                            Txt("Recent", 14, 600, mut, Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
+                            CapLabel("Recent", Color(p.pri), Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
                             val rowState2 = androidx.compose.foundation.lazy.rememberLazyListState()
                             LazyRow(Modifier.rowFades(rowState2, bg), state = rowState2, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(recents) { pg -> PageChip(pg, on, onOpen) }
@@ -473,7 +473,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 item(key = "bookmarks") {
                     Reveal(showHome && (if (verseMode) ayahMarks.isNotEmpty() else bookmarks.isNotEmpty())) {
                         Column {
-                            Txt("Bookmarks", 14, 600, mut, Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
+                            CapLabel("Bookmarks", Color(p.pri), Modifier.padding(start = 20.dp, top = 14.dp, bottom = 8.dp))
                             val rowState3 = androidx.compose.foundation.lazy.rememberLazyListState()
                             LazyRow(Modifier.rowFades(rowState3, bg), state = rowState3, contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (verseMode) items(ayahMarks) { (sr, ay) ->
@@ -494,11 +494,11 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                             listOf("Surahs", "Paras").forEachIndexed { i, label ->
                                 val sel = tab == i
-                                val fill by animateColorAsState(if (sel) Color(p.pri) else on.copy(alpha = 0.08f), tween(220), label = "tabFill")
+                                val fill by animateColorAsState(if (sel) p.heroColor() else on.copy(alpha = 0.08f), tween(220), label = "tabFill")
                                 Box(
                                     Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(fill)
                                         .clickable { tab = i }.padding(horizontal = 18.dp, vertical = 9.dp),
-                                ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
+                                ) { Txt(label, 14, 600, if (sel) p.heroOn() else on) }
                             }
                         }
                     }
@@ -594,7 +594,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 92.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
         )
         Column(Modifier.padding(24.dp)) {
-            Txt("Continue reading", 14, 600, onPri.copy(alpha = 0.8f))
+            CapLabel("Continue reading", Color(p.pri))
             Txt(QuranData.surahs[surah].en, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("Page $page · Para $para", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
@@ -627,10 +627,10 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
 /** The thirty paras as a map: done, where you are, still to come. Touch one to open it. */
 @Composable
 private fun ParaMap(p: Pal, on: Color, current: Int, onOpen: (Int) -> Unit) {
-    val pri = Color(p.pri); val onPri = Color(p.onPri)
+    val pri = p.heroColor(); val onPri = p.heroOn()
     Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.06f)).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("The 30 paras", 14, 600, on, Modifier.weight(1f))
+            CapLabel("The 30 paras", Color(p.pri), Modifier.weight(1f))
             Txt("Para $current of 30", 12, 500, on.copy(alpha = 0.65f))
         }
         for (r in 0 until 3) Row(Modifier.fillMaxWidth().padding(top = if (r == 0) 12.dp else 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -661,8 +661,8 @@ internal fun ChipSearch(value: String, onValue: (String) -> Unit, label: String,
     val rise by animateFloatAsState(if (focused || value.isNotEmpty()) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 500f), label = "chipRise")
     val ring by animateColorAsState(if (focused) Color(p.pri) else on.copy(alpha = 0.38f), label = "chipRing")
     val ringW by androidx.compose.animation.core.animateDpAsState(if (focused) 2.5.dp else 1.dp, label = "chipRingW")
-    val chipBg by animateColorAsState(if (focused) Color(p.pri) else on.copy(alpha = 0.16f).compositeOver(Color(p.bg)), label = "chipBg")
-    val chipFg by animateColorAsState(if (focused) Color(p.onPri) else Color(p.mut), label = "chipFg")
+    val chipBg by animateColorAsState(if (focused) p.heroColor() else on.copy(alpha = 0.16f).compositeOver(Color(p.bg)), label = "chipBg")
+    val chipFg by animateColorAsState(if (focused) p.heroOn() else Color(p.mut), label = "chipFg")
     var boxH by remember { mutableIntStateOf(0) }
     var labelH by remember { mutableIntStateOf(0) }
     val shape = CircleShape   // fully rounded, like a pill

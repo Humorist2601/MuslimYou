@@ -73,9 +73,9 @@ internal fun ListRow(
 /** The 44 dp tile at the start of a row, holding a number or an icon. Filled when it is the row you are on. */
 @Composable
 internal fun RowTile(p: Pal, current: Boolean = false, tint: Color? = null, content: @Composable (Color) -> Unit) {
-    val ink = if (current) Color(p.onPri) else tint ?: Color(p.pri)
+    val ink = if (current) p.heroOn() else tint ?: Color(p.pri)
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (current) Color(p.pri) else (tint ?: Color(p.pri)).copy(alpha = 0.14f)),
+        Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (current) p.heroColor() else (tint ?: Color(p.pri)).copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center,
     ) { content(ink) }
 }

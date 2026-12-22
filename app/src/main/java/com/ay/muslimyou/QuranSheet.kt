@@ -250,7 +250,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
 @Composable
 private fun Group(title: String, p: Pal, content: @Composable ColumnScope.() -> Unit) {
     Column {
-        Txt(title, 14, 600, Color(p.mut), Modifier.padding(start = 10.dp, bottom = 8.dp))
+        CapLabel(title, Color(p.pri), Modifier.padding(start = 10.dp, bottom = 8.dp))
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color(p.on).copy(alpha = 0.06f)), content = content)
     }
 }

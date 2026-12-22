@@ -189,7 +189,7 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                 } else {
                     val lc = last?.let { HadithData.byId(it.id) }
                     if (last != null && lc != null) ContinueCard(p, lc, last.index) { open(last) }
-                    Txt("Collections", 14, 600, mut, Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp))
+                    CapLabel("Collections", Color(p.pri), Modifier.padding(start = 20.dp, top = 18.dp, bottom = 8.dp))
                     HadithData.collections.chunked(2).forEach { row ->
                         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             row.forEach { c -> CollectionTile(p, c, Modifier.weight(1f)) { open(HOpen(c.id, -1)) } }
@@ -228,7 +228,7 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
             style = TextStyle(color = androidx.compose.ui.graphics.lerp(p.heroColor(), onPri, 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
         )
         Column(Modifier.padding(24.dp)) {
-            Txt("Continue reading", 14, 600, onPri.copy(alpha = 0.8f))
+            CapLabel("Continue reading", Color(p.pri))
             Txt(c.name, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("${sec.name} · Hadith ${item?.number ?: ""}", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(

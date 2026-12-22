@@ -205,7 +205,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                     }
                     item(key = "names") { NamesTiles(p, onNames) }
                     DuaData.shelves.forEach { shelf ->
-                        item(key = "h-" + shelf.title) { Txt(shelf.title, 14, 600, mut, Modifier.padding(start = 20.dp, top = 18.dp, bottom = 6.dp)) }
+                        item(key = "h-" + shelf.title) { CapLabel(shelf.title, Color(p.pri), Modifier.padding(start = 20.dp, top = 18.dp, bottom = 6.dp)) }
                         itemsIndexed(shelf.entries, key = { _, e -> shelf.title + e.name }) { i, e ->
                             DuaRow(p, e.icon, e.name, "${e.items.size}", i == 0, i == shelf.entries.lastIndex) { onOpen(e.items, e.name, -1) }
                         }
@@ -263,7 +263,7 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
             .clickable(interactionSource = press.interaction, indication = null, onClick = onOpen),
     ) {
         Column(Modifier.padding(24.dp)) {
-            Txt("For this time of day", 14, 600, onPri.copy(alpha = 0.8f))
+            CapLabel("For this time of day", Color(p.pri))
             Txt(title, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("${group.items.sumOf { it.parts.size }} duas, from the Hisnul Muslim", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {

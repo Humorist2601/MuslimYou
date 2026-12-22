@@ -63,3 +63,7 @@ Every scrolling list fades into the page at an edge that has more to scroll to, 
 
 ## Hero and nav colours
 Hero cards (Quran, Dua, Hadith) and the nav bar pill use a soft tone in the accent's own hue (`heroColor()`/`heroOn()`), as Brief You does; the hero adds a diagonal gradient (`heroBrush()`): toward the page (35%) at night, toward the primary (22%) by day.
+Selected chips and the current para/row tile use the same soft tone as the hero card, so a page has one accent level.
+
+## Labels
+Small labels over cards and sections use `CapLabel` (12 sp ExtraBold, 0.12 em, capitals, accent), as Brief You does. Titles, names, buttons and tabs stay in normal case.

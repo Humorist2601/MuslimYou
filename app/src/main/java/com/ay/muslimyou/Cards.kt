@@ -91,7 +91,7 @@ fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("Verse of the day", 16, 700, on, Modifier.weight(1f))
+            CapLabel("Verse of the day", on, Modifier.weight(1f))
             val context = LocalContext.current
             ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.surah}:${v.ayah}") {
                 ShareCard.share(
@@ -123,7 +123,7 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt("Hadith of the day", 16, 700, Color(p.pri), Modifier.weight(1f))
+            CapLabel("Hadith of the day", Color(p.pri), Modifier.weight(1f))
             val context = LocalContext.current
             ShareButton(Color(p.pri), "${h.arabic}\n\n${h.english}\n\n${h.source}") {
                 ShareCard.share(context, h.arabic, listOf(ShareCard.Part(h.english, false)), h.source, null)

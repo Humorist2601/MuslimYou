@@ -306,7 +306,7 @@ private fun JoinedGroup(p: Pal, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Section(title: String, p: Pal) = Txt(title, 14, 600, Color(p.mut), Modifier.padding(start = 24.dp, top = 22.dp, bottom = 8.dp))
+private fun Section(title: String, p: Pal) = CapLabel(title, Color(p.pri), Modifier.padding(start = 24.dp, top = 22.dp, bottom = 8.dp))
 
 /** The icon on a cookie shape, tinted by the section: tone 0 the accent, 1 neutral, 2 the reminder tint. */
 @Composable
@@ -423,7 +423,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     }
     Section("App", p)
     JoinedGroup(p) {
-        SRow(p, MIcon.WB_TWILIGHT, 0, 1, "Colours and sky", "${if (s.followSky) "Follow the sky" else "Phone light or dark"} · ${listOf("full animation", "battery saver", "still")[Prefs.int("settings", "sky", 0).coerceIn(0, 2)]}", { go("colours") }) { Chevron(p) }
+        SRow(p, MIcon.WB_TWILIGHT, 0, 1, "Colours and sky", "${listOf("Follow the sky", "Phone light or dark", "Always light", "Always dark")[s.colours.coerceIn(0, 3)]} · ${listOf("full animation", "battery saver", "still")[Prefs.int("settings", "sky", 0).coerceIn(0, 2)]}", { go("colours") }) { Chevron(p) }
         val hap = pref("settings", "haptics", true)
         SRow(p, MIcon.TUNE, 1, 1, "Haptics", "The tick on long press and in the readers", { Prefs.setBool("settings", "haptics", !hap) }) { AppSwitch(p, hap) }
         val keepOn = pref("quran", "keepon", false) || pref("hadith", "keepon", false) || pref("dua", "keepon", false)
@@ -773,7 +773,7 @@ private fun ReminderList(p: Pal) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 3.dp).fillMaxWidth().clip(outer).background(Color(p.card)).padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 8.dp)) {
             Row(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(18.dp)) { drawMIcon(g.icon, Color(p.pri)) }
-                Txt(g.title, 14, 600, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
+                CapLabel(g.title, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
                 Txt("$notify of $n notify", 14, 600, Color(p.mut))
             }
             items.forEachIndexed { i, r ->
@@ -903,7 +903,7 @@ private fun DuaSettings(p: Pal) {
 private fun ColourSettings(p: Pal, s: Settings, onChange: (Settings) -> Unit) {
     var dialog by remember { mutableStateOf(false) }
     JoinedGroup(p) {
-        SChoice(p, MIcon.WB_TWILIGHT, 0, 1, "Colours", "Follow the sky, or the phone's light and dark", listOf("Follow the sky", "Phone"), if (s.followSky) 0 else 1) { onChange(s.copy(followSky = it == 0)) }
+        SChoice(p, MIcon.WB_TWILIGHT, 0, 1, "Colours", "Follow the sky, the phone, or always light or dark", listOf("Sky", "Phone", "Light", "Dark"), s.colours.coerceIn(0, 3)) { onChange(s.copy(colours = it)) }
         SRow(p, MIcon.CLOUD, 1, 1, "Sky animation", listOf("Full", "Battery saver", "Still")[Prefs.int("settings", "sky", 0).coerceIn(0, 2)], { dialog = true }) { Chevron(p) }
     }
     if (dialog) ChoiceDialog(

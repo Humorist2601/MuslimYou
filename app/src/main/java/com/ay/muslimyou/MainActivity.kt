@@ -124,7 +124,7 @@ class MainActivity : ComponentActivity() {
             }
             val nowZ = remember(minuteTick) { java.time.ZonedDateTime.now() }
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
-            val pal = palAt(skyMin, if (settings.followSky) null else dark)
+            val pal = palAt(skyMin, settings.forcedDark(dark))
             // Namaz, Quran and Hadith sit side by side on one rail; the bar's pill follows the swipe
             val pager = androidx.compose.foundation.pager.rememberPagerState { BAR_TABS.size }
             val scope = androidx.compose.runtime.rememberCoroutineScope()

@@ -94,7 +94,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     val friday = FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY
     // Colours follow the time of day; with "phone's light or dark" they keep the phone's mode but still change with the day.
     val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)
-    val p = palAt(skyMin, if (s.followSky) null else phoneIsDark)
+    val p = palAt(skyMin, s.forcedDark(phoneIsDark))
     // Sky test: a day can play by itself, a few seconds long.
     LaunchedEffect(SkyTest.on, SkyTest.playing, SkyTest.daySeconds) {
         if (SkyTest.on && SkyTest.playing) {

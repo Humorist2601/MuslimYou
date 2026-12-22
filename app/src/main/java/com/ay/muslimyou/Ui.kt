@@ -33,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 @Composable
@@ -126,3 +127,11 @@ fun AppSwitch(p: Pal, checked: Boolean) {
 
 /** A number in Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩): the one place every ayah and surah number is turned into Arabic. */
 fun arabicNumber(n: Int): String = n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
+
+/** A small label over a card or a section: tracked capitals in the accent colour, as in Brief You. */
+@Composable
+fun CapLabel(text: String, color: Color, modifier: Modifier = Modifier) = Text(
+    text.uppercase(),
+    modifier,
+    style = TextStyle(color = color, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, fontFamily = Sans, letterSpacing = 0.12.em),
+)

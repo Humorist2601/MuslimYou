@@ -13,7 +13,8 @@ data class Settings(
     val beforeDhuhr: Int = 10,
     val beforeSunset: Int = 20,
     val hijriShift: Int = 0,
-    val followSky: Boolean = true,
+    /** The colours: 0 follow the sky, 1 the phone's light or dark, 2 always light, 3 always dark. */
+    val colours: Int = 0,
     /** Minutes added to each prayer's time (Fajr, Dhuhr, Asr, Maghrib, Isha); the mosque's own time can differ a little from the calculation. */
     val fajrAdj: Int = 0,
     val dhuhrAdj: Int = 0,
@@ -23,6 +24,9 @@ data class Settings(
     /** Where the sun does not go far enough below the horizon: 0 off, 1 middle of the night, 2 one seventh of the night, 3 by the angle. */
     val highLat: Int = 3,
 )
+
+/** The dark or light the palette is drawn in: null follows the sky; otherwise the phone's, always light or always dark. */
+fun Settings.forcedDark(phoneIsDark: Boolean): Boolean? = when (colours) { 0 -> null; 1 -> phoneIsDark; 2 -> false; else -> true }
 
 object SettingsStore {
     private fun prefs(c: Context) = c.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -40,7 +44,7 @@ object SettingsStore {
             beforeDhuhr = p.getInt("beforeDhuhr", d.beforeDhuhr),
             beforeSunset = p.getInt("beforeSunset", d.beforeSunset),
             hijriShift = p.getInt("hijriShift", d.hijriShift),
-            followSky = p.getBoolean("followSky", d.followSky),
+            colours = if (p.contains("colours")) p.getInt("colours", 0).coerceIn(0, 3) else if (p.getBoolean("followSky", true)) 0 else 1,
             fajrAdj = p.getInt("fajrAdj", 0), dhuhrAdj = p.getInt("dhuhrAdj", 0), asrAdj = p.getInt("asrAdj", 0),
             maghribAdj = p.getInt("maghribAdj", 0), ishaAdj = p.getInt("ishaAdj", 0), highLat = p.getInt("highLat", d.highLat),
         )
@@ -51,7 +55,7 @@ object SettingsStore {
             .putString("place", s.placeName).putFloat("lat", s.lat.toFloat()).putFloat("lng", s.lng.toFloat())
             .putString("method", s.method.name).putBoolean("hanafi", s.hanafi)
             .putInt("afterSunrise", s.afterSunrise).putInt("beforeDhuhr", s.beforeDhuhr).putInt("beforeSunset", s.beforeSunset)
-            .putInt("hijriShift", s.hijriShift).putBoolean("followSky", s.followSky)
+            .putInt("hijriShift", s.hijriShift).putInt("colours", s.colours)
             .putInt("fajrAdj", s.fajrAdj).putInt("dhuhrAdj", s.dhuhrAdj).putInt("asrAdj", s.asrAdj)
             .putInt("maghribAdj", s.maghribAdj).putInt("ishaAdj", s.ishaAdj).putInt("highLat", s.highLat)
             .apply()

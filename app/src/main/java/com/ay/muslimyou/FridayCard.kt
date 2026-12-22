@@ -86,7 +86,7 @@ internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shap
         // in a joined group only the first card has the turning pattern, so the group has one design at its top right
         if (pattern) SlowPattern(false, accent.copy(alpha = 0.22f), Modifier.matchParentSize(), top = true)
         Column(Modifier.fillMaxWidth().padding(vertical = 14.dp)) {
-            Txt(label, 12, 500, accent, Modifier.padding(horizontal = 20.dp))
+            CapLabel(label, accent, Modifier.padding(horizontal = 20.dp))
             Box(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 // invisible copies of every page, stacked, make the box as tall as the tallest page; the pager fills that
                 reminders.forEach { r -> ReminderPage(p, r, false, Modifier.heightIn(min = 70.dp).graphicsLayer { alpha = 0f }.clearAndSetSemantics { }) }
