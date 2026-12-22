@@ -434,17 +434,17 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                         LazyRow(Modifier.rowFades(rowState1, bg), state = rowState1, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(suggestions) { sg ->
                                 Row(
-                                    Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.cont))
+                                    Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(p.heroColor())
                                         .clickable { onOpenAyah(sg.ayah) }.padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.padding(end = if (sg.glyph != null) 12.dp else 0.dp)) {
-                                        Text(sg.label, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.onCont).copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFamily = Sans))
-                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.onCont), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
+                                        Text(sg.label, maxLines = 1, softWrap = false, style = TextStyle(color = p.heroOn().copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Medium, fontFamily = Sans))
+                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = p.heroOn(), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
                                     }
                                     if (sg.glyph != null) Text(
                                         String(intArrayOf(sg.glyph, 0xE903), 0, 2),
-                                        style = TextStyle(color = Color(p.onCont), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
+                                        style = TextStyle(color = p.heroOn(), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
                                     )
                                 }
                             }
