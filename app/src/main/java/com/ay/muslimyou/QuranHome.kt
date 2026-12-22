@@ -569,7 +569,7 @@ private fun PageChip(page: Int, on: Color, onOpen: (Int) -> Unit) {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> Unit) {
-    val onPri = Color(p.onCont)
+    val onPri = p.heroOn()
     val preview = remember(page) {
         (QuranData.lines(page).firstOrNull { it is QWords } as? QWords)?.words?.joinToString(" ") { it.text } ?: ""
     }
@@ -613,7 +613,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) {
-                        val c = Color(p.cont)
+                        val c = p.heroColor()
                         drawLine(c, Offset(size.width * 0.34f, size.height * 0.2f), Offset(size.width * 0.66f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.66f, size.height * 0.5f), Offset(size.width * 0.34f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
                     }

@@ -212,20 +212,20 @@ private fun HadithRow(p: Pal, title: String, sub: String, first: Boolean = true,
 @Composable
 private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit) {
     val context = LocalContext.current
-    val onPri = Color(p.onPri)
+    val onPri = p.heroOn()
     val item by produceState<HItem?>(null, c, index) { value = withContext(Dispatchers.IO) { HadithData.get(context, c, index) } }
     val sec = c.secs[HadithData.secOf(c, index)]
     val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
     Box(
         with(press) { Modifier.padding(horizontal = 16.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
-            .clip(RoundedCornerShape(press.corner)).background(Color(p.pri))
+            .clip(RoundedCornerShape(press.corner)).background(p.heroBrush())
             .clickable(interactionSource = press.interaction, indication = null, onClick = onClick),
     ) {
         // the book's own Arabic name, large and faint, as the card's watermark (as the Quran card has the surah's calligraphy)
         Text(
             ARABIC_NAMES[c.id] ?: "", Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 62.dp), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
             // the card colour mixed with the text colour, not the text colour at 13% alpha: the font's strokes overlap, and see-through they show as dark seams
-            style = TextStyle(color = androidx.compose.ui.graphics.lerp(Color(p.pri), onPri, 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+            style = TextStyle(color = androidx.compose.ui.graphics.lerp(p.heroColor(), onPri, 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
         )
         Column(Modifier.padding(24.dp)) {
             Txt("Continue reading", 14, 600, onPri.copy(alpha = 0.8f))
@@ -244,7 +244,7 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
                         .clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(Color(p.pri)) }
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroColor()) }
                 }
             }
             Txt("${index + 1} of ${"%,d".format(c.count)} hadith", 12, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))

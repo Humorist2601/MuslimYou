@@ -227,7 +227,7 @@ fun PillBar(p: Pal, items: List<BarItem>, chosen: Int, pagerState: PagerState?, 
                     val cy = size.height / 2f
                     val pill = Path().apply { addRoundRect(RoundRect(cx - hw, cy - hh, cx + hw, cy + hh, CornerRadius(minOf(hw, hh)))) }
                     clipPath(pill) {
-                        drawRect(Color(p.cont))
+                        drawRect(p.heroColor())
                         this@drawWithContent.drawContent()
                     }
                 }
@@ -283,7 +283,7 @@ private fun BarButton(
     val pressed by interaction.collectIsPressedAsState()
     val pressScale by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.6f, stiffness = 800f), label = "tab press")
     // the bar's own colours, or the pill's in the copy that shows inside the pill
-    val content = if (onPill) Color(p.onCont) else Color(p.mut)
+    val content = if (onPill) p.heroOn() else Color(p.mut)
     Row(
         modifier = modifier
             .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
