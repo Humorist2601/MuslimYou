@@ -278,9 +278,9 @@ private fun TafsirSheet(
                                 items((0 until n).toList()) { i ->
                                     val here = (i + 1) in range
                                     Box(
-                                        Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) Color(p.pri) else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
+                                        Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) p.heroColor() else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
                                         contentAlignment = Alignment.Center,
-                                    ) { Txt("${i + 1}", 16, 600, if (here) Color(p.onPri) else on) }
+                                    ) { Txt("${i + 1}", 16, 600, if (here) p.heroOn() else on) }
                                 }
                             }
                         }

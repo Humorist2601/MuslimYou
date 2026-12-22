@@ -67,3 +67,6 @@ Selected chips and the current para/row tile use the same soft tone as the hero 
 
 ## Labels
 Small labels over cards and sections use `CapLabel` (12 sp ExtraBold, 0.12 em, capitals, accent), as Brief You does. Titles, names, buttons and tabs stay in normal case.
+
+## One fill tone
+Solid fills use `heroColor()`/`heroOn()`. `pri` is only for text, icons, rings, dots and progress bars. This replaces the earlier strong-accent selected states.

@@ -189,7 +189,7 @@ private fun CalendarBody(
     p: Pal, shift: Int, ym: Pair<Int, Int>, today: Pair<Int, Int>, todayD: Int, sel: Int, t: Float, changed: Boolean,
     onSelect: (Int) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onToday: () -> Unit,
 ) {
-    val on = Color(p.on); val mut = Color(p.mut); val pri = Color(p.pri); val onPri = Color(p.onPri)
+    val on = Color(p.on); val mut = Color(p.mut); val pri = Color(p.pri); val onPri = p.heroOn(); val fill = p.heroColor()
     fun civil(y: Int, m: Int, day: Int): LocalDate = LocalDate.from(HijrahDate.of(y, m, day)).minusDays(shift.toLong())
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -231,7 +231,7 @@ private fun CalendarBody(
                                 Modifier.weight(1f).height(46.dp).padding(1.dp)
                                     .graphicsLayer { val k = pop.value; scaleX = 0.5f + 0.5f * k; scaleY = scaleX; alpha = k.coerceIn(0f, 1f) }
                                     .clip(RoundedCornerShape(16.dp))
-                                    .background(when { isToday -> pri; white -> pri.copy(alpha = 0.2f); c == 5 -> pri.copy(alpha = 0.08f); else -> Color.Transparent })
+                                    .background(when { isToday -> fill; white -> pri.copy(alpha = 0.2f); c == 5 -> pri.copy(alpha = 0.08f); else -> Color.Transparent })
                                     .then(if (day == sel && !isToday) Modifier.border(1.5.dp, pri, RoundedCornerShape(16.dp)) else Modifier)
                                     .pressClick(0.96f) { onSelect(day) },
                                 contentAlignment = Alignment.Center,
@@ -269,7 +269,7 @@ private fun CalendarBody(
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt("Today", 14, 700, onPri, Modifier.clip(CircleShape).background(pri).clickable(onClick = onToday).padding(horizontal = 20.dp, vertical = 9.dp))
+            Txt("Today", 14, 700, onPri, Modifier.clip(CircleShape).background(fill).clickable(onClick = onToday).padding(horizontal = 20.dp, vertical = 9.dp))
             Txt(
                 "Hijri date shift: ${if (shift > 0) "+" else ""}$shift ${if (abs(shift) == 1) "day" else "days"}", 11, 400, mut,
                 Modifier.weight(1f), TextAlign.End,

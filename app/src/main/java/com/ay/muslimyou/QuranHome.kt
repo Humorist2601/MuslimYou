@@ -609,11 +609,11 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp)
                         .graphicsLayer { rotationZ = press.turn }
-                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
+                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) {
-                        val c = p.heroColor()
+                        val c = p.heroOn()
                         drawLine(c, Offset(size.width * 0.34f, size.height * 0.2f), Offset(size.width * 0.66f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.66f, size.height * 0.5f), Offset(size.width * 0.34f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
                     }

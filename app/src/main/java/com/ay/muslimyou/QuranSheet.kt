@@ -150,16 +150,16 @@ private fun ParasTab(p: Pal, page: Int, onGo: (Int) -> Unit) {
             val cur = i + 1 == here
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
             Column(
-                Modifier.clip(RoundedCornerShape(24.dp)).background(if (cur) Color(p.pri) else on.copy(alpha = 0.07f))
+                Modifier.clip(RoundedCornerShape(24.dp)).background(if (cur) p.heroColor() else on.copy(alpha = 0.07f))
                     .clickable { onGo(para.page) }.padding(16.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Txt("Para ${i + 1}", 14, 700, if (cur) Color(p.onPri) else mut, Modifier.weight(1f))
-                    Txt("page ${para.page}", 12, 500, if (cur) Color(p.onPri).copy(alpha = 0.8f) else mut)
+                    Txt("Para ${i + 1}", 14, 700, if (cur) p.heroOn() else mut, Modifier.weight(1f))
+                    Txt("page ${para.page}", 12, 500, if (cur) p.heroOn().copy(alpha = 0.8f) else mut)
                 }
                 Text(
                     para.name, Modifier.fillMaxWidth().padding(top = 8.dp), maxLines = 1,
-                    style = TextStyle(color = if (cur) Color(p.onPri) else on, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.End),
+                    style = TextStyle(color = if (cur) p.heroOn() else on, fontSize = 22.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.End),
                 )
             }
             }
@@ -224,10 +224,10 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
                 listOf("Small", "Medium", "Large").forEachIndexed { i, label ->
                     val sel = o.trans == i
                     Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (sel) Color(p.pri) else Color.Transparent)
+                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (sel) p.heroColor() else Color.Transparent)
                             .clickable { onOpts(o.copy(trans = i)) }.padding(vertical = 10.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Txt(label, 14, 600, if (sel) Color(p.onPri) else on) }
+                    ) { Txt(label, 14, 600, if (sel) p.heroOn() else on) }
                 }
             }
         }
@@ -272,10 +272,10 @@ private fun DrawScope.drawBookmark(c: Color, filled: Boolean) = drawMIcon(MIcon.
 @Composable
 private fun ActionTile(label: String, active: Boolean, p: Pal, modifier: Modifier, onClick: () -> Unit, onHold: (() -> Unit)? = null, icon: DrawScope.(Color) -> Unit) {
     val on = Color(p.on)
-    val fg = if (active) Color(p.onPri) else on
+    val fg = if (active) p.heroOn() else on
     val haptic = LocalHapticFeedback.current
     Column(
-        modifier.clip(RoundedCornerShape(24.dp)).background(if (active) Color(p.pri) else on.copy(alpha = 0.07f))
+        modifier.clip(RoundedCornerShape(24.dp)).background(if (active) p.heroColor() else on.copy(alpha = 0.07f))
             .pointerInput(onHold != null) {
                 detectTapGestures(
                     onTap = { onClick() },

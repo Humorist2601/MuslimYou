@@ -273,10 +273,10 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
                 )
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp).graphicsLayer { rotationZ = press.turn }
-                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
+                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroColor()) }
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroOn()) }
                 }
             }
         }
@@ -412,10 +412,10 @@ private fun DuaReader(p: Pal, list: List<Dua>, title: String, start: Int, onSwit
 internal fun DuaRound(p: Pal, icon: MIcon?, label: String, enabled: Boolean, primary: Boolean, flip: Boolean = false, onClick: () -> Unit) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
-    val fg = if (primary) Color(p.onPri) else on
+    val fg = if (primary) p.heroOn() else on
     Box(
         Modifier.size(52.dp).graphicsLayer { alpha = if (enabled) 1f else 0.35f }.clip(CircleShape)
-            .background(if (primary) Color(p.pri) else on.copy(alpha = 0.1f))
+            .background(if (primary) p.heroColor() else on.copy(alpha = 0.1f))
             .semantics { contentDescription = label }.pressClick(0.9f, enabled) { if (icon != null) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },
         contentAlignment = Alignment.Center,
     ) {
@@ -523,9 +523,9 @@ private fun DuaCard(p: Pal, d: Dua, translit: Boolean, arSize: Int, narration: B
 internal fun DuaAction(p: Pal, label: String, active: Boolean, icon: DrawScope.(Color) -> Unit, onClick: () -> Unit, onHold: (() -> Unit)? = null) {
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
-    val fg = if (active) Color(p.onPri) else on
+    val fg = if (active) p.heroOn() else on
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(if (active) Color(p.pri) else on.copy(alpha = 0.09f))
+        Modifier.clip(RoundedCornerShape(50)).background(if (active) p.heroColor() else on.copy(alpha = 0.09f))
             .pointerInput(onHold != null) {
                 detectTapGestures(
                     onTap = { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() },

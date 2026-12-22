@@ -97,8 +97,8 @@ private fun NamesTile(p: Pal, kind: NamesKind, modifier: Modifier, onClick: () -
         Txt(kind.short, 14, 700, on, Modifier.padding(top = 12.dp))
         Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt("${kind.list.size} names", 12, 500, Color(p.mut), Modifier.weight(1f))
-            Box(Modifier.size(28.dp).clip(CircleShape).background(Color(p.pri)), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(16.dp)) { drawChevronRight(Color(p.onPri)) }
+            Box(Modifier.size(28.dp).clip(CircleShape).background(p.heroColor()), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(16.dp)) { drawChevronRight(p.heroOn()) }
             }
         }
     }

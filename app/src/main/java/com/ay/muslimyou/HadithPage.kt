@@ -241,10 +241,10 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
                 }
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp).graphicsLayer { rotationZ = press.turn }
-                        .clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()).background(onPri),
+                        .clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()).background(onPri.copy(alpha = 0.16f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroColor()) }
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroOn()) }
                 }
             }
             Txt("${index + 1} of ${"%,d".format(c.count)} hadith", 12, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
@@ -269,8 +269,8 @@ private fun CollectionTile(p: Pal, c: HCollection, modifier: Modifier, onClick: 
         Text(c.name, Modifier.padding(top = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(color = on, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
         Row(Modifier.fillMaxWidth().padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt("%,d hadith".format(c.count), 12, 500, Color(p.mut), Modifier.weight(1f))
-            Box(Modifier.size(28.dp).clip(CircleShape).background(Color(p.pri)), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(16.dp)) { drawChevronRight(Color(p.onPri)) }
+            Box(Modifier.size(28.dp).clip(CircleShape).background(p.heroColor()), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(16.dp)) { drawChevronRight(p.heroOn()) }
             }
         }
     }
@@ -500,8 +500,8 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                                 )
                             }
                             if (bad) Txt("${c.name} has no hadith $num", 14, 500, mut, Modifier.padding(top = 10.dp))
-                            Box(Modifier.padding(top = 16.dp).clip(RoundedCornerShape(50)).background(Color(p.pri)).clickable { go() }.padding(horizontal = 26.dp, vertical = 13.dp)) {
-                                Txt("Go", 16, 700, Color(p.onPri))
+                            Box(Modifier.padding(top = 16.dp).clip(RoundedCornerShape(50)).background(p.heroColor()).clickable { go() }.padding(horizontal = 26.dp, vertical = 13.dp)) {
+                                Txt("Go", 16, 700, p.heroOn())
                             }
                         }
                     }

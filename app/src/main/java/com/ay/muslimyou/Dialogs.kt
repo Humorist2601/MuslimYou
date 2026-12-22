@@ -101,7 +101,7 @@ private fun DialogShell(p: Pal, onDismiss: () -> Unit, tall: Boolean = false, co
 }
 
 @Composable
-private fun DialogHeader(p: Pal, icon: MIcon, title: String, hint: String?, tint: Color = Color(p.pri), onTint: Color = Color(p.onPri)) {
+private fun DialogHeader(p: Pal, icon: MIcon, title: String, hint: String?, tint: Color = p.heroColor(), onTint: Color = p.heroOn()) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(52.dp).clip(MaterialShapes.Cookie9Sided.toShape()).background(tint))
@@ -121,15 +121,15 @@ private fun Tick(color: Color) = Canvas(Modifier.size(20.dp)) {
 
 @Composable
 private fun OptionRow(p: Pal, title: String, sub: String?, selected: Boolean, shape: RoundedCornerShape, onClick: () -> Unit) {
-    val fg = if (selected) Color(p.onPri) else Color(p.on)
+    val fg = if (selected) p.heroOn() else Color(p.on)
     Row(
         Modifier.fillMaxWidth().pressClick(0.98f, tick = true, onClick = onClick).clip(shape)
-            .background(if (selected) Color(p.pri) else Color(p.on).copy(alpha = 0.08f)).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+            .background(if (selected) p.heroColor() else Color(p.on).copy(alpha = 0.08f)).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Txt(title, 16, 600, fg)
-            if (sub != null) Txt(sub, 12, 400, if (selected) Color(p.onPri).copy(alpha = 0.75f) else Color(p.mut), Modifier.padding(top = 1.dp))
+            if (sub != null) Txt(sub, 12, 400, if (selected) p.heroOn().copy(alpha = 0.75f) else Color(p.mut), Modifier.padding(top = 1.dp))
         }
         if (selected) Box(Modifier.padding(start = 10.dp)) { Tick(fg) }
     }

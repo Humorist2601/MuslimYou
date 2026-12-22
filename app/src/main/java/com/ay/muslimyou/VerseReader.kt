@@ -299,9 +299,9 @@ private fun VerseSheet(
                                 items((0 until n).toList()) { i ->
                                     val here = i == current
                                     Box(
-                                        Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) Color(p.pri) else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
+                                        Modifier.height(46.dp).clip(RoundedCornerShape(16.dp)).background(if (here) p.heroColor() else on.copy(alpha = 0.08f)).clickable { onAyah(i) },
                                         contentAlignment = Alignment.Center,
-                                    ) { Txt("${i + 1}", 16, 600, if (here) Color(p.onPri) else on) }
+                                    ) { Txt("${i + 1}", 16, 600, if (here) p.heroOn() else on) }
                                 }
                             }
                         }
@@ -394,10 +394,10 @@ internal fun SlideSwitch(p: Pal, labels: List<String>, selected: Int, modifier: 
     BoxWithConstraints(modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(4.dp)) {
         val w = maxWidth / labels.size
         val x by animateDpAsState(w * selected, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "switch")
-        Box(Modifier.offset(x = x).width(w).height(40.dp).clip(RoundedCornerShape(50)).background(Color(p.pri)))
+        Box(Modifier.offset(x = x).width(w).height(40.dp).clip(RoundedCornerShape(50)).background(p.heroColor()))
         Row(Modifier.fillMaxWidth()) {
             labels.forEachIndexed { i, label ->
-                val c by animateColorAsState(if (i == selected) Color(p.onPri) else on, label = "switchText")
+                val c by animateColorAsState(if (i == selected) p.heroOn() else on, label = "switchText")
                 Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) }, contentAlignment = Alignment.Center) { Txt(label, 14, 600, c) }
             }
         }

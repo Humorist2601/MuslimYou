@@ -156,8 +156,8 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
         mut = mixL(hsl(ht, sn * .8f, .78f), hsl(ht, sn * .8f, .30f)),
         pri = mixL(hsl(hl, sp, .78f), hsl(hl, sp, .38f)),
         onPri = mixL(hsl(hl, sp, .16f), 0xFFFFFFFFL),
-        cont = mixL(hsl(ht, ss, .28f), hsl(ht, ss, .89f)),
-        onCont = mixL(hsl(ht, ss, .90f), hsl(ht, ss, .12f)),
+        cont = mixL(hsl(hl, .4f, .28f), hsl(hl, .45f, .80f)),
+        onCont = mixL(hsl(hl, .4f, .90f), hsl(hl, .4f, .12f)),
         rem = mixL(hsl(hq, .40f, .26f), hsl(hq, .55f, .88f)),
         onRem = mixL(hsl(hq, .65f, .82f), hsl(hq, .70f, .20f)),
     )

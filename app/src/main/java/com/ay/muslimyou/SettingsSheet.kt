@@ -206,10 +206,10 @@ private fun ScreenBody(
 private fun RoundTop(p: Pal, label: String, lit: Boolean = false, onClick: () -> Unit) {
     val on = Color(p.on)
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(if (lit) Color(p.pri) else on.copy(alpha = 0.1f)).semantics { contentDescription = label }.pressClick(0.9f, tick = true, onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(if (lit) p.heroColor() else on.copy(alpha = 0.1f)).semantics { contentDescription = label }.pressClick(0.9f, tick = true, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        val fg = if (lit) Color(p.onPri) else on
+        val fg = if (lit) p.heroOn() else on
         if (label == "Back") Canvas(Modifier.size(18.dp)) { drawChevronLeft(fg) } else Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SEARCH, fg) }
     }
 }
@@ -349,7 +349,7 @@ private fun Chevron(p: Pal) = Canvas(Modifier.size(16.dp)) { drawChevronRight(Co
 
 @Composable
 private fun Pill(p: Pal, text: String) {
-    Txt(text, 14, 600, Color(p.onPri), Modifier.clip(CircleShape).background(Color(p.pri)).padding(horizontal = 18.dp, vertical = 10.dp))
+    Txt(text, 14, 600, p.heroOn(), Modifier.clip(CircleShape).background(p.heroColor()).padding(horizontal = 18.dp, vertical = 10.dp))
 }
 
 @Composable
@@ -581,11 +581,11 @@ private fun RemindersSettings(p: Pal) {
                 fun clock(t: Int) = "${t / 60}:${"%02d".format(t % 60)}"
                 val now = AzaanPreview.playing == 0
                 SRow(p, MIcon.MOSQUE, 3, 2, "Listen to the azaan", if (now) "Playing  ${clock(AzaanPreview.seconds)} of ${clock(AzaanPreview.length)}" else "Plays here, at the media volume", { AzaanPreview.toggle(context, 0) }) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(Color(p.pri)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(p.heroColor()), contentAlignment = Alignment.Center) {
                         Canvas(Modifier.size(20.dp)) {
                             val w = size.width
-                            if (now) drawRoundRect(Color(p.onPri), androidx.compose.ui.geometry.Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
-                            else drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.28f, w * 0.14f); lineTo(w * 0.88f, w * 0.5f); lineTo(w * 0.28f, w * 0.86f); close() }, Color(p.onPri))
+                            if (now) drawRoundRect(p.heroOn(), androidx.compose.ui.geometry.Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
+                            else drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.28f, w * 0.14f); lineTo(w * 0.88f, w * 0.5f); lineTo(w * 0.28f, w * 0.86f); close() }, p.heroOn())
                         }
                     }
                 }
@@ -702,11 +702,11 @@ private val REMINDER_GROUPS = listOf(
 /** A round button for one half of a reminder (the card or the bell): filled is on, one tap turns it on or off. */
 @Composable
 private fun RoundToggle(p: Pal, bell: Boolean, on: Boolean, label: String, onChange: (Boolean) -> Unit) {
-    val ink = if (on) Color(p.onPri) else Color(p.mut)
+    val ink = if (on) p.heroOn() else Color(p.mut)
     Box(
         Modifier.size(44.dp).clip(CircleShape)
-            .background(if (on) Color(p.pri) else Color.Transparent)
-            .border(1.5.dp, if (on) Color(p.pri) else Color(p.mut).copy(alpha = 0.35f), CircleShape)
+            .background(if (on) p.heroColor() else Color.Transparent)
+            .border(1.5.dp, if (on) p.heroColor() else Color(p.mut).copy(alpha = 0.35f), CircleShape)
             .semantics { contentDescription = label + if (on) ", on" else ", off" }
             .pressClick(0.9f, tick = true) { onChange(!on) },
         contentAlignment = Alignment.Center,
