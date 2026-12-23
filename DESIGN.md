@@ -70,5 +70,5 @@ The whole palette is generated in `Phase.kt` (`schemeFor`) with MaterialKolor, T
 - Hero cards, About logo, the Now tile: primary container (`cont`).
 - Selected toggles, switches, main buttons, hero arrow, the Next tile: primary (`pri`).
 - Nav pill, Before sleep and verse cards: secondary container (`sec`).
-- Reminder cards: tertiary container (`rem`).
+- Reminder cards: tertiary container (`rem`), taken from the 2021 spec (the 2025 one glares on a dark page). This is the only role not from the 2025 scheme.
 - The Quran reading page themes keep their own fixed colours.

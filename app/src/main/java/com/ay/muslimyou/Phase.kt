@@ -103,16 +103,16 @@ private fun lum(c: Int) = .2126f * chan(c, 16) + .7152f * chan(c, 8) + .0722f * 
 private val schemes = android.util.LruCache<Int, androidx.compose.material3.ColorScheme>(256)
 
 /** Material 3's colour scheme for one sky colour, made with Google's colour system (Tonal Spot, 2025 spec), as Brief You does. */
-private fun schemeFor(seed: Int, dark: Boolean): androidx.compose.material3.ColorScheme {
+private fun schemeFor(seed: Int, dark: Boolean, older: Boolean = false): androidx.compose.material3.ColorScheme {
     // near-identical seeds share a scheme, so a moving sky does not build one on every frame
     val rgb = seed and 0xFCFCFC
-    val key = rgb or (if (dark) 1 shl 24 else 0)
+    val key = rgb or (if (dark) 1 shl 24 else 0) or (if (older) 1 shl 25 else 0)
     return schemes.get(key) ?: com.materialkolor.dynamicColorScheme(
         seedColor = Color(0xFF000000.toInt() or rgb),
         isDark = dark,
         isAmoled = false,
         style = com.materialkolor.PaletteStyle.TonalSpot,
-        specVersion = com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025,
+        specVersion = if (older) com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2021 else com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025,
     ).also { schemes.put(key, it) }
 }
 
@@ -132,13 +132,16 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
 
     // Material 3 roles from one source colour, the sky at the horizon; light or dark switches cleanly, never a blend of the two
     val dim = (lum(top) + lum(mid) + lum(low)) / 3f
-    val c = schemeFor(low, dark ?: (dim < .475f))
+    val night = dark ?: (dim < .475f)
+    val c = schemeFor(low, night)
+    // reminders take the 2021 tertiary container: the 2025 one is very light on a dark page
+    val r = schemeFor(low, night, older = true)
     fun v(x: Color) = x.toArgb().toLong() and 0xFFFFFFFFL
     return Pal(
         skyTop = top.toLong() and 0xFFFFFFFFL, skyMid = mid.toLong() and 0xFFFFFFFFL, skyLow = low.toLong() and 0xFFFFFFFFL,
         bg = v(c.surface), card = v(c.surfaceContainer), on = v(c.onSurface), mut = v(c.onSurfaceVariant),
         pri = v(c.primary), onPri = v(c.onPrimary), cont = v(c.primaryContainer), onCont = v(c.onPrimaryContainer),
-        rem = v(c.tertiaryContainer), onRem = v(c.onTertiaryContainer),
+        rem = v(r.tertiaryContainer), onRem = v(r.onTertiaryContainer),
         sec = v(c.secondaryContainer), onSec = v(c.onSecondaryContainer),
     )
 }
