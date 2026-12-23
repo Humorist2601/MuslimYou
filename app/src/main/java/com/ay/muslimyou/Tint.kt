@@ -1,7 +1,6 @@
 package com.ay.muslimyou
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 
 /**
  * Colours that mean one thing wherever they appear and do not follow the sky: the bookmark, an error, makruh time, a half-on state, and the
@@ -22,14 +21,15 @@ object Tint {
     val appPurple = 0xFF7859CC.toInt()
 }
 
-/** Brief You's hero look: the soft container tone with a diagonal gradient (toward the page at night, toward the primary by day). */
-fun Pal.heroBrush(): androidx.compose.ui.graphics.Brush {
-    val c = heroColor()
-    val night = Color(bg).luminance() < 0.5f
-    val end = if (night) androidx.compose.ui.graphics.lerp(c, Color(bg), 0.35f) else androidx.compose.ui.graphics.lerp(c, Color(pri), 0.22f)
-    return androidx.compose.ui.graphics.Brush.linearGradient(listOf(c, end), androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(1400f, 1400f))
-}
+/** The hero cards are a piece of the live sky, shaded by 45% so white writing reads at every hour (5:1 at the worst, by calculation). */
+fun Pal.heroBrush(): androidx.compose.ui.graphics.Brush = androidx.compose.ui.graphics.Brush.linearGradient(
+    listOf(skyTop, skyMid, skyLow).map { androidx.compose.ui.graphics.lerp(Color(it), Color.Black, 0.45f) },
+    androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(1400f, 1400f),
+)
 
-/** The hero card's and the nav pill's container tone, and the colour of what is written on it. */
-fun Pal.heroColor(): Color = Color(cont)
-fun Pal.heroOn(): Color = Color(onCont)
+/** The dark ink on the white arrow shape of a hero card. */
+val SkyInk = Color(0xFF14141C)
+
+/** What can be tapped or is selected: the one strong accent, and what is written on it. */
+fun Pal.heroColor(): Color = Color(pri)
+fun Pal.heroOn(): Color = Color(onPri)

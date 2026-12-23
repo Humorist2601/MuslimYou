@@ -313,7 +313,7 @@ private fun Section(title: String, p: Pal) = CapLabel(title, Color(p.pri), Modif
 private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int, prayer: String? = null) {
     val shapes = listOf(MaterialShapes.Cookie4Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst)
     val (container, content) = when (tone) {
-        0 -> Color(p.cont) to Color(p.onCont)
+        0 -> Color(p.pri).copy(alpha = 0.16f) to Color(p.pri)
         2 -> Color(p.rem) to Color(p.onRem)
         else -> Color(p.on).copy(alpha = 0.13f) to Color(p.on)
     }
@@ -738,9 +738,9 @@ private fun ReminderList(p: Pal) {
         listOf("All ${all.size}", "Notifying $notifying", "Cards $cards").forEachIndexed { i, label ->
             val sel = filter == i
             Txt(
-                label, 14, 600, if (sel) Color(p.onCont) else Color(p.on),
-                Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) Color(p.cont) else Color.Transparent)
-                    .border(1.5.dp, if (sel) Color(p.cont) else Color(p.mut).copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                label, 14, 600, if (sel) p.heroOn() else Color(p.on),
+                Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.heroColor() else Color.Transparent)
+                    .border(1.5.dp, if (sel) p.heroColor() else Color(p.mut).copy(alpha = 0.35f), RoundedCornerShape(12.dp))
                     .pressClick(0.95f, tick = true) { filter = i }.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }

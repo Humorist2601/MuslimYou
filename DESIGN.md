@@ -61,12 +61,11 @@ Every list of things to open uses `ListRow`: a joined card (24 dp ends, 6 dp bet
 ## Edge fades (Fades.kt, EdgeFade.kt)
 Every scrolling list fades into the page at an edge that has more to scroll to, with the one S-curve: sheets 18 dp at both ends (`sheetFade`); home lists 28 dp under the header; readers (Dua, Hadith, verse, Names, Tafseer) 28 dp under the header once the page has scrolled, and 170 dp at the bottom under the controls; dialog lists 24 dp top and bottom only while there is more that way; sideways chip and card rows 20 dp at the start and end only while there is more that way. A fade that would sit on top of a list's first or last lines is not drawn while the list is at that end.
 
-## Hero and nav colours
-Hero cards (Quran, Dua, Hadith) and the nav bar pill use a soft tone in the accent's own hue (`heroColor()`/`heroOn()`), as Brief You does; the hero adds a diagonal gradient (`heroBrush()`): toward the page (35%) at night, toward the primary (22%) by day.
-Selected chips and the current para/row tile use the same soft tone as the hero card, so a page has one accent level.
-
 ## Labels
 Small labels over cards and sections use `CapLabel` (12 sp ExtraBold, 0.12 em, capitals, accent), as Brief You does. Titles, names, buttons and tabs stay in normal case.
 
-## One fill tone
-Solid fills use `heroColor()`/`heroOn()`. `pri` is only for text, icons, rings, dots and progress bars. This replaces the earlier strong-accent selected states.
+## Colour roles (by job)
+- Hero cards: the live sky (`heroBrush()`, 45% black shade), white writing, white arrow shape.
+- Tappable or selected (chips, switches, toggles, nav pill, main buttons): the one strong accent (`heroColor()`/`heroOn()`, which is `pri`/`onPri`).
+- Information cards: neutral, with accent labels or icons.
+- Light and dark switch cleanly; never blend the two.

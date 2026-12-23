@@ -145,7 +145,7 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
     val hq = (hl + 60f) % 360f
 
     val dim = (lum(top) + lum(mid) + lum(low)) / 3f
-    val darkW = when (dark) { true -> 1f; false -> 0f; null -> 1f - sstep(.465f, .485f, dim) }
+    val darkW = when (dark) { true -> 1f; false -> 0f; null -> if (dim < .475f) 1f else 0f   // a clean switch: a blend of light and dark made text unreadable }
 
     fun mixL(dk: Long, lt: Long) = mixRgb(dk.toInt(), lt.toInt(), 1f - darkW).toLong() and 0xFFFFFFFFL
     return Pal(
@@ -154,7 +154,7 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
         card = mixL(hsl(ht, sn, .12f), hsl(ht, sn, .93f)),
         on = mixL(hsl(ht, sn * .5f, .90f), hsl(ht, sn * .5f, .10f)),
         mut = mixL(hsl(ht, sn * .8f, .78f), hsl(ht, sn * .8f, .30f)),
-        pri = mixL(hsl(hl, sp, .78f), hsl(hl, sp, .38f)),
+        pri = mixL(hsl(hl, sp, .78f), hsl(hl, sp, .30f)),
         onPri = mixL(hsl(hl, sp, .16f), 0xFFFFFFFFL),
         cont = mixL(hsl(hl, .4f, .28f), hsl(hl, .45f, .80f)),
         onCont = mixL(hsl(hl, .4f, .90f), hsl(hl, .4f, .12f)),

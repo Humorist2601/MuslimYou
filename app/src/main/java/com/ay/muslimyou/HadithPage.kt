@@ -212,7 +212,7 @@ private fun HadithRow(p: Pal, title: String, sub: String, first: Boolean = true,
 @Composable
 private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit) {
     val context = LocalContext.current
-    val onPri = p.heroOn()
+    val onPri = Color.White
     val item by produceState<HItem?>(null, c, index) { value = withContext(Dispatchers.IO) { HadithData.get(context, c, index) } }
     val sec = c.secs[HadithData.secOf(c, index)]
     val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
@@ -225,10 +225,10 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
         Text(
             ARABIC_NAMES[c.id] ?: "", Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 62.dp), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
             // the card colour mixed with the text colour, not the text colour at 13% alpha: the font's strokes overlap, and see-through they show as dark seams
-            style = TextStyle(color = androidx.compose.ui.graphics.lerp(p.heroColor(), onPri, 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+            style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
         )
         Column(Modifier.padding(24.dp)) {
-            CapLabel("Continue reading", Color(p.pri))
+            CapLabel("Continue reading", onPri.copy(alpha = 0.85f))
             Txt(c.name, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("${sec.name} · Hadith ${item?.number ?: ""}", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
@@ -241,10 +241,10 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
                 }
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp).graphicsLayer { rotationZ = press.turn }
-                        .clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()).background(onPri.copy(alpha = 0.16f)),
+                        .clip(androidx.compose.material3.MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroOn()) }
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(SkyInk) }
                 }
             }
             Txt("${index + 1} of ${"%,d".format(c.count)} hadith", 12, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))

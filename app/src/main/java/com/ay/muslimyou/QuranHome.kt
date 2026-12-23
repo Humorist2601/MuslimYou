@@ -69,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
@@ -110,6 +111,18 @@ internal fun pushRecentPage(c: Context, page: Int) {
 
 val QURAN_THEMES = listOf("App", "Light", "Dark", "Sepia", "Sepia dark", "AMOLED")
 
+/** The sky's accent, lightened for a dark reading page or deepened for a light one. */
+private fun accentOn(base: Pal, night: Boolean): Long {
+    val c = Color(base.pri)
+    val light = c.luminance() > 0.25f
+    val out = when {
+        night && !light -> androidx.compose.ui.graphics.lerp(c, Color.White, 0.55f)
+        !night && light -> androidx.compose.ui.graphics.lerp(c, Color.Black, 0.55f)
+        else -> c
+    }
+    return out.toArgb().toLong() and 0xFFFFFFFFL
+}
+
 /** The colour of each swatch in the settings. */
 fun quranSwatch(theme: Int): Long = when (theme) {
     1 -> 0xFFF6F6F2; 2 -> 0xFF121212; 3 -> 0xFFEAD9B5; 4 -> 0xFF241D14; 5 -> 0xFF000000; else -> 0xFF0A2A22
@@ -122,11 +135,11 @@ fun quranSwatch(theme: Int): Long = when (theme) {
  * brown (10.6:1). AMOLED stays true black for the battery; its text is already soft.
  */
 fun quranPal(base: Pal, theme: Int): Pal = when (theme) {
-    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF6F6F2, 0xFFECECE6, 0xFF1C1C1C, 0xFF6A6A63, base.pri, base.onPri, 0xFFE6EEE9, 0xFF16352A)
-    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF121212, 0xFF1E1E1E, 0xFFE0E0E0, 0xFFA0A0A0, base.pri, base.onPri, 0xFF1E3A31, 0xFFCDEFDF)
-    3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, base.pri, base.onPri, 0xFFDCC79B, 0xFF3B2A14)
-    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF241D14, 0xFF2E261B, 0xFFDCCDB0, 0xFFA39578, base.pri, base.onPri, 0xFF3B3022, 0xFFEBDDBF)
-    5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, base.pri, base.onPri, 0xFF14211C, 0xFFCDEFDF)
+    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF6F6F2, 0xFFECECE6, 0xFF1C1C1C, 0xFF6A6A63, accentOn(base, night = false), 0xFFFFFFFFL, 0xFFE6EEE9, 0xFF16352A)
+    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF121212, 0xFF1E1E1E, 0xFFE0E0E0, 0xFFA0A0A0, accentOn(base, night = true), 0xFF14141CL, 0xFF1E3A31, 0xFFCDEFDF)
+    3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, accentOn(base, night = false), 0xFFFFFFFFL, 0xFFDCC79B, 0xFF3B2A14)
+    4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF241D14, 0xFF2E261B, 0xFFDCCDB0, 0xFFA39578, accentOn(base, night = true), 0xFF14141CL, 0xFF3B3022, 0xFFEBDDBF)
+    5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, accentOn(base, night = true), 0xFF14141CL, 0xFF14211C, 0xFFCDEFDF)
     else -> base
 }
 
@@ -434,17 +447,17 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                         LazyRow(Modifier.rowFades(rowState1, bg), state = rowState1, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(suggestions) { sg ->
                                 Row(
-                                    Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(p.heroColor())
+                                    Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.on).copy(alpha = 0.07f))
                                         .clickable { onOpenAyah(sg.ayah) }.padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.padding(end = if (sg.glyph != null) 12.dp else 0.dp)) {
                                         CapLabel(sg.label, Color(p.pri))
-                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = p.heroOn(), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
+                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.on), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
                                     }
                                     if (sg.glyph != null) Text(
                                         String(intArrayOf(sg.glyph, 0xE903), 0, 2),
-                                        style = TextStyle(color = p.heroOn(), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
+                                        style = TextStyle(color = Color(p.on), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
                                     )
                                 }
                             }
@@ -569,7 +582,7 @@ private fun PageChip(page: Int, on: Color, onOpen: (Int) -> Unit) {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> Unit) {
-    val onPri = p.heroOn()
+    val onPri = Color.White
     val preview = remember(page) {
         (QuranData.lines(page).firstOrNull { it is QWords } as? QWords)?.words?.joinToString(" ") { it.text } ?: ""
     }
@@ -594,7 +607,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 92.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
         )
         Column(Modifier.padding(24.dp)) {
-            CapLabel("Continue reading", Color(p.pri))
+            CapLabel("Continue reading", onPri.copy(alpha = 0.85f))
             Txt(QuranData.surahs[surah].en, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("Page $page · Para $para", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
@@ -609,11 +622,11 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp)
                         .graphicsLayer { rotationZ = press.turn }
-                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri.copy(alpha = 0.16f)),
+                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) {
-                        val c = p.heroOn()
+                        val c = SkyInk
                         drawLine(c, Offset(size.width * 0.34f, size.height * 0.2f), Offset(size.width * 0.66f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.66f, size.height * 0.5f), Offset(size.width * 0.34f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
                     }

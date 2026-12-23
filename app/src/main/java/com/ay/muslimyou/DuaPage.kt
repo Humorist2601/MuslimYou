@@ -252,7 +252,7 @@ private fun heroPick(): HeroPick {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
-    val onPri = p.heroOn()
+    val onPri = Color.White
     val title = pick.title
     val group = pick
     val press = rememberPressFeel(rest = 32.dp, held = 16.dp, bumps = 9, squeezeTo = 0.98f)
@@ -263,7 +263,7 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
             .clickable(interactionSource = press.interaction, indication = null, onClick = onOpen),
     ) {
         Column(Modifier.padding(24.dp)) {
-            CapLabel("For this time of day", Color(p.pri))
+            CapLabel("For this time of day", onPri.copy(alpha = 0.85f))
             Txt(title, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("${group.items.sumOf { it.parts.size }} duas, from the Hisnul Muslim", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Row(Modifier.padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -273,10 +273,10 @@ private fun DuaHero(p: Pal, pick: HeroPick, onOpen: () -> Unit) {
                 )
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp).graphicsLayer { rotationZ = press.turn }
-                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri.copy(alpha = 0.16f)),
+                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(p.heroOn()) }
+                    Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) { drawChevronRight(SkyInk) }
                 }
             }
         }

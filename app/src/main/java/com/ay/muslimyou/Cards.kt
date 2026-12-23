@@ -82,16 +82,16 @@ private fun ShareButton(color: Color, text: String, onHold: () -> Unit) {
 /** The verse of the day, on the sky's "container" colour. */
 @Composable
 fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
-    val on = Color(p.onCont)
+    val on = Color(p.on)
     // the hero card's press feel: it squeezes and its corners tighten while held; a press opens the verse
     val press = rememberPressFeel(rest = 28.dp, held = 18.dp, squeezeTo = 0.98f)
-    Box(with(press) { Modifier.squeeze().fillMaxWidth() }.clip(RoundedCornerShape(press.corner)).background(Color(p.cont)).clickable(interactionSource = press.interaction, indication = null) { onOpen() }) {
+    Box(with(press) { Modifier.squeeze().fillMaxWidth() }.clip(RoundedCornerShape(press.corner)).background(Color(p.on).copy(alpha = 0.07f)).clickable(interactionSource = press.interaction, indication = null) { onOpen() }) {
     SlowPattern(false, on.copy(alpha = 0.2f), Modifier.matchParentSize())
     Column(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CapLabel("Verse of the day", on, Modifier.weight(1f))
+            CapLabel("Verse of the day", Color(p.pri), Modifier.weight(1f))
             val context = LocalContext.current
             ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.surah}:${v.ayah}") {
                 ShareCard.share(
