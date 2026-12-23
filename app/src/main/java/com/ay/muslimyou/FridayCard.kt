@@ -64,8 +64,8 @@ private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier)
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Txt(r.title, 20, 700, Color(p.on))
-            Txt(r.note, 14, 400, Color(p.mut))
+            Txt(r.title, 20, 700, accent)
+            Txt(r.note, 14, 400, accent)
         }
         if (go != null) {
             Box(

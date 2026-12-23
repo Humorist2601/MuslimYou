@@ -117,3 +117,4 @@
 
 - Dua tab now follows the Hisnul Muslim app's own 10 categories (Illness, Daily Life, Travel, Morning/Evening, Prayer, Wellbeing, Trials, Hajj/Umrah, Qur'anic Duas, Azkar) with its chapter names, and each chapter opens as cards, one for each part (the line before it, Arabic, transliteration, English, "Say 7 times", Save, Copy, Share). Each part can be saved on its own. The notification icon is the app icon's own crescent and star.
 - Mosque scene flash fixed (the sky keeps one renderer and draws into four spare pictures), and joined reminder cards show one turning pattern, top right of the first card.
+- Colours follow Material 3: the whole palette is generated from the sky's horizon colour (Tonal Spot, 2025), so hero cards are flat primary container, the nav pill, Before sleep and verse cards secondary container, and reminder cards tertiary container. This replaces the hand-made colours described above.

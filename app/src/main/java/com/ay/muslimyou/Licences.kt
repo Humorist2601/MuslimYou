@@ -10,6 +10,7 @@ val SOURCES = listOf(
     Source("Google Sans Flex", "The app's letters", "OFL 1.1", 0),
     Source("Azaan recording", "The first 16 seconds (the opening takbirs), cut from an azaan by Mohamed Tarek (a commercial release, used privately in this app only)", "Not confirmed", 1, "Private use only: take it out before the app is shared"),
     Source("Material Symbols", "The icons, by Google", "Apache 2.0", 0),
+    Source("MaterialKolor", "Makes the app's colours from the sky (Material 3), by Jordon de Hoog", "MIT", 0),
     Source("Navigation bar movement", "From Brief You (Trainable's maths)", "GPL-3.0", 0, "If the app is ever shared, the whole app must be GPL-3.0."),
     Source("Names of Allah and of the Prophet", "Written for this app from the usual lists; meanings are short renderings", "Own work", 0),
     Source("IndoPak font", "Digital Khatt", "", 1, "No font licence found yet."),
