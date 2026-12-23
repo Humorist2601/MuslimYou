@@ -1,0 +1,82 @@
+name: "Clean up old runs and branches"
+
+# Run by hand only (Actions → "Clean up old runs and branches" → Run workflow). Nothing here
+# runs on a schedule or on push. Releases (and the Nightly prerelease) and their tags are never
+# touched. Keeps only the latest of the rest:
+# - the newest run of each workflow, and no runs of workflows that were removed,
+# - branches with work not yet in main (fully merged ones are deleted; never main).
+# Gradle caches are left alone: GitHub removes the ones unused for 7 days by itself.
+# Starts as a dry run: it lists what it would delete, and deletes only when "Dry run" is unticked.
+
+on:
+    workflow_dispatch:
+        inputs:
+            dry_run:
+                description: "Dry run: only list what would be deleted"
+                type: boolean
+                default: true
+
+jobs:
+    cleanup:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write # branches
+            actions: write # workflow runs
+        env:
+            GH_TOKEN: ${{ github.token }}
+            REPO: ${{ github.repository }}
+            DRY_RUN: ${{ inputs.dry_run }}
+        steps:
+            - name: Old workflow runs
+              run: |
+                  total=0
+                  gh api "repos/$REPO/actions/workflows?per_page=100" \
+                      -q '.workflows[] | [.id, .path, .name] | @tsv' > workflows.txt
+                  while IFS=$'\t' read -r wf path name; do
+                      # The newest finished run of a workflow that still exists; none of one whose
+                      # file was removed (GitHub keeps listing it while it has runs). Never this
+                      # run or one still in progress.
+                      if gh api "repos/$REPO/contents/$path?ref=main" --silent 2>/dev/null; then
+                          keep=1; state="exists"
+                      else
+                          keep=0; state="removed"
+                      fi
+                      gh api "repos/$REPO/actions/workflows/$wf/runs?per_page=100" --paginate \
+                          -q '.workflow_runs[] | select(.status == "completed") | .id' \
+                        | tail -n +$((keep + 1)) > old_runs.txt
+                      n=$(wc -l < old_runs.txt)
+                      total=$((total + n))
+                      echo "$name ($state): keeping $keep, $n to delete"
+                      while read -r run; do
+                          [ -z "$run" ] && continue
+                          if [ "$DRY_RUN" = "true" ]; then
+                              echo "  would delete run $run"
+                          else
+                              gh api -X DELETE "repos/$REPO/actions/runs/$run" >/dev/null || echo "  failed: $run"
+                          fi
+                      done < old_runs.txt
+                  done < workflows.txt
+                  echo "- Workflow runs: $total $([ "$DRY_RUN" = "true" ] && echo 'would be' || echo 'were') deleted (the newest of each workflow kept)" >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Merged branches
+              # A branch with nothing that isn't already in main (its work was merged) is
+              # deleted. Branches with unmerged work stay; main is never touched.
+              run: |
+                  gh api "repos/$REPO/branches?per_page=100" --paginate -q '.[].name' > branches.txt
+                  : > old_branches.txt
+                  while read -r branch; do
+                      case "$branch" in main|"") continue ;; esac
+                      ahead=$(gh api "repos/$REPO/compare/main...$branch" -q .ahead_by 2>/dev/null || echo "?")
+                      if [ "$ahead" = "0" ]; then echo "$branch" >> old_branches.txt
+                      else echo "keeping $branch ($ahead commits not in main)"; fi
+                  done < branches.txt
+                  while read -r branch; do
+                      [ -z "$branch" ] && continue
+                      if [ "$DRY_RUN" = "true" ]; then
+                          echo "would delete merged branch $branch"
+                      else
+                          echo "deleting merged branch $branch"
+                          gh api -X DELETE "repos/$REPO/git/refs/heads/$branch" >/dev/null || echo "  failed: $branch"
+                      fi
+                  done < old_branches.txt
+                  echo "- Branches: $(wc -l < old_branches.txt) merged into main $([ "$DRY_RUN" = "true" ] && echo 'would be' || echo 'were') deleted" >> "$GITHUB_STEP_SUMMARY"
