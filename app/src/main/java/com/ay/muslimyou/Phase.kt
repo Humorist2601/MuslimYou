@@ -145,7 +145,7 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
     val hq = (hl + 60f) % 360f
 
     val dim = (lum(top) + lum(mid) + lum(low)) / 3f
-    val darkW = when (dark) { true -> 1f; false -> 0f; null -> if (dim < .475f) 1f else 0f   // a clean switch: a blend of light and dark made text unreadable }
+    val darkW = when (dark) { true -> 1f; false -> 0f; null -> if (dim < .475f) 1f else 0f }   // a clean switch: a blend of light and dark made text unreadable
 
     fun mixL(dk: Long, lt: Long) = mixRgb(dk.toInt(), lt.toInt(), 1f - darkW).toLong() and 0xFFFFFFFFL
     return Pal(
