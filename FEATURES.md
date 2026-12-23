@@ -119,3 +119,4 @@
 - Mosque scene flash fixed (the sky keeps one renderer and draws into four spare pictures), and joined reminder cards show one turning pattern, top right of the first card.
 - Colours follow Material 3: the whole palette is generated from the sky's horizon colour (Tonal Spot, 2025), so hero cards are flat primary container, the nav pill, Before sleep and verse cards secondary container, and reminder cards tertiary container. This replaces the hand-made colours described above.
 - Reminder cards (and reminder icons in Settings) use the darker 2021 Material tertiary container, so they no longer glare at night and still change with the sky.
+- Home: the turning shape is bottom left on Verse of the day and bottom right on Hadith of the day.

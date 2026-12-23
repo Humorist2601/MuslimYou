@@ -86,7 +86,7 @@ fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
     // the hero card's press feel: it squeezes and its corners tighten while held; a press opens the verse
     val press = rememberPressFeel(rest = 28.dp, held = 18.dp, squeezeTo = 0.98f)
     Box(with(press) { Modifier.squeeze().fillMaxWidth() }.clip(RoundedCornerShape(press.corner)).background(Color(p.sec)).clickable(interactionSource = press.interaction, indication = null) { onOpen() }) {
-    SlowPattern(false, on.copy(alpha = 0.2f), Modifier.matchParentSize())
+    SlowPattern(true, on.copy(alpha = 0.2f), Modifier.matchParentSize())
     Column(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {
@@ -118,7 +118,7 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
     val on = Color(p.on)
     val press = rememberPressFeel(rest = 28.dp, held = 18.dp, squeezeTo = 0.98f)
     Box(with(press) { Modifier.squeeze().fillMaxWidth() }.clip(RoundedCornerShape(press.corner)).background(Color(p.card)).clickable(interactionSource = press.interaction, indication = null) { onOpen() }) {
-    SlowPattern(true, Color(p.pri).copy(alpha = 0.2f), Modifier.matchParentSize())
+    SlowPattern(false, Color(p.pri).copy(alpha = 0.2f), Modifier.matchParentSize())
     Column(
         Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp),
     ) {

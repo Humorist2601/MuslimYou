@@ -299,3 +299,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Colours now come from Material 3 generated schemes (MaterialKolor 5.0.1, MIT licence, listed on the Sources screen), seeded by the sky horizon; replaces every hand-made colour note above (sky hero, one tone, neutral cards). Uncompiled.
 - Reminder card title and note now use `onRem` (they kept `on`/`mut` and were unreadable on the light tertiary card in dark mode). Text on a coloured container always takes that container's own `on` colour.
 - `rem/onRem` come from a second MaterialKolor scheme with SPEC_2021, chosen by the owner after a whole-day comparison. It is brown around midnight and dawn and olive near 17:00 by Material's own maths; this was told to him.
+- 23 Dec 2026: owner asked to merge home-content to main and release. Muslim You has no clean.yaml (Brief You has one).
