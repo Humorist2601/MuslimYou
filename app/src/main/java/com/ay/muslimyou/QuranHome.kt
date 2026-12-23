@@ -447,17 +447,17 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                         LazyRow(Modifier.rowFades(rowState1, bg), state = rowState1, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(suggestions) { sg ->
                                 Row(
-                                    Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.on).copy(alpha = 0.07f))
+                                    Modifier.widthIn(min = 150.dp).height(68.dp).clip(RoundedCornerShape(24.dp)).background(Color(p.sec))
                                         .clickable { onOpenAyah(sg.ayah) }.padding(horizontal = 16.dp, vertical = 14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(Modifier.padding(end = if (sg.glyph != null) 12.dp else 0.dp)) {
-                                        CapLabel(sg.label, Color(p.pri))
-                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.on), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
+                                        CapLabel(sg.label, Color(p.onSec))
+                                        Text(sg.name, maxLines = 1, softWrap = false, style = TextStyle(color = Color(p.onSec), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = Sans))
                                     }
                                     if (sg.glyph != null) Text(
                                         String(intArrayOf(sg.glyph, 0xE903), 0, 2),
-                                        style = TextStyle(color = Color(p.on), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
+                                        style = TextStyle(color = Color(p.onSec), fontSize = 20.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
                                     )
                                 }
                             }
@@ -582,7 +582,7 @@ private fun PageChip(page: Int, on: Color, onOpen: (Int) -> Unit) {
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> Unit) {
-    val onPri = Color.White
+    val onPri = Color(p.onCont)
     val preview = remember(page) {
         (QuranData.lines(page).firstOrNull { it is QWords } as? QWords)?.words?.joinToString(" ") { it.text } ?: ""
     }
@@ -594,7 +594,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
     Box(
         with(press) { Modifier.padding(horizontal = 16.dp, vertical = 10.dp).squeeze().fillMaxWidth() }
             .clip(RoundedCornerShape(press.corner))
-            .background(p.heroBrush())
+            .background(Color(p.cont))
             .clickable(interactionSource = press.interaction, indication = null) {
                 goScope.launch { go.animateTo(1f, tween(140)); go.animateTo(0f, tween(320)) }
                 onOpen(0)
@@ -607,7 +607,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
             style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 92.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
         )
         Column(Modifier.padding(24.dp)) {
-            CapLabel("Continue reading", onPri.copy(alpha = 0.85f))
+            CapLabel("Continue reading", onPri)
             Txt(QuranData.surahs[surah].en, 26, 700, onPri, Modifier.padding(top = 2.dp))
             Txt("Page $page · Para $para", 14, 500, onPri.copy(alpha = 0.8f), Modifier.padding(top = 2.dp))
             Text(
@@ -622,11 +622,11 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
                 Box(
                     Modifier.padding(start = 18.dp).size(56.dp)
                         .graphicsLayer { rotationZ = press.turn }
-                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(onPri),
+                        .clip(MaterialShapes.Cookie9Sided.toShape()).background(Color(p.pri)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(Modifier.size(20.dp).graphicsLayer { rotationZ = -press.turn }) {
-                        val c = SkyInk
+                        val c = Color(p.onPri)
                         drawLine(c, Offset(size.width * 0.34f, size.height * 0.2f), Offset(size.width * 0.66f, size.height * 0.5f), 2.5.dp.toPx(), StrokeCap.Round)
                         drawLine(c, Offset(size.width * 0.66f, size.height * 0.5f), Offset(size.width * 0.34f, size.height * 0.8f), 2.5.dp.toPx(), StrokeCap.Round)
                     }

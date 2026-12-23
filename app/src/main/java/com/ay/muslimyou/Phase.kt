@@ -1,6 +1,7 @@
 package com.ay.muslimyou
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 
 /** One set of colours for each part of the day; the whole screen follows the sky. */
 enum class Phase(
@@ -52,6 +53,8 @@ class Pal(
     val pri: Long, val onPri: Long, val cont: Long, val onCont: Long,
     /** The reminder card: the tertiary container of the scene (its text colour is [onRem]). */
     val rem: Long = cont, val onRem: Long = onCont,
+    /** Material's secondary container: the nav pill and the tonal cards. */
+    val sec: Long = cont, val onSec: Long = onCont,
 )
 
 /** A moment on the sky clock with the real colours of the sky then: near the top, in the middle, and at the horizon. */
@@ -97,34 +100,25 @@ private fun mixRgb(a: Int, b: Int, f: Float): Int {
 }
 private fun lum(c: Int) = .2126f * chan(c, 16) + .7152f * chan(c, 8) + .0722f * chan(c, 0)
 
-/** Hue (0 to 360) and saturation of a colour. */
-private fun hueSat(c: Int): Pair<Float, Float> {
-    val r = chan(c, 16); val g = chan(c, 8); val b = chan(c, 0)
-    val mx = maxOf(r, g, b); val mn = minOf(r, g, b); val d = mx - mn
-    if (d < 1e-4f) return 0f to 0f
-    val h = when (mx) { r -> ((g - b) / d) % 6f; g -> (b - r) / d + 2f; else -> (r - g) / d + 4f } * 60f
-    val l = (mx + mn) / 2f
-    return ((h + 360f) % 360f) to (d / (1f - Math.abs(2f * l - 1f)).coerceAtLeast(1e-3f))
-}
+private val schemes = android.util.LruCache<Int, androidx.compose.material3.ColorScheme>(256)
 
-private fun hsl(h: Float, s: Float, l: Float): Long {
-    val hh = ((h % 360f) + 360f) % 360f
-    val ss = s.coerceIn(0f, 1f); val ll = l.coerceIn(0f, 1f)
-    val c = (1f - Math.abs(2f * ll - 1f)) * ss
-    val x = c * (1f - Math.abs((hh / 60f) % 2f - 1f))
-    val m = ll - c / 2f
-    val (r, g, b) = when ((hh / 60f).toInt()) {
-        0 -> Triple(c, x, 0f); 1 -> Triple(x, c, 0f); 2 -> Triple(0f, c, x)
-        3 -> Triple(0f, x, c); 4 -> Triple(x, 0f, c); else -> Triple(c, 0f, x)
-    }
-    fun q(v: Float) = ((v + m) * 255f + .5f).toInt().coerceIn(0, 255).toLong()
-    return 0xFF000000L or (q(r) shl 16) or (q(g) shl 8) or q(b)
+/** Material 3's colour scheme for one sky colour, made with Google's colour system (Tonal Spot, 2025 spec), as Brief You does. */
+private fun schemeFor(seed: Int, dark: Boolean): androidx.compose.material3.ColorScheme {
+    // near-identical seeds share a scheme, so a moving sky does not build one on every frame
+    val rgb = seed and 0xFCFCFC
+    val key = rgb or (if (dark) 1 shl 24 else 0)
+    return schemes.get(key) ?: com.materialkolor.dynamicColorScheme(
+        seedColor = Color(0xFF000000.toInt() or rgb),
+        isDark = dark,
+        isAmoled = false,
+        style = com.materialkolor.PaletteStyle.TonalSpot,
+        specVersion = com.materialkolor.dynamiccolor.ColorSpec.SpecVersion.SPEC_2025,
+    ).also { schemes.put(key, it) }
 }
 
 /**
  * The colours for a moment on the sky clock (Fajr 332, sunrise 420, Dhuhr 720, Asr 922, Maghrib 1020, Isha 1108). They are worked
- * out from the sky's own colours at that moment (its hue and richness), so the app is rose at Fajr, blue-green at noon,
- * amber-magenta at sunset and ink blue at night, and slides between them without steps. [dark] null follows the sky (dark when
+ * generated from the sky's own colour at the horizon at that moment, so the hue follows the scene and Material sets the tones. [dark] null follows the sky (dark when
  * the sky is dim); true or false keeps the phone's dark or light mode.
  */
 fun palAt(minute: Float, dark: Boolean?): Pal {
@@ -136,29 +130,15 @@ fun palAt(minute: Float, dark: Boolean?): Pal {
     val mid = mixRgb(0xFF000000.toInt() or a.mid, 0xFF000000.toInt() or b.mid, f)
     val low = mixRgb(0xFF000000.toInt() or a.low, 0xFF000000.toInt() or b.low, f)
 
-    // Material 3 roles, coloured by the scene: the neutrals (surfaces, text) take the hue of the top of the sky at low chroma, the primary
-    // takes the horizon, the secondary (Now tile, verse card) the top of the sky, and the tertiary (reminder card) the horizon hue + 60 degrees
-    val (ht, st) = hueSat(top); val (hl, sl) = hueSat(low)
-    val sn = (st * .45f).coerceIn(.18f, .34f)
-    val sp = (sl * 1.2f + .1f).coerceIn(.55f, .85f)
-    val ss = (st * .7f).coerceIn(.3f, .5f)
-    val hq = (hl + 60f) % 360f
-
+    // Material 3 roles from one source colour, the sky at the horizon; light or dark switches cleanly, never a blend of the two
     val dim = (lum(top) + lum(mid) + lum(low)) / 3f
-    val darkW = when (dark) { true -> 1f; false -> 0f; null -> if (dim < .475f) 1f else 0f }   // a clean switch: a blend of light and dark made text unreadable
-
-    fun mixL(dk: Long, lt: Long) = mixRgb(dk.toInt(), lt.toInt(), 1f - darkW).toLong() and 0xFFFFFFFFL
+    val c = schemeFor(low, dark ?: (dim < .475f))
+    fun v(x: Color) = x.toArgb().toLong() and 0xFFFFFFFFL
     return Pal(
         skyTop = top.toLong() and 0xFFFFFFFFL, skyMid = mid.toLong() and 0xFFFFFFFFL, skyLow = low.toLong() and 0xFFFFFFFFL,
-        bg = mixL(hsl(ht, sn, .07f), hsl(ht, sn, .975f)),
-        card = mixL(hsl(ht, sn, .12f), hsl(ht, sn, .93f)),
-        on = mixL(hsl(ht, sn * .5f, .90f), hsl(ht, sn * .5f, .10f)),
-        mut = mixL(hsl(ht, sn * .8f, .78f), hsl(ht, sn * .8f, .30f)),
-        pri = mixL(hsl(hl, sp, .78f), hsl(hl, sp, .30f)),
-        onPri = mixL(hsl(hl, sp, .16f), 0xFFFFFFFFL),
-        cont = mixL(hsl(hl, .4f, .28f), hsl(hl, .45f, .80f)),
-        onCont = mixL(hsl(hl, .4f, .90f), hsl(hl, .4f, .12f)),
-        rem = mixL(hsl(hq, .40f, .26f), hsl(hq, .55f, .88f)),
-        onRem = mixL(hsl(hq, .65f, .82f), hsl(hq, .70f, .20f)),
+        bg = v(c.surface), card = v(c.surfaceContainer), on = v(c.onSurface), mut = v(c.onSurfaceVariant),
+        pri = v(c.primary), onPri = v(c.onPrimary), cont = v(c.primaryContainer), onCont = v(c.onPrimaryContainer),
+        rem = v(c.tertiaryContainer), onRem = v(c.onTertiaryContainer),
+        sec = v(c.secondaryContainer), onSec = v(c.onSecondaryContainer),
     )
 }

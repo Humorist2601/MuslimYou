@@ -64,8 +64,11 @@ Every scrolling list fades into the page at an edge that has more to scroll to, 
 ## Labels
 Small labels over cards and sections use `CapLabel` (12 sp ExtraBold, 0.12 em, capitals, accent), as Brief You does. Titles, names, buttons and tabs stay in normal case.
 
-## Colour roles (by job)
-- Hero cards: the live sky (`heroBrush()`, 45% black shade), white writing, white arrow shape.
-- Tappable or selected (chips, switches, toggles, nav pill, main buttons): the one strong accent (`heroColor()`/`heroOn()`, which is `pri`/`onPri`).
-- Information cards: neutral, with accent labels or icons.
-- Light and dark switch cleanly; never blend the two.
+## Colour (Material 3)
+The whole palette is generated in `Phase.kt` (`schemeFor`) with MaterialKolor, Tonal Spot, 2025 spec, from the sky's horizon colour. Never hand-tune a colour; pick the Material role:
+- Page: surface; list rows and trays: surface container (`bg`, `card`).
+- Hero cards, About logo, the Now tile: primary container (`cont`).
+- Selected toggles, switches, main buttons, hero arrow, the Next tile: primary (`pri`).
+- Nav pill, Before sleep and verse cards: secondary container (`sec`).
+- Reminder cards: tertiary container (`rem`).
+- The Quran reading page themes keep their own fixed colours.

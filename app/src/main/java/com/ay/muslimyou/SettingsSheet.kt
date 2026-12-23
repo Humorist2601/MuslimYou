@@ -313,8 +313,8 @@ private fun Section(title: String, p: Pal) = CapLabel(title, Color(p.pri), Modif
 private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int, prayer: String? = null) {
     val shapes = listOf(MaterialShapes.Cookie4Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Sunny, MaterialShapes.Cookie9Sided, MaterialShapes.SoftBurst)
     val (container, content) = when (tone) {
-        0 -> Color(p.pri).copy(alpha = 0.16f) to Color(p.pri)
-        2 -> Color(p.pri).copy(alpha = 0.16f) to Color(p.pri)
+        0 -> Color(p.cont) to Color(p.onCont)
+        2 -> Color(p.rem) to Color(p.onRem)
         else -> Color(p.on).copy(alpha = 0.13f) to Color(p.on)
     }
     Box(Modifier.padding(end = 14.dp).size(44.dp), contentAlignment = Alignment.Center) {
@@ -750,7 +750,7 @@ private fun ReminderList(p: Pal) {
         Modifier.padding(horizontal = 16.dp).padding(bottom = 3.dp).fillMaxWidth().clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 6.dp, bottomEnd = 6.dp)).background(Color(p.card)).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.pri).copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.GRID_VIEW, Color(p.pri)) } }
+        Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.GRID_VIEW, Color(p.onRem)) } }
         Column(Modifier.weight(1f)) {
             Txt("All reminders", 16, 600, Color(p.on))
             Txt("Set every reminder at once", 14, 400, Color(p.mut))
@@ -786,7 +786,7 @@ private fun ReminderList(p: Pal) {
                         Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = { open = r }, onLongClick = { open = r }),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.pri).copy(alpha = 0.16f)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(r.icon, Color(p.pri)) } }
+                        Box(Modifier.padding(end = 12.dp).size(44.dp).clip(CircleShape).background(Color(p.rem)), contentAlignment = Alignment.Center) { Canvas(Modifier.size(22.dp)) { drawMIcon(r.icon, Color(p.onRem)) } }
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Txt(r.title, 16, 600, Color(p.on))
                             Txt(r.at, 14, 400, Color(p.mut))
@@ -966,6 +966,8 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
     val morphProgress = remember { androidx.compose.animation.core.Animatable(0f) }
     val morph = remember { androidx.graphics.shapes.Morph(ABOUT_SHAPES.random(), MaterialShapes.Circle) }
     val shape by remember { androidx.compose.runtime.derivedStateOf { MorphPolygonShape(morph, morphProgress.value) } }
+    val logoColor = p.cont
+    val glyph = p.onCont
     val morphSpec = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.8f, stiffness = 200f)
     fun tap() { if (Prefs.bool("settings", "haptics", true)) view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
     Column(Modifier.fillMaxWidth().padding(top = 44.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -982,15 +984,15 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                Modifier.size(150.dp).background(p.heroBrush(), shape)
-                    .dropShadow(shape, androidx.compose.ui.graphics.shadow.Shadow(radius = 24.dp, spread = 16.dp, alpha = 0.1f, color = Color(p.skyMid))),
+                Modifier.size(150.dp).background(Color(logoColor), shape)
+                    .dropShadow(shape, androidx.compose.ui.graphics.shadow.Shadow(radius = 24.dp, spread = 16.dp, alpha = 0.1f, color = Color(logoColor))),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.size(56.dp)) {
                     val u = size.width / 42f
                     withTransform({ scale(u, u, pivot = androidx.compose.ui.geometry.Offset.Zero); translate(-33f, -33f) }) {
-                        drawPath(crescent, Color.White)
-                        drawPath(STAR, Color.White)
+                        drawPath(crescent, Color(glyph))
+                        drawPath(STAR, Color(glyph))
                     }
                 }
             }

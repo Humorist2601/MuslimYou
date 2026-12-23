@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -57,7 +56,7 @@ fun FridayCard(p: Pal, shape: androidx.compose.ui.graphics.Shape = RoundedCorner
 /** One page of a card. [live] is false for the invisible copies that only measure the height. */
 @Composable
 private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier) {
-    val accent = Color(p.pri)
+    val accent = Color(p.onRem)
     val go = r.opener()
     Row(
         // the whole reminder opens what it points to, not only the small Open button
@@ -80,8 +79,8 @@ private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier)
 /** The card itself: a label, then one reminder at a time to swipe through. Every page is as tall as the tallest, so nothing jumps. */
 @Composable
 internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), pattern: Boolean = true) {
-    val bg = Color(p.on).copy(alpha = 0.07f).compositeOver(Color(p.bg))
-    val accent = Color(p.pri)
+    val bg = Color(p.rem)
+    val accent = Color(p.onRem)
     val state = rememberPagerState { reminders.size }
     Box(Modifier.fillMaxWidth().clip(shape).background(bg)) {
         // in a joined group only the first card has the turning pattern, so the group has one design at its top right

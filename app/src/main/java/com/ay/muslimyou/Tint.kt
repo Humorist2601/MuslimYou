@@ -21,15 +21,6 @@ object Tint {
     val appPurple = 0xFF7859CC.toInt()
 }
 
-/** The hero cards are a piece of the live sky, shaded by 45% so white writing reads at every hour (5:1 at the worst, by calculation). */
-fun Pal.heroBrush(): androidx.compose.ui.graphics.Brush = androidx.compose.ui.graphics.Brush.linearGradient(
-    listOf(skyTop, skyMid, skyLow).map { androidx.compose.ui.graphics.lerp(Color(it), Color.Black, 0.45f) },
-    androidx.compose.ui.geometry.Offset.Zero, androidx.compose.ui.geometry.Offset(1400f, 1400f),
-)
-
-/** The dark ink on the white arrow shape of a hero card. */
-val SkyInk = Color(0xFF14141C)
-
-/** What can be tapped or is selected: the one strong accent, and what is written on it. */
+/** What can be tapped or is selected: Material's primary, and what is written on it. */
 fun Pal.heroColor(): Color = Color(pri)
 fun Pal.heroOn(): Color = Color(onPri)

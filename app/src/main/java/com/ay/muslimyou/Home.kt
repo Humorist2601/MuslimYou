@@ -199,7 +199,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                             topStart = if (i == 0) 22.dp else 6.dp, bottomStart = if (i == 0) 22.dp else 6.dp,
                             topEnd = if (i == 4) 22.dp else 6.dp, bottomEnd = if (i == 4) 22.dp else 6.dp,
                         )
-                        val fg = if (isNext) p.heroOn() else Color(if (past && !isNow) p.mut else p.on)
+                        val fg = if (isNext) p.heroOn() else Color(if (isNow) p.onCont else if (past) p.mut else p.on)
                         // Ramadan and Friday rename and tint the cells they concern: Sehri (Fajr), Jumu'ah (Dhuhr), Iftar (Maghrib)
                         val special: Triple<String, Color, Int>? = when {
                             ramadan && pr == Prayer.Fajr -> Triple("Sehri", Color(0xFFC9B8FF), 0)
@@ -208,7 +208,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                             else -> null
                         }
                         val tint = special?.second ?: Color(p.pri)
-                        val cellColor = if (isNext) p.heroColor() else if (isNow) p.heroColor().copy(alpha = 0.30f).compositeOver(Color(p.card)) else tint.copy(alpha = if (past) 0.07f else if (special != null) 0.24f else 0.16f).compositeOver(Color(p.card))
+                        val cellColor = if (isNext) p.heroColor() else if (isNow) Color(p.cont) else tint.copy(alpha = if (past) 0.07f else if (special != null) 0.24f else 0.16f).compositeOver(Color(p.card))
                         Column(
                             Modifier.weight(1f).clip(shape)
                                 .background(cellColor)
