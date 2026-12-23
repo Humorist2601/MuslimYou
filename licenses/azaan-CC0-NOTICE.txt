@@ -1,0 +1,3 @@
+Azaan recording in app/src/main/res/raw/azaan.ogg: the opening takbirs, 16 s, cut with short fades from the azaan by Mohamed Tarek
+that the owner supplied. It is a commercial release with no free licence: it is here for the owner's private use only and must be removed before
+the app is shared or published. (The earlier stand-in was CC0, "Adhan.ogg" by Aishatu98, https://commons.wikimedia.org/wiki/File:Adhan.ogg)

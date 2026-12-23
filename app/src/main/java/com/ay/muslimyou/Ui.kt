@@ -1,5 +1,7 @@
 package com.ay.muslimyou
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,6 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +33,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 @Composable
@@ -38,11 +45,12 @@ fun Txt(
     modifier: Modifier = Modifier,
     align: TextAlign? = null,
     shadow: Boolean = false,
+    wide: Boolean = false,
 ) = Text(
     text,
     modifier,
     style = TextStyle(
-        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = if (wide) SansWide else Sans,
         textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
         shadow = if (shadow) SkyShadow else null,
     ),
@@ -51,11 +59,11 @@ fun Txt(
 private val SkyShadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 3f), 14f)
 
 @Composable
-fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null, shadow: Boolean = false) = Text(
+fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null, shadow: Boolean = false, wide: Boolean = false) = Text(
     text,
     modifier,
     style = TextStyle(
-        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = Sans,
+        color = color, fontSize = size.sp, fontWeight = FontWeight(weight), fontFamily = if (wide) SansWide else Sans,
         textAlign = align ?: TextAlign.Unspecified, fontFeatureSettings = "tnum",
         shadow = if (shadow) SkyShadow else null,
     ),
@@ -102,7 +110,28 @@ fun Stepper(label: String, value: String, color: Color, accent: Color, onMinus: 
 @Composable
 private fun StepButton(sign: String, accent: Color, color: Color, onClick: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).semantics { contentDescription = if (sign == "+") "More" else "Less" }.clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { Txt(sign, 22, 700, color) }
+    ) { Txt(sign, 20, 700, color) }
 }
+
+/** The app's own switch, in the page's colours (the system one shows Android's default purple). Tapping the row around it is the caller's job. */
+@Composable
+fun AppSwitch(p: Pal, checked: Boolean) {
+    val track by androidx.compose.animation.animateColorAsState(if (checked) p.heroColor() else Color(p.on).copy(alpha = 0.2f), androidx.compose.animation.core.tween(200), label = "track")
+    val knob by androidx.compose.animation.core.animateDpAsState(if (checked) 22.dp else 2.dp, androidx.compose.animation.core.tween(200), label = "knob")
+    androidx.compose.foundation.layout.Box(Modifier.width(48.dp).height(28.dp).clip(CircleShape).background(track)) {
+        androidx.compose.foundation.layout.Box(Modifier.offset(x = knob, y = 2.dp).size(24.dp).clip(CircleShape).background(if (checked) p.heroOn() else Color.White.copy(alpha = 0.92f)))
+    }
+}
+
+/** A number in Arabic-Indic digits (٠١٢٣٤٥٦٧٨٩): the one place every ayah and surah number is turned into Arabic. */
+fun arabicNumber(n: Int): String = n.toString().map { "٠١٢٣٤٥٦٧٨٩"[it - '0'] }.joinToString("")
+
+/** A small label over a card or a section: tracked capitals in the accent colour, as in Brief You. */
+@Composable
+fun CapLabel(text: String, color: Color, modifier: Modifier = Modifier) = Text(
+    text.uppercase(),
+    modifier,
+    style = TextStyle(color = color, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, fontFamily = Sans, letterSpacing = 0.12.em),
+)

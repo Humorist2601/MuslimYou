@@ -12,7 +12,7 @@ Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Fle
 2. **Prayer card**: five connected tiles ("Now", "Next", past ones muted), sunrise underneath.
 3. **Verse** and **hadith** cards, same layout.
 4. **Continue reading**.
-5. Floating pill bar: Home, Quran, Hadith, Qibla. On scroll, a compact header with the countdown.
+5. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. Qibla opens from its button on the sky.
 
 ## Colours
 By default the whole screen follows the sky; a setting follows the phone's light or dark instead.
@@ -38,3 +38,37 @@ Changeable in settings. Default: University of Islamic Sciences, Karachi, with H
 
 ## Makruh times (defaults, adjustable; not a ruling)
 Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset until sunset.
+
+## Tokens (0.1.91)
+- Corners: 6 (inside a joined group), 16 (small cards, fields), 24 (cards, group outside), 32 (sheets, big tiles), full round (buttons, pills).
+- Text (Latin): 12 small line, 14 secondary, 16 body and row titles, 20 titles, 26 page titles on the home pages, 34 wide Settings title, 44 clock. No other sizes. Arabic and Urdu sizes are separate (the reader's size setting).
+- Round buttons are 44 dp. Side margins are 16 dp on every screen (the Brief You rule); text that lines up with a card's text sits 4 to 8 dp in from that.
+- Press: `pressClick` squeezes to 0.9 on round buttons and 0.96-0.98 on rows.
+- Settings rows: icon on a cookie shape (accent, neutral or reminder tint), 16 sp title, 14 sp live line.
+
+## Readers (Dua, Hadith, Verse by verse, Names)
+- The title sits on the page (20 sp, weight 700), then one 28 dp card for each thing you read (22 dp across, 20 dp down, 10 dp between cards, 16 dp from the screen edge): the Arabic, a thin 10% line, then the translation(s), all in the same card; a dua with several parts has one card per part. Save, Copy and Share sit at the foot of the card. Tafseer is its own card after it.
+- The header holds the list's name (20, 600), "n of N" (12) and a 3 dp progress line. It does not change height while you swipe.
+- The progress line grows opposite to the swipe for "next": Dua (next is a swipe left) fills from the left; Names, Hadith, Verse and Quran (next is a swipe right) fill from the right.
+- A thin scroll thumb shows on the right while a long page scrolls (`Modifier.scrollThumb`).
+
+## Colours that do not follow the sky (Tint.kt)
+Bookmark orange, partial-on orange, makruh red, error red (light and dark) and the notification purple (the app icon's #7859CC) are each written once in `Tint`.
+
+## Lists (ListRow.kt)
+Every list of things to open uses `ListRow`: a joined card (24 dp ends, 6 dp between rows, 3 dp gap, 7% fill, 16 dp from the screen edge, press squeeze), a 44 dp rounded tile (16 dp corners) with the number or an icon, a title (16, 600, up to two lines) with a line under it (12, 500, muted), what belongs at the end (calligraphy, count, bookmark, or a round cross on saved lists), and a chevron when nothing else sits at the end. The row you are on is tinted and its tile filled. This holds on the home lists and in the jump sheets alike (surahs, Names, hadith sections, duas, saved lists). Search results with a quote show it at 14, up to three lines. Settings has its own joined groups and is not part of this.
+
+## Edge fades (Fades.kt, EdgeFade.kt)
+Every scrolling list fades into the page at an edge that has more to scroll to, with the one S-curve: sheets 18 dp at both ends (`sheetFade`); home lists 28 dp under the header; readers (Dua, Hadith, verse, Names, Tafseer) 28 dp under the header once the page has scrolled, and 170 dp at the bottom under the controls; dialog lists 24 dp top and bottom only while there is more that way; sideways chip and card rows 20 dp at the start and end only while there is more that way. A fade that would sit on top of a list's first or last lines is not drawn while the list is at that end.
+
+## Labels
+Small labels over cards and sections use `CapLabel` (12 sp ExtraBold, 0.12 em, capitals, accent), as Brief You does. Titles, names, buttons and tabs stay in normal case.
+
+## Colour (Material 3)
+The whole palette is generated in `Phase.kt` (`schemeFor`) with MaterialKolor, Tonal Spot, 2025 spec, from the sky's horizon colour. Never hand-tune a colour; pick the Material role:
+- Page: surface; list rows and trays: surface container (`bg`, `card`).
+- Hero cards, About logo, the Now tile: primary container (`cont`).
+- Selected toggles, switches, main buttons, hero arrow, the Next tile: primary (`pri`).
+- Nav pill, Before sleep and verse cards: secondary container (`sec`).
+- Reminder cards: tertiary container (`rem`), taken from the 2021 spec (the 2025 one glares on a dark page). This is the only role not from the 2025 scheme.
+- The Quran reading page themes keep their own fixed colours.

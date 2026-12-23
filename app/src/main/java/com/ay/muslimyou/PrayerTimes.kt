@@ -31,7 +31,7 @@ data class Day(
 
 /** Prayer times worked out on the phone (the method used by praytimes.org); no internet needed. */
 object PrayerTimes {
-    fun day(date: LocalDate, lat: Double, lng: Double, zone: ZoneId, method: Method, hanafi: Boolean): Day {
+    fun day(date: LocalDate, lat: Double, lng: Double, zone: ZoneId, method: Method, hanafi: Boolean, highLat: Int = 0): Day {
         val tz = zone.rules.getOffset(date.atTime(12, 0).atZone(zone).toInstant()).totalSeconds / 3600.0
         val jd = julian(date.year, date.monthValue, date.dayOfMonth) - lng / 360.0
 
@@ -49,17 +49,28 @@ object PrayerTimes {
         }
 
         val shift = tz - lng / 15
-        val fajr = angleTime(method.fajr, 5 / 24.0, true) + shift
+        var fajr = angleTime(method.fajr, 5 / 24.0, true) + shift
         val sunrise = angleTime(0.833, 6 / 24.0, true) + shift
         val dhuhr = midDay(12 / 24.0) + shift
         val asr = asrTime(13 / 24.0) + shift
         val maghrib = angleTime(0.833, 18 / 24.0, false) + shift
-        val isha = if (method.ishaMinutesAfterMaghrib > 0) maghrib + method.ishaMinutesAfterMaghrib / 60.0
+        var isha = if (method.ishaMinutesAfterMaghrib > 0) maghrib + method.ishaMinutesAfterMaghrib / 60.0
         else angleTime(method.isha, 18 / 24.0, false) + shift
 
-        // Whole minutes, as printed timetables show them.
-        fun at(h: Double): ZonedDateTime = date.atStartOfDay(zone).plusMinutes(Math.round(h * 60))
-        return Day(at(fajr), at(sunrise), at(dhuhr), at(asr), at(maghrib), at(isha))
+        // Far from the equator in summer the sun may not sink far enough, so Fajr and Isha would be wrong: they are then kept within a share
+        // of the night (the praytimes.org rules). Nowhere near the equator's usual latitudes does this change anything.
+        if (highLat != 0) {
+            val night = fixHour(sunrise - maghrib)
+            fun portion(angle: Double) = when (highLat) { 1 -> 0.5; 2 -> 1 / 7.0; else -> angle / 60.0 } * night
+            if (fixHour(sunrise - fajr) > portion(method.fajr)) fajr = sunrise - portion(method.fajr)
+            if (method.ishaMinutesAfterMaghrib == 0 && fixHour(isha - maghrib) > portion(method.isha)) isha = maghrib + portion(method.isha)
+        }
+
+        // Whole minutes, rounded to the safe side: Fajr and sunrise down (never late for the start of fasting), Maghrib and Isha up (never early for breaking the fast)
+        fun at(h: Double, mode: Int = 0): ZonedDateTime = date.atStartOfDay(zone).plusMinutes(
+            when (mode) { -1 -> floor(h * 60 + 1e-6).toLong(); 1 -> kotlin.math.ceil(h * 60 - 1e-6).toLong(); else -> Math.round(h * 60) }
+        )
+        return Day(at(fajr, -1), at(sunrise, -1), at(dhuhr), at(asr), at(maghrib, 1), at(isha, 1))
     }
 
     private fun rad(d: Double) = Math.toRadians(d)

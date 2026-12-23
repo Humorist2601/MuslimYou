@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder crescent until the real icon is chosen. -->
+<!-- Nur star in Brief You's colours: two squares make the eight-point mushaf star, a crescent and a small star sit in its dark centre. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFF4F2E6"
-        android:pathData="M62,33C50,32 36,40 36,55C36,68 46,76 56,76C64,76 71,72 74,65C62,70 49,64 49,51C49,43 54,36 62,33Z" />
+    <path android:fillColor="#7859CC" android:pathData="M39.5,33H68.5a6.5,6.5 0 0 1 6.5,6.5V68.5a6.5,6.5 0 0 1 -6.5,6.5H39.5a6.5,6.5 0 0 1 -6.5,-6.5V39.5a6.5,6.5 0 0 1 6.5,-6.5Z" />
+    <group android:pivotX="54" android:pivotY="54" android:rotation="45">
+        <path android:fillColor="#FFFDF8" android:pathData="M39.5,33H68.5a6.5,6.5 0 0 1 6.5,6.5V68.5a6.5,6.5 0 0 1 -6.5,6.5H39.5a6.5,6.5 0 0 1 -6.5,-6.5V39.5a6.5,6.5 0 0 1 6.5,-6.5Z" />
+    </group>
+    <path android:fillColor="#422E80" android:pathData="M39.5,54a14.5,14.5 0 1 0 29.0,0a14.5,14.5 0 1 0 -29.0,0Z" />
+    <path android:fillColor="#FFFDF8" android:pathData="M59.65,57.77A7.5,7.5 0 1 1 52.56,48.00A6.15,6.15 0 1 0 59.65,57.77Z" />
+    <path android:fillColor="#FFB47E" android:pathData="M60.00,46.30L60.79,48.41L63.04,48.51L61.28,49.92L61.88,52.09L60.00,50.84L58.12,52.09L58.72,49.92L56.96,48.51L59.21,48.41Z" />
 </vector>

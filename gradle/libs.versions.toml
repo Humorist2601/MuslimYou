@@ -5,11 +5,13 @@ kotlin = "2.4.21"
 activityCompose = "1.13.0"
 composeBom = "2026.12.00"
 material3 = "1.5.0"
+materialKolor = "5.0.1"
 
 [libraries]
 activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
 compose-ui = { group = "androidx.compose.ui", name = "ui" }
+material-kolor = { module = "com.materialkolor:material-kolor", version.ref = "materialKolor" }
 compose-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 
 [plugins]
