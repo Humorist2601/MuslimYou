@@ -59,9 +59,11 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
     val sysBg = remember { Color(context.getColor(R.color.splash_background)) }
     val slide = remember { Animatable(0f) }
     val appear = remember { Animatable(0f) }
-    val bg = androidx.compose.ui.graphics.lerp(sysBg, Color(p.bg), slide.value)
-    val front = Color(p.pri)
-    val back = Color(p.cont)
+    // the live sky, the same as the hero cards
+    val sky = p.heroBrush()
+    val disk = androidx.compose.ui.graphics.lerp(Color(p.skyMid), Color.Black, 0.45f)
+    val front = Color.White
+    val back = Color.White.copy(alpha = 0.22f)
     val finished by rememberUpdatedState(onFinished)
     val iconPx = with(LocalDensity.current) { SystemSplashIconSize.toPx() }
     val crescent = remember { PathParser().parsePathString(CRESCENT).toPath() }
@@ -112,7 +114,8 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
         val endScale = ((size.width + size.height) / 2f) * 1.4143f / (42f * u) * 1.05f
         val k = exp(ln(endScale) * g)
         val pivot = Offset(54f, 54f)
-        drawRect(bg)
+        drawRect(sysBg)
+        drawRect(sky, alpha = slide.value.coerceIn(0f, 1f))
         withTransform({
             translate(center.x - 54f * u, center.y - 54f * u)
             scale(u, u, pivot = Offset.Zero)
@@ -124,7 +127,7 @@ fun SplashOverlay(p: Pal, onFinished: () -> Unit) {
                 if (fill > 0f) drawRoundRect(front, Offset(33f, 33f), Size(42f, 42f), CornerRadius(radius), alpha = fill * appear.value)
             }
             if (content > 0f && disc.value > 0f) {
-                withTransform({ scale(disc.value, disc.value, pivot = pivot) }) { drawCircle(bg, 14.5f, pivot, alpha = content) }
+                withTransform({ scale(disc.value, disc.value, pivot = pivot) }) { drawCircle(disk, 14.5f, pivot, alpha = content) }
             }
             if (content > 0f && moon.value > 0f) {
                 withTransform({ val s = 0.6f + 0.4f * moon.value.coerceAtMost(1.2f); scale(s, s, pivot = pivot) }) { drawPath(crescent, front, alpha = content * moon.value.coerceIn(0f, 1f)) }
