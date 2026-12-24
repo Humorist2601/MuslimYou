@@ -122,3 +122,4 @@
 - Home: the turning shape is bottom left on Verse of the day and bottom right on Hadith of the day.
 - Notifications: the verse, the hadith and the reminders have their own Android channels, and prayer times no longer bundle with them.
 - Early prayer reminders vibrate once (nothing in Silent); at the time a new notification says it is now that prayer's time, with three vibrations or the azaan.
+- The faint Arabic titles on the Quran and Hadith hero cards no longer show lines where letters join.

@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -225,7 +226,7 @@ private fun ContinueCard(p: Pal, c: HCollection, index: Int, onClick: () -> Unit
         Text(
             ARABIC_NAMES[c.id] ?: "", Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 62.dp), maxLines = 1, softWrap = false, overflow = TextOverflow.Visible,
             // the card colour mixed with the text colour, not the text colour at 13% alpha: the font's strokes overlap, and see-through they show as dark seams
-            style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
+            style = TextStyle(color = onPri.copy(alpha = 0.13f).compositeOver(Color(p.cont)), fontSize = 64.sp, fontFamily = IndoPak, textDirection = TextDirection.Rtl, textAlign = TextAlign.Right),
         )
         Column(Modifier.padding(24.dp)) {
             CapLabel("Continue reading", onPri)
