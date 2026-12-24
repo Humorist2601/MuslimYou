@@ -134,6 +134,7 @@ object PrayerAlerts {
         val next = if (after != null) "Next: ${after.first} at ${after.second.format(fmt)}" else null
         val big = listOfNotNull(line, if (playing) "Playing the azaan" else null, next).joinToString("\n")
         val b = NotificationCompat.Builder(c, channel(c, effMode, name))
+            .setGroup("prayer")
             .setSmallIcon(R.drawable.ic_stat_nur)
             .setColor(Tint.appPurple)
             .setContentTitle(title)

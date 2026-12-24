@@ -303,3 +303,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - `CHANGELOG.md`: add an entry for every release to main, in the same commit.
 - `.github/workflows/clean.yaml` (copied from Brief You): run by hand, dry run first; deletes old runs and branches merged into main, never releases.
 - README pictures: `tools/readme/make_assets.py` (needs Material Symbols rounded SVGs and fontTools) and `make_screenshots.py` (four phone screenshots; the Namaz one is cropped below the city name).
+- 24 Dec 2026: the single `daily` channel is deleted and replaced by `daily_verse`, `daily_hadith`, `daily_reminders`; each notification sets its own group. Not tested on a phone. Committed on home-content, not pushed (owner's instruction).
