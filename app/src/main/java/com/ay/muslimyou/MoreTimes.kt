@@ -102,6 +102,32 @@ private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier
     }
 }
 
+/** Opens the phone's own clock app on its alarms, for anyone who wants an alarm for one of these times. */
+@Composable
+private fun ClockButton(p: Pal) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Row(
+        Modifier.fillMaxWidth().popIn(420L).clip(RoundedCornerShape(16.dp)).background(Color(p.pri).copy(alpha = 0.12f))
+            .clickable {
+                try {
+                    context.startActivity(android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (e: Exception) {
+                    android.widget.Toast.makeText(context, "No clock app found", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Canvas(Modifier.size(18.dp)) {
+            val c = Color(p.on); val w = size.width; val line = 1.8f * density
+            drawCircle(c, w * .44f, style = androidx.compose.ui.graphics.drawscope.Stroke(line))
+            drawLine(c, center, Offset(w * .5f, w * .26f), line, StrokeCap.Round)
+            drawLine(c, center, Offset(w * .68f, w * .6f), line, StrokeCap.Round)
+        }
+        Txt("Open clock", 14, 600, Color(p.on), Modifier.padding(start = 8.dp))
+    }
+}
+
 /**
  * Under the five prayers: a button that opens the other times (Tahajjud, Ishraq, Duha, Zawal, Awwabin, Islamic midnight).
  * [times] are label, clock time and whether prayer is not allowed. Tapping one hands its place on screen to [onOpen].
@@ -157,12 +183,13 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
                             TimeTile(
                                 label, time, red, p,
                                 Modifier.weight(1f).popIn(row * 140L + col * 40L).onGloballyPositioned { rects[label] = it.boundsInRoot() }
-                                    .clickable { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, grid)) },
+                                    .clickable { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, Rect(grid.left, grid.top, grid.right, rects.values.maxOf { it.bottom }))) },
                             )
                         }
                         if (pair.size == 1) Box(Modifier.weight(1f))
                     }
                 }
+                ClockButton(p)
             }
         }
     }

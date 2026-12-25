@@ -306,3 +306,7 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 24 Dec 2026: the single `daily` channel is deleted and replaced by `daily_verse`, `daily_hadith`, `daily_reminders`; each notification sets its own group. Not tested on a phone. Built on home-content with the alert change; not merged.
 - 24 Dec 2026: new `prayer_early` channel (one pulse). With a lead, the at-time alarm is set in every mode except for Sunrise. Not tested on a phone.
 - 24 Dec 2026: hero watermarks use a solid colour (compositeOver `cont`), not alpha: overlapping glyphs doubled the alpha and showed seams. Never draw joined Arabic with a translucent colour.
+- 25 Dec 2026: `Silencer.kt` has its own two alarms; it only changes a ringer that is on normal and only restores one still on vibrate. It starts at least a minute after the prayer time so the azaan is heard. Not tested on a phone.
+- 25 Dec 2026: per-prayer alert is `rmm_<Name>` (-1 or unset follows `remindMode`).
+- 25 Dec 2026: zakat figures are strings in the "zakat" preferences, left out of the backup on purpose. Nisab weights (612.36 g silver, 87.48 g gold) and the list of what counts are unchecked by a scholar.
+- 25 Dec 2026: the calendar card's height follows its content. No per-day pop-in (owner disliked it).

@@ -123,3 +123,9 @@
 - Notifications: the verse, the hadith and the reminders have their own Android channels, and prayer times no longer bundle with them.
 - Early prayer reminders vibrate once (nothing in Silent); at the time a new notification says it is now that prayer's time, with three vibrations or the azaan.
 - The faint Arabic titles on the Quran and Hadith hero cards no longer show lines where letters join.
+- Home: on Fridays the Jumu'ah cell takes the reminder card's colour (the Now and Next highlights still apply).
+- More times has an Open clock button that opens the phone's clock app on its alarms.
+- Notifications: each prayer time can have its own alert (azaan, vibrate, silent, or the same as the rest).
+- Vibrate at prayer time (off by default): sets the ringer to vibrate for a while and puts it back, with separate start and length for Jumu'ah. Needs Do Not Disturb access.
+- Hijri calendar: months slide across in one move, the card fits its contents, and "Month's prayer times" lists every day's times for that Islamic month and shares them as a picture.
+- Zakat calculator (Settings, Tools): savings less debts against the silver or gold threshold. In Ramadan a card in the Hadith card's colours is last on Home. Figures stay on the phone and are not in the backup.

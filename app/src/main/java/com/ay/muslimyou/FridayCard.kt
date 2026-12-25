@@ -55,8 +55,7 @@ fun FridayCard(p: Pal, shape: androidx.compose.ui.graphics.Shape = RoundedCorner
 
 /** One page of a card. [live] is false for the invisible copies that only measure the height. */
 @Composable
-private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier) {
-    val accent = Color(p.onRem)
+private fun ReminderPage(r: Reminder, accent: Color, live: Boolean, modifier: Modifier) {
     val go = r.opener()
     Row(
         // the whole reminder opens what it points to, not only the small Open button
@@ -78,9 +77,11 @@ private fun ReminderPage(p: Pal, r: Reminder, live: Boolean, modifier: Modifier)
 
 /** The card itself: a label, then one reminder at a time to swipe through. Every page is as tall as the tallest, so nothing jumps. */
 @Composable
-internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), pattern: Boolean = true) {
-    val bg = Color(p.rem)
-    val accent = Color(p.onRem)
+internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shape: androidx.compose.ui.graphics.Shape = RoundedCornerShape(28.dp), pattern: Boolean = true, plain: Boolean = false) {
+    // [plain] is the hadith card's look: the card colour, with the label and marks in the accent
+    val bg = Color(if (plain) p.card else p.rem)
+    val accent = Color(if (plain) p.pri else p.onRem)
+    val text = if (plain) Color(p.on) else accent
     val state = rememberPagerState { reminders.size }
     Box(Modifier.fillMaxWidth().clip(shape).background(bg)) {
         // in a joined group only the first card has the turning pattern, so the group has one design at its top right
@@ -89,11 +90,11 @@ internal fun ReminderCard(p: Pal, label: String, reminders: List<Reminder>, shap
             CapLabel(label, accent, Modifier.padding(horizontal = 20.dp))
             Box(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 // invisible copies of every page, stacked, make the box as tall as the tallest page; the pager fills that
-                reminders.forEach { r -> ReminderPage(p, r, false, Modifier.heightIn(min = 70.dp).graphicsLayer { alpha = 0f }.clearAndSetSemantics { }) }
-                HorizontalPager(state, Modifier.matchParentSize()) { i -> ReminderPage(p, reminders[i], true, Modifier.fillMaxSize()) }
+                reminders.forEach { r -> ReminderPage(r, text, false, Modifier.heightIn(min = 70.dp).graphicsLayer { alpha = 0f }.clearAndSetSemantics { }) }
+                HorizontalPager(state, Modifier.matchParentSize()) { i -> ReminderPage(reminders[i], text, true, Modifier.fillMaxSize()) }
             }
             Row(Modifier.padding(start = 20.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                repeat(reminders.size) { i ->
+                if (reminders.size > 1) repeat(reminders.size) { i ->
                     val on = state.currentPage == i
                     val c by animateColorAsState(if (on) accent else accent.copy(alpha = 0.35f), label = "dot")
                     Box(Modifier.height(6.dp).width(if (on) 18.dp else 6.dp).clip(RoundedCornerShape(50)).background(c))

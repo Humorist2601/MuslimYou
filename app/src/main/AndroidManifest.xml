@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Vibrate at prayer time: changing the ringer needs the Do Not Disturb access, which you give in the phone's settings. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -24,6 +26,7 @@
             </intent-filter>
         </activity>
         <receiver android:name=".PrayerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".SilenceReceiver" android:exported="false" />
         <receiver android:name=".DailyAlarmReceiver" android:exported="false" />
         <service android:name=".AzaanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <receiver android:name=".PrayerBootReceiver" android:exported="true">

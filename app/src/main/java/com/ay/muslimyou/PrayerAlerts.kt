@@ -38,7 +38,7 @@ val ALERT_TIMES = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
  * there is one alarm at a time. The alarm is put back when the app opens, when Settings change, and after a restart or a change of
  * time or time zone ([PrayerBootReceiver]). Nothing leaves the phone.
  *
- * The choices live in the "settings" preferences: remind (on or off), remindMode (0 azaan, 1 vibrate, 2 silent), remindLead (minutes before)
+ * The choices live in the "settings" preferences: remind (on or off), remindMode (0 azaan, 1 vibrate, 2 silent), rmm_<Name> (the same for one time only), remindLead (minutes before)
  * and rm_<Name> for each time (Sunrise is off until you turn it on). Azaan is offered only when the recording is in the app
  * (res/raw/azaan.*: the first two takbirs, the same for every prayer); without it the mode falls back to silent.
  */
@@ -59,11 +59,18 @@ object PrayerAlerts {
     /** The mode in use: azaan falls back to silent while there is no recording. */
     fun mode(c: Context): Int = prefs(c).getInt("remindMode", 2).let { if (it == 0 && !hasAzaan(c)) 2 else it.coerceIn(0, 2) }
 
+    /** The mode for one time: its own choice (rmm_<Name>) if it has one, otherwise the one for all. */
+    fun mode(c: Context, name: String): Int {
+        val own = prefs(c).getInt("rmm_$name", -1)
+        return if (own !in 0..2) mode(c) else if (own == 0 && !hasAzaan(c)) 2 else own
+    }
+
     private fun pending(c: Context, extras: Intent.() -> Unit = {}): PendingIntent =
         PendingIntent.getBroadcast(c, ALARM_CODE, Intent(c, PrayerAlarmReceiver::class.java).apply(extras), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     /** Cancels the waiting alarm and, when reminders are on, sets one for the next time you asked to be reminded of. */
     fun reschedule(context: Context) {
+        Silencer.reschedule(context)      // silencing at prayer time has its own alarms
         DailyAlerts.reschedule(context)   // the daily notifications have their own alarm; put it back at the same moments
         val c = context.applicationContext
         val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -183,7 +190,7 @@ object PrayerAlerts {
         val p = prefs(c)
         if (!p.getBoolean("remind", false) || !on(name, c)) return
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
-        val m = mode(c)
+        val m = mode(c, name)
         // the azaan sounds only at the time itself (not on an early reminder or a snooze) and not at sunrise
         val azaanNow = m == 0 && lead == 0 && !quiet && name != "Sunrise"
         // the time itself is a new notification, not an update of the early one

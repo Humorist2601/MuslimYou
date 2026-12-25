@@ -152,7 +152,7 @@ private fun Level(
 
 private fun screenTitle(name: String) = when (name) {
     "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Adjust times"; "notifications" -> "Notifications"; "sources" -> "Sources and licences"
-    "reminders" -> "Reminders and cards"; "colours" -> "Colours and sky"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
+    "reminders" -> "Reminders and cards"; "colours" -> "Colours and sky"; "zakat" -> "Zakat"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
 }
 
 /** How far the big title has collapsed into the top bar: 0 at the top, 1 once scrolled 56 dp. */
@@ -193,6 +193,7 @@ private fun ScreenBody(
             "colours" -> ColourSettings(p, s, onChange)
             "about" -> AboutSettings(p, go)
             "sources" -> SourcesSettings(p)
+            "zakat" -> ZakatPage(p)
             "dev" -> DevSettings(p, onClose)
             "backup" -> BackupSettings(p, onChange)
         }
@@ -234,8 +235,8 @@ private val HITS = listOf(
     Hit("Calculation method", "Namaz", "namaz", MIcon.TUNE), Hit("Asr", "Namaz", "namaz", MIcon.WB_TWILIGHT), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
     Hit("Adjust times", "Namaz", "adjust", MIcon.TUNE), Hit("Fine-tune times, minutes for each prayer", "Adjust times", "adjust", MIcon.TUNE), Hit("Makruh times", "Adjust times", "adjust", MIcon.SHIELD),
     Hit("Far north and south, high latitudes", "Adjust times", "adjust", MIcon.EXPLORE), Hit("Hijri date", "Adjust times", "adjust", MIcon.BEDTIME),
-    Hit("Backup and restore", "Settings", "backup", MIcon.SHIELD), Hit("Reset settings", "Backup and reset", "backup", MIcon.CLOSE), Hit("Clear bookmarks, recent pages, saved hadith and duas", "Backup and reset", "backup", MIcon.CLOSE),
-    Hit("Notifications", "Settings", "notifications", MIcon.MOSQUE), Hit("Prayer reminders, notification at prayer time", "Notifications", "notifications", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Notifications", "notifications", MIcon.MOSQUE), Hit("Sunrise reminder", "Notifications", "notifications", MIcon.WB_TWILIGHT),
+    Hit("Zakat calculator", "Settings", "zakat", MIcon.PAYMENTS), Hit("Backup and restore", "Settings", "backup", MIcon.SHIELD), Hit("Reset settings", "Backup and reset", "backup", MIcon.CLOSE), Hit("Clear bookmarks, recent pages, saved hadith and duas", "Backup and reset", "backup", MIcon.CLOSE),
+    Hit("Notifications", "Settings", "notifications", MIcon.MOSQUE), Hit("Prayer reminders, notification at prayer time", "Notifications", "notifications", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Notifications", "notifications", MIcon.MOSQUE), Hit("Silence the phone, vibrate at prayer time", "Notifications", "notifications", MIcon.BEDTIME), Hit("Sunrise reminder", "Notifications", "notifications", MIcon.WB_TWILIGHT),
     Hit("Test notification", "Notifications", "notifications", MIcon.MOSQUE), Hit("Next notification", "Notifications", "notifications", MIcon.MOSQUE), Hit("Battery, allow background activity", "Notifications", "notifications", MIcon.SHIELD),
     Hit("Reminders and cards", "Settings", "reminders", MIcon.GRID_VIEW), Hit("Verse of the day", "Reminders and cards", "reminders", MIcon.MENU_BOOK), Hit("Hadith of the day", "Reminders and cards", "reminders", MIcon.ARTICLE),
     Hit("Fasting reminders", "Reminders and cards", "reminders", MIcon.GRID_VIEW), Hit("Friday card", "Reminders and cards", "reminders", MIcon.GRID_VIEW), Hit("Tahajjud, Duha, adhkar, witr, Eid reminders", "Reminders and cards", "reminders", MIcon.GRID_VIEW),
@@ -413,6 +414,10 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
         val notify = DailyAlerts.KEYS.count { pref("settings", "nt_$it", DailyAlerts.defaultOn(it)) }
         SRow(p, MIcon.GRID_VIEW, 1, 0, "Reminders and cards", "$shown of ${CARD_KEYS.size} cards shown · $notify notify", { go("reminders") }) { Chevron(p) }
     }
+    Section("Tools", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.PAYMENTS, 0, 1, "Zakat calculator", "Work out what is due", { go("zakat") }) { Chevron(p) }
+    }
     Section("Reading", p)
     JoinedGroup(p) {
         val tiles = listOf("tileNight", "tileKursi").count { pref("quran", it, true) }
@@ -504,7 +509,7 @@ private fun BackupSettings(p: Pal, onChange: (Settings) -> Unit) {
 
 /** Every choice in Settings back to its starting value; saved items (bookmarks, where you stopped) are not touched. */
 private fun resetSettings(onChange: (Settings) -> Unit) {
-    for (k in listOf("h12", "haptics", "sky", *CARD_KEYS.toTypedArray(), *DailyAlerts.KEYS.map { "nt_$it" }.toTypedArray(), "remind", "remindMode", "remindLead") + ALERT_TIMES.map { "rm_$it" }) Prefs.remove("settings", k)
+    for (k in listOf("h12", "haptics", "sky", *CARD_KEYS.toTypedArray(), *DailyAlerts.KEYS.map { "nt_$it" }.toTypedArray(), "remind", "remindMode", "remindLead", *Silencer.KEYS.toTypedArray()) + ALERT_TIMES.map { "rm_$it" } + ALERT_TIMES.map { "rmm_$it" }) Prefs.remove("settings", k)
     for (k in listOf("verseMode", "mushafSize", "lang", "marks", "lines", "keepon", "vurdu", "venglish", "tafsirAyah", "tileNight", "tileKursi")) Prefs.remove("quran", k)
     for (k in listOf("lang", "size", "grade", "keepon")) Prefs.remove("hadith", k)
     for (k in listOf("translit", "short", "keepon", "size")) Prefs.remove("dua", k)
@@ -597,12 +602,28 @@ private fun RemindersSettings(p: Pal) {
         Section("Times", p)
         JoinedGroup(p) {
             ALERT_TIMES.forEachIndexed { i, name ->
-                SToggle(p, MIcon.MOSQUE, i, 0, name, null, pref("settings", "rm_$name", name != "Sunrise"), prayer = name) {
-                    Prefs.setBool("settings", "rm_$name", it); PrayerAlerts.reschedule(context)
+                val checked = pref("settings", "rm_$name", name != "Sunrise")
+                val own = Prefs.int("settings", "rmm_$name", -1)
+                val how = if (own in modes) MODE_NAMES[own] else "Same as above"
+                // the row chooses how this time alerts; the switch turns it on or off
+                SRow(p, MIcon.MOSQUE, i, 0, name, if (checked) how else "Off", { dialog = "rmm_$name" }, prayer = name) {
+                    Box(Modifier.pressClick(0.96f, tick = true, onClick = { Prefs.setBool("settings", "rm_$name", !checked); PrayerAlerts.reschedule(context) })) { AppSwitch(p, checked) }
                 }
             }
         }
         Txt("Your phone's silent and do-not-disturb modes still apply. If reminders arrive late, allow the app to run without battery limits.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
+        if (dialog.startsWith("rmm_")) {
+            val name = dialog.removePrefix("rmm_")
+            // the azaan never sounds at sunrise
+            val own = if (name == "Sunrise") modes - 0 else modes
+            val choices = listOf(-1) + own
+            ChoiceDialog(
+                p, MIcon.MOSQUE, "$name alert", "How this one tells you.",
+                choices.map { m -> (if (m < 0) "Same as above" else MODE_NAMES[m]) to null },
+                choices.indexOf(Prefs.int("settings", "rmm_$name", -1)).coerceAtLeast(0),
+                { Prefs.setInt("settings", "rmm_$name", choices[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
+            )
+        }
         when (dialog) {
             "mode" -> ChoiceDialog(
                 p, MIcon.TUNE, "Alert with", "How a reminder tells you.",
@@ -615,6 +636,109 @@ private fun RemindersSettings(p: Pal) {
                 { Prefs.setInt("settings", "remindLead", LEADS[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
             )
         }
+    }
+    SilenceSettings(p)
+}
+
+private val ZAKAT_OWNED = listOf("cash" to "Cash and bank", "gold" to "Gold, today's value", "silver" to "Silver, today's value", "business" to "Business stock and investments", "owed" to "Money owed to you")
+
+/**
+ * Zakat on savings: 2.5% of what you have less what you owe, once it reaches the threshold (nisab). The figures stay on the phone.
+ * Nisab weights (612.36 g silver, 87.48 g gold) and what counts are the commonly taught ones; unchecked by a scholar, see HANDOVER.md.
+ */
+@Composable
+private fun ZakatPage(p: Pal) {
+    var edit by remember { mutableStateOf<Pair<String, String>?>(null) }
+    fun value(k: String) = Prefs.string("zakat", k).toDoubleOrNull() ?: 0.0
+    fun money(v: Double) = java.text.NumberFormat.getIntegerInstance().format(Math.round(v))
+    fun shown(k: String) = if (value(k) > 0) money(value(k)) else "Tap to enter"
+    val byGold = Prefs.bool("zakat", "byGold", false)
+    val grams = if (byGold) 87.48 else 612.36
+    val price = if (byGold) "goldGram" else "silverGram"
+    val net = (ZAKAT_OWNED.sumOf { value(it.first) } - value("debts")).coerceAtLeast(0.0)
+    val nisab = value(price) * grams
+    Section("What you have", p)
+    JoinedGroup(p) {
+        ZAKAT_OWNED.forEachIndexed { i, (k, label) -> SRow(p, MIcon.PAYMENTS, i, 0, label, shown(k), { edit = k to label }) { Chevron(p) } }
+    }
+    Section("Take away", p)
+    JoinedGroup(p) { SRow(p, MIcon.CLOSE, 0, 1, "Debts due now", shown("debts"), { edit = "debts" to "Debts due now" }) { Chevron(p) } }
+    Section("Threshold (nisab)", p)
+    JoinedGroup(p) {
+        SToggle(p, MIcon.TUNE, 0, 1, "Measure by gold", if (byGold) "87.48 g of gold" else "612.36 g of silver", byGold) { Prefs.setBool("zakat", "byGold", it) }
+        val label = if (byGold) "Gold price per gram" else "Silver price per gram"
+        SRow(p, MIcon.PAYMENTS, 1, 1, label, shown(price), { edit = price to label }) { Chevron(p) }
+    }
+    Section("Zakat due", p)
+    JoinedGroup(p) {
+        val due = if (nisab > 0 && net < nisab) "Nothing due" else money(net * 0.025)
+        val why = when {
+            nisab <= 0 -> "2.5%. Enter the price per gram to check the threshold"
+            net < nisab -> "${money(net)} is below the threshold of ${money(nisab)}"
+            else -> "2.5% of ${money(net)}; threshold ${money(nisab)}"
+        }
+        SRow(p, MIcon.VOLUNTEER_ACTIVISM, 0, 2, due, why, null)
+    }
+    Txt("For wealth held for a lunar year. This is a guide, not a ruling: check your own case with a scholar.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
+    edit?.let { (key, title) ->
+        SheetDialog(p, MIcon.PAYMENTS, title, "Numbers only. Kept on this phone.", { edit = null }) {
+            val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            Box(Modifier.padding(top = 8.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(p.on).copy(alpha = 0.08f)).padding(horizontal = 24.dp, vertical = 14.dp)) {
+                BasicTextField(
+                    value = Prefs.string("zakat", key),
+                    onValueChange = { v -> Prefs.setString("zakat", key, v.filter { it.isDigit() || it == '.' }.take(14)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal),
+                    textStyle = TextStyle(color = Color(p.on), fontSize = 20.sp, fontFamily = Sans), cursorBrush = SolidColor(Color(p.pri)),
+                )
+            }
+        }
+    }
+}
+
+private val MODE_NAMES = listOf("Azaan", "Vibrate", "Silent")
+
+/** Puts the phone on vibrate at each prayer time and back again afterwards. Needs the phone's Do Not Disturb access. */
+@Composable
+private fun SilenceSettings(p: Pal) {
+    val context = LocalContext.current
+    var dialog by remember { mutableStateOf("") }
+    var back by remember { mutableStateOf(0) }
+    val grant = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { back++; Silencer.reschedule(context) }
+    val allowed = back >= 0 && Silencer.allowed(context)
+    val on = pref("settings", "quiet", false)
+    fun after(m: Int) = if (m == 0) "At the prayer time" else "$m min after the prayer time"
+    Section("Silence the phone", p)
+    JoinedGroup(p) {
+        SToggle(p, MIcon.BEDTIME, 0, 2, "Vibrate at prayer time", if (on && !allowed) "Allow Do Not Disturb access, then it works" else "Puts the ringer back afterwards", on) { want ->
+            Prefs.setBool("settings", "quiet", want); Silencer.reschedule(context)
+            if (want && !Silencer.allowed(context)) grant.launch(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        }
+        if (on) {
+            if (!allowed) SRow(p, MIcon.SHIELD, 1, 1, "Allow Do Not Disturb access", "Opens the phone's settings", { grant.launch(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }) { Chevron(p) }
+            SRow(p, MIcon.BEDTIME, 2, 2, "Starts", after(Prefs.int("settings", "quietAfter", 0)), { dialog = "quietAfter" }) { Chevron(p) }
+            SRow(p, MIcon.BEDTIME, 3, 2, "Lasts", "${Prefs.int("settings", "quietFor", 20)} min", { dialog = "quietFor" }) { Chevron(p) }
+            SRow(p, MIcon.MOSQUE, 4, 2, "Jumu'ah starts", after(Prefs.int("settings", "quietJumAfter", 0)), { dialog = "quietJumAfter" }) { Chevron(p) }
+            SRow(p, MIcon.MOSQUE, 5, 2, "Jumu'ah lasts", "${Prefs.int("settings", "quietJumFor", 45)} min", { dialog = "quietJumFor" }) { Chevron(p) }
+        }
+    }
+    val pick = when (dialog) {
+        "quietAfter" -> Triple("Starts", listOf(0, 5, 10, 15, 20, 30), 0)
+        "quietFor" -> Triple("Lasts", listOf(10, 15, 20, 30, 45), 20)
+        "quietJumAfter" -> Triple("Jumu'ah starts", listOf(0, 15, 30, 45, 60, 75, 90), 0)
+        "quietJumFor" -> Triple("Jumu'ah lasts", listOf(30, 45, 60, 90), 45)
+        else -> null
+    }
+    if (pick != null) {
+        val (title, values, def) = pick
+        val key = dialog
+        ChoiceDialog(
+            p, MIcon.BEDTIME, title, null,
+            values.map { (if (key.endsWith("After")) after(it) else "$it min") to null },
+            values.indexOf(Prefs.int("settings", key, def)).coerceAtLeast(0),
+            { Prefs.setInt("settings", key, values[it]); Silencer.reschedule(context) }, { dialog = "" },
+        )
     }
 }
 

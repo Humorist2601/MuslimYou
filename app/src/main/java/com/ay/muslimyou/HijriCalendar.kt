@@ -1,18 +1,18 @@
 package com.ay.muslimyou
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -33,14 +33,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +62,6 @@ import java.time.LocalDate
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoField
-import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -105,7 +102,8 @@ private fun hijri(y: Int, m: Int, d: Int): HijrahDate? = try { HijrahDate.of(y, 
  * The days are worked out on the phone with the same Hijri shift as the Namaz page.
  */
 @Composable
-internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: Rect?, onClose: () -> Unit) {
+internal fun HijriCalendar(p: Pal, settings: Settings, open: Boolean, t: Float, origin: Rect?, onClose: () -> Unit) {
+    val shift = settings.hijriShift
     if (t <= 0.001f && !open) return
     BackHandler(enabled = open) { onClose() }
     val d = LocalDensity.current
@@ -114,19 +112,20 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
     val todayY = today.get(ChronoField.YEAR); val todayM = today.get(ChronoField.MONTH_OF_YEAR); val todayD = today.get(ChronoField.DAY_OF_MONTH)
     var ym by remember(open) { mutableStateOf(todayY to todayM) }
     var sel by remember(open) { mutableIntStateOf(todayD) }
-    // false while it opens (the rows then come in with the opening); true once you change month (the days then pop in themselves)
-    var changed by remember(open) { mutableStateOf(false) }
+    var table by remember(open) { mutableStateOf(false) }   // the month's prayer times, in place of the calendar
+    var contentH by remember { mutableIntStateOf(0) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     fun tick() = haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
     fun go(by: Int) {
         var y = ym.first; var m = ym.second + by
         if (m > 12) { m = 1; y++ } else if (m < 1) { m = 12; y-- }
-        if (y in 1350..1590) { ym = y to m; sel = 1; changed = true; tick() }
+        if (y in 1350..1590) { ym = y to m; sel = 1; tick() }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val targetW = maxWidth - 24.dp
-        val targetH = minOf(580.dp, maxHeight - 72.dp)
+        val maxH = maxHeight - 72.dp
+        val targetH = if (contentH > 0) minOf(with(d) { contentH.toDp() }, maxH) else minOf(540.dp, maxH)
         val wT = with(d) { targetW.toPx() }; val hT = with(d) { targetH.toPx() }
         val xT = with(d) { 12.dp.toPx() }; val yT = topPx + with(d) { 52.dp.toPx() }
         val o = origin ?: Rect(wT / 2f - 60f, topPx + 60f, wT / 2f + 60f, topPx + 100f)
@@ -151,50 +150,45 @@ internal fun HijriCalendar(p: Pal, shift: Int, open: Boolean, t: Float, origin: 
                         onDragEnd = {
                             when {
                                 abs(dy) > abs(dx) && dy > 120f -> onClose()
-                                abs(dx) > abs(dy) && dx < -100f -> go(1)
-                                abs(dx) > abs(dy) && dx > 100f -> go(-1)
+                                !table && abs(dx) > abs(dy) && dx < -100f -> go(1)
+                                !table && abs(dx) > abs(dy) && dx > 100f -> go(-1)
                             }
                         },
                     )
                 },
         ) {
             val contentAlpha = ((e - 0.78f) / 0.2f).coerceIn(0f, 1f)   // once the card is wide enough that nothing is cut off
-            Box(Modifier.align(Alignment.TopCenter).requiredSize(targetW, targetH).graphicsLayer {
+            Box(Modifier.align(Alignment.TopCenter).wrapContentHeight(Alignment.Top, unbounded = true).requiredWidth(targetW).onSizeChanged { contentH = it.height }.graphicsLayer {
                 alpha = contentAlpha
                 translationY = -with(d) { 18.dp.toPx() } * (1f - contentAlpha)   // settles down into place as it appears
                 scaleX = 0.96f + 0.04f * contentAlpha; scaleY = scaleX
             }) {
-                CalendarBody(p, shift, ym, todayY to todayM, todayD, sel, e, changed, { sel = it }, { go(-1) }, { go(1) }, { if (ym != todayY to todayM) { ym = todayY to todayM; changed = true; tick() }; sel = todayD })
+                AnimatedContent(table, transitionSpec = { fadeIn(tween(200)) togetherWith fadeOut(tween(150)) }, label = "view") { times ->
+                    if (times) MonthTimes(p, settings, ym, minOf(560.dp, maxH - 96.dp)) { table = false }
+                    else CalendarBody(p, shift, ym, todayY to todayM, todayD, sel, { sel = it }, { go(-1) }, { go(1) }, { if (ym != todayY to todayM) { ym = todayY to todayM; tick() }; sel = todayD }, { table = true; tick() })
+                }
             }
         }
     }
 }
 
-/** Months slide the way you move and the old one shrinks away; "Today" and the arrows use it too. */
+/** A month slides in whole as the old one slides out beside it, so the card is never blank and the two never overlap. */
 private val monthSpec: AnimatedContentTransitionScope<Pair<Int, Int>>.() -> ContentTransform = {
     val s = if (targetState.first * 12 + targetState.second > initialState.first * 12 + initialState.second) 1 else -1
-    (slideInHorizontally(spring(0.8f, 380f)) { it * s / 2 } + fadeIn(tween(200, delayMillis = 70)) + scaleIn(spring(0.8f, 400f), initialScale = 0.9f)) togetherWith
-        (slideOutHorizontally(spring(0.9f, 520f)) { -it * s / 3 } + fadeOut(tween(80)) + scaleOut(tween(200), targetScale = 0.92f))
-}
-
-/** The title leaves first and the next one arrives a moment later, so the two names never sit on top of each other. */
-private val titleSpec: AnimatedContentTransitionScope<Pair<Int, Int>>.() -> ContentTransform = {
-    val s = if (targetState.first * 12 + targetState.second > initialState.first * 12 + initialState.second) 1 else -1
-    (slideInHorizontally(spring(0.85f, 450f)) { it * s / 5 } + fadeIn(tween(160, delayMillis = 90))) togetherWith
-        (slideOutHorizontally(tween(120)) { -it * s / 6 } + fadeOut(tween(80)))
+    slideInHorizontally(tween(280)) { it * s } togetherWith slideOutHorizontally(tween(280)) { -it * s }
 }
 
 @Composable
 private fun CalendarBody(
-    p: Pal, shift: Int, ym: Pair<Int, Int>, today: Pair<Int, Int>, todayD: Int, sel: Int, t: Float, changed: Boolean,
-    onSelect: (Int) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onToday: () -> Unit,
+    p: Pal, shift: Int, ym: Pair<Int, Int>, today: Pair<Int, Int>, todayD: Int, sel: Int,
+    onSelect: (Int) -> Unit, onPrev: () -> Unit, onNext: () -> Unit, onToday: () -> Unit, onTimes: () -> Unit,
 ) {
     val on = Color(p.on); val mut = Color(p.mut); val pri = Color(p.pri); val onPri = p.heroOn(); val fill = p.heroColor()
     fun civil(y: Int, m: Int, day: Int): LocalDate = LocalDate.from(HijrahDate.of(y, m, day)).minusDays(shift.toLong())
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Previous month" }.pressClick(0.9f, onClick = onPrev), contentAlignment = Alignment.Center) { Txt("‹", 26, 600, pri) }
-            AnimatedContent(ym, Modifier.weight(1f), transitionSpec = titleSpec, contentAlignment = Alignment.Center, label = "title") { (y, m) ->
+            AnimatedContent(ym, Modifier.weight(1f).clipToBounds(), transitionSpec = monthSpec, contentAlignment = Alignment.Center, label = "title") { (y, m) ->
                 val len = hijri(y, m, 1)?.lengthOfMonth() ?: 29
                 val a = if (hijri(y, m, 1) != null) civil(y, m, 1) else LocalDate.now()
                 val b = if (hijri(y, m, 1) != null) civil(y, m, len) else LocalDate.now()
@@ -208,15 +202,15 @@ private fun CalendarBody(
         Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
             weekLetters.forEachIndexed { i, l -> Box(Modifier.weight(1f).height(24.dp), contentAlignment = Alignment.Center) { Txt(l, 12, if (i == 5) 700 else 500, if (i == 5) pri else mut) } }
         }
-        AnimatedContent(ym, Modifier.fillMaxWidth(), transitionSpec = monthSpec, label = "month") { (y, m) ->
+        AnimatedContent(ym, Modifier.fillMaxWidth().clipToBounds(), transitionSpec = monthSpec, label = "month") { (y, m) ->
             val first = hijri(y, m, 1)
             val length = first?.lengthOfMonth() ?: 29
             val lead = if (first != null) civil(y, m, 1).dayOfWeek.value % 7 else 0   // Sunday first
             val isThisMonth = y == today.first && m == today.second
             Column(Modifier.fillMaxWidth()) {
-                for (r in 0 until 6) {
-                    val rp = if (changed) 1f else ((t - 0.30f - r * 0.05f) / 0.30f).coerceIn(0f, 1f)
-                    Row(Modifier.fillMaxWidth().graphicsLayer { alpha = rp; scaleX = 0.92f + 0.08f * rp; scaleY = scaleX }) {
+                // only as many weeks as the month needs, so there is no empty row under it
+                for (r in 0 until (lead + length + 6) / 7) {
+                    Row(Modifier.fillMaxWidth()) {
                         for (c in 0 until 7) {
                             val day = r * 7 + c - lead + 1
                             if (day < 1 || day > length) { Box(Modifier.weight(1f).height(46.dp)); continue }
@@ -224,12 +218,8 @@ private fun CalendarBody(
                             val isToday = isThisMonth && day == todayD
                             val white = fastingAllowed(m, day) && day in 13..15
                             val dot = showsFastDot(m, day, cv)
-                            // after a month change each day pops in, in reading order
-                            val pop = remember { Animatable(if (changed) 0f else 1f) }
-                            LaunchedEffect(Unit) { if (changed) { delay(50L + (r * 7 + c) * 11L); pop.animateTo(1f, spring(0.55f, 450f)) } }
                             Box(
                                 Modifier.weight(1f).height(46.dp).padding(1.dp)
-                                    .graphicsLayer { val k = pop.value; scaleX = 0.5f + 0.5f * k; scaleY = scaleX; alpha = k.coerceIn(0f, 1f) }
                                     .clip(RoundedCornerShape(16.dp))
                                     .background(when { isToday -> fill; white -> pri.copy(alpha = 0.2f); c == 5 -> pri.copy(alpha = 0.08f); else -> Color.Transparent })
                                     .then(if (day == sel && !isToday) Modifier.border(1.5.dp, pri, RoundedCornerShape(16.dp)) else Modifier)
@@ -256,7 +246,7 @@ private fun CalendarBody(
         // the day you touched; it changes with a short slide and fade
         AnimatedContent(
             Triple(ym.first, ym.second, sel), Modifier.fillMaxWidth().padding(top = 10.dp),
-            transitionSpec = { (fadeIn(tween(180, delayMillis = 80)) + slideInVertically(spring(0.8f, 500f)) { it / 5 }) togetherWith fadeOut(tween(70)) }, label = "day",
+            transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(180)) }, label = "day",
         ) { (y, m, d) ->
             val first = hijri(y, m, 1)
             val length = first?.lengthOfMonth() ?: 29
@@ -275,5 +265,10 @@ private fun CalendarBody(
                 Modifier.weight(1f), TextAlign.End,
             )
         }
+        Txt(
+            "Month's prayer times", 14, 700, on,
+            Modifier.padding(top = 10.dp).fillMaxWidth().clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onTimes).padding(vertical = 12.dp),
+            TextAlign.Center,
+        )
     }
 }

@@ -36,12 +36,40 @@ object ShareCard {
     class Part(val text: String, val urdu: Boolean)
 
     fun share(context: Context, arabic: String, parts: List<Part>, reference: String, surahGlyph: Int?) {
-        val file = render(context, arabic, parts, reference, surahGlyph)
+        send(context, render(context, arabic, parts, reference, surahGlyph))
+    }
+
+    private fun send(context: Context, file: File) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri("", uri)
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+    }
+
+    /** A month's prayer times as a picture, in the same green and gold. [rows] and [header] have the same number of columns. */
+    fun shareTable(context: Context, title: String, sub: String, header: List<String>, rows: List<List<String>>) {
+        val height = 330 + rows.size * 50
+        val bmp = Bitmap.createBitmap(W, height, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(0xFF0A2A21.toInt())
+        val face = font(context, R.font.google_sans_flex)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(face, Typeface.BOLD) }
+        fun text(s: String, x: Float, y: Float, size: Float, color: Int) { p.textSize = size; p.color = color; c.drawText(s, x, y, p) }
+        text(title, W / 2f, 90f, 52f, GOLD)
+        text(sub, W / 2f, 140f, 30f, CREAM)
+        // the first column (the date) is wider than the times
+        val first = 250f
+        val step = (W - 60f - first) / (header.size - 1)
+        fun x(i: Int) = if (i == 0) 30f + first / 2f else 30f + first + step * (i - 0.5f)
+        header.forEachIndexed { i, s -> text(s, x(i), 215f, 28f, GOLD) }
+        rows.forEachIndexed { r, row -> row.forEachIndexed { i, s -> text(s, x(i), 270f + r * 50f, 28f, CREAM) } }
+        text("Muslim You", W / 2f, height - 30f, 24f, 0x88F6F0DA.toInt())
+        val dir = File(context.cacheDir, "share").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val out = File(dir, "times-${System.currentTimeMillis()}.png")
+        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        send(context, out)
     }
 
     private fun font(context: Context, id: Int): Typeface = ResourcesCompat.getFont(context, id) ?: Typeface.DEFAULT

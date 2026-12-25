@@ -18,7 +18,7 @@ object Prefs {
     fun init(c: Context) {
         if (app != null) return
         app = c.applicationContext
-        for (f in listOf("settings", "quran", "hadith", "dua")) {
+        for (f in listOf("settings", "quran", "hadith", "dua", "zakat")) {
             c.getSharedPreferences(f, Context.MODE_PRIVATE).all.forEach { (k, v) -> if (v != null && v !is Set<*>) map["$f/$k"] = v }
         }
     }
@@ -26,13 +26,20 @@ object Prefs {
     /** Reads every file again, after a backup has been restored. */
     fun reload(c: Context) {
         map.clear()
-        for (f in listOf("settings", "quran", "hadith", "dua")) {
+        for (f in listOf("settings", "quran", "hadith", "dua", "zakat")) {
             c.getSharedPreferences(f, Context.MODE_PRIVATE).all.forEach { (k, v) -> if (v != null && v !is Set<*>) map["$f/$k"] = v }
         }
     }
 
     fun bool(file: String, key: String, def: Boolean): Boolean = map["$file/$key"] as? Boolean ?: def
     fun int(file: String, key: String, def: Int): Int = map["$file/$key"] as? Int ?: def
+
+    fun string(file: String, key: String): String = map["$file/$key"] as? String ?: ""
+
+    fun setString(file: String, key: String, v: String) {
+        map["$file/$key"] = v
+        app?.getSharedPreferences(file, Context.MODE_PRIVATE)?.edit()?.putString(key, v)?.apply()
+    }
 
     fun setBool(file: String, key: String, v: Boolean) {
         map["$file/$key"] = v
