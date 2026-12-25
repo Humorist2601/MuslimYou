@@ -315,3 +315,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 25 Dec 2026: Android 17 background audio hardening silences an alarm-started service unless its audio is USAGE_ALARM (exact alarm permission held). Ringer mode and DND are therefore checked in code (PrayerAlerts.muted).
 - 25 Dec 2026: stored alert mode 4 is azaan even on silent (3 is the early channel). Owner found the alerts page convoluted: keep it short.
 - 25 Dec 2026: ReminderItem.notify is null for card-only rows (Zakat).
+- 25 Dec 2026: released 0.1.4 (owner approved merge and clean-up). home-content was merged into main; start new work on a new branch from main.
