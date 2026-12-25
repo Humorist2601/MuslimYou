@@ -267,7 +267,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             if (Prefs.bool("settings", "cardHadith", true)) Box(Modifier.height(12.dp))
             if (Prefs.bool("settings", "cardHadith", true)) Daily.hadith(LocalContext.current, now.toLocalDate()).let { h -> HadithCard(h, p) { HadithOpen.pending = h.source } }
             // Ramadan: zakat, always the last card on the page
-            if (ramadan) {
+            if (ramadan && Prefs.bool("settings", "cardZakat", true)) {
                 Box(Modifier.height(12.dp))
                 ReminderCard(p, "Zakat reminder", listOf(Reminder("Work out your zakat", "Many pay it in Ramadan. See what is due on your savings.", open = "Open", action = { SettingsOpen.request = "zakat" })), plain = true)
             }

@@ -153,7 +153,7 @@ private fun Level(
 
 private fun screenTitle(name: String) = when (name) {
     "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Adjust times"; "notifications" -> "Prayer alerts"; "silence" -> "Vibrate at prayer time"; "check" -> "Check that it works"; "sources" -> "Sources and licences"
-    "reminders" -> "Reminders and cards"; "colours" -> "Colours and sky"; "zakat" -> "Zakat"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
+    "reminders" -> "Reminders and cards"; "app" -> "App settings"; "zakat" -> "Zakat"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
 }
 
 /** How far the big title has collapsed into the top bar: 0 at the top, 1 once scrolled 56 dp. */
@@ -193,7 +193,7 @@ private fun ScreenBody(
             "quran" -> QuranSettings(p)
             "hadith" -> HadithSettings(p)
             "dua" -> DuaSettings(p)
-            "colours" -> ColourSettings(p, s, onChange)
+            "app" -> AppPage(p, s, onChange, go)
             "about" -> AboutSettings(p, go)
             "sources" -> SourcesSettings(p)
             "zakat" -> ZakatPage(p)
@@ -238,18 +238,18 @@ private val HITS = listOf(
     Hit("Calculation method", "Namaz", "namaz", MIcon.TUNE), Hit("Asr", "Namaz", "namaz", MIcon.WB_TWILIGHT), Hit("Clock, 12 or 24 hour", "Namaz", "namaz", MIcon.TUNE),
     Hit("Adjust times", "Namaz", "adjust", MIcon.TUNE), Hit("Fine-tune times, minutes for each prayer", "Adjust times", "adjust", MIcon.TUNE), Hit("Makruh times", "Adjust times", "adjust", MIcon.SHIELD),
     Hit("Far north and south, high latitudes", "Adjust times", "adjust", MIcon.EXPLORE), Hit("Hijri date", "Adjust times", "adjust", MIcon.BEDTIME),
-    Hit("Zakat calculator", "Settings", "zakat", MIcon.PAYMENTS), Hit("Backup and restore", "Settings", "backup", MIcon.SHIELD), Hit("Reset settings", "Backup and reset", "backup", MIcon.CLOSE), Hit("Clear bookmarks, recent pages, saved hadith and duas", "Backup and reset", "backup", MIcon.CLOSE),
+    Hit("Zakat calculator", "App settings", "zakat", MIcon.PAYMENTS), Hit("Backup and restore", "App settings", "backup", MIcon.SHIELD), Hit("Reset settings", "Backup and reset", "backup", MIcon.CLOSE), Hit("Clear bookmarks, recent pages, saved hadith and duas", "Backup and reset", "backup", MIcon.CLOSE),
     Hit("Prayer alerts", "Settings", "notifications", MIcon.MOSQUE), Hit("Prayer reminders, notification at prayer time", "Prayer alerts", "notifications", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Prayer alerts", "notifications", MIcon.MOSQUE), Hit("Silence the phone, vibrate at prayer time", "Prayer alerts", "silence", MIcon.BEDTIME), Hit("Sunrise reminder", "Prayer alerts", "notifications", MIcon.WB_TWILIGHT),
     Hit("Test notification", "Prayer alerts", "check", MIcon.MOSQUE), Hit("Next notification", "Prayer alerts", "check", MIcon.MOSQUE), Hit("Battery, allow background activity", "Prayer alerts", "check", MIcon.SHIELD),
     Hit("Reminders and cards", "Settings", "reminders", MIcon.GRID_VIEW), Hit("Verse of the day", "Reminders and cards", "reminders", MIcon.MENU_BOOK), Hit("Hadith of the day", "Reminders and cards", "reminders", MIcon.ARTICLE),
     Hit("Fasting reminders", "Reminders and cards", "reminders", MIcon.GRID_VIEW), Hit("Friday card", "Reminders and cards", "reminders", MIcon.GRID_VIEW), Hit("Tahajjud, Duha, adhkar, witr, Eid reminders", "Reminders and cards", "reminders", MIcon.GRID_VIEW),
     Hit("Quran", "Settings", "quran", MIcon.MENU_BOOK), Hit("Page by page or verse by verse", "Quran", "quran", MIcon.MENU_BOOK), Hit("Colour the marks", "Quran", "quran", MIcon.MENU_BOOK), Hit("Ruled lines", "Quran", "quran", MIcon.MENU_BOOK),
-    Hit("Keep the screen on", "Settings", "main", MIcon.TUNE), Hit("Text size", "Quran, Hadith, Dua", "quran", MIcon.TUNE), Hit("Language, translation", "Quran", "quran", MIcon.MENU_BOOK),
+    Hit("Keep the screen on", "App settings", "app", MIcon.TUNE), Hit("Text size", "Quran, Hadith, Dua", "quran", MIcon.TUNE), Hit("Language, translation", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Tafseer, show the ayah above", "Quran", "quran", MIcon.MENU_BOOK), Hit("Night surahs tile", "Quran", "quran", MIcon.BEDTIME), Hit("Ayat al-Kursi tile", "Quran", "quran", MIcon.MENU_BOOK),
     Hit("Hadith", "Settings", "hadith", MIcon.ARTICLE), Hit("Hadith language", "Hadith", "hadith", MIcon.ARTICLE), Hit("Show the grade", "Hadith", "hadith", MIcon.ARTICLE),
     Hit("Dua", "Settings", "dua", MIcon.VOLUNTEER_ACTIVISM), Hit("Transliteration", "Dua", "dua", MIcon.VOLUNTEER_ACTIVISM), Hit("Hide the narration", "Dua", "dua", MIcon.VOLUNTEER_ACTIVISM),
-    Hit("Colours and sky", "Settings", "colours", MIcon.WB_TWILIGHT), Hit("Follow the sky", "Colours and sky", "colours", MIcon.WB_TWILIGHT), Hit("Sky animation", "Colours and sky", "colours", MIcon.WB_TWILIGHT),
-    Hit("Haptics", "Settings", "main", MIcon.TUNE), Hit("About", "Settings", "about", MIcon.FAVORITE), Hit("Source code", "About", "about", MIcon.ARTICLE), Hit("Sources and licences", "About", "sources", MIcon.SHIELD), Hit("Developer, test tools", "About", "dev", MIcon.SHUFFLE),
+    Hit("Colours and sky", "App settings", "app", MIcon.WB_TWILIGHT), Hit("Follow the sky", "App settings", "app", MIcon.WB_TWILIGHT), Hit("Sky animation", "App settings", "app", MIcon.WB_TWILIGHT),
+    Hit("Haptics", "App settings", "app", MIcon.TUNE), Hit("About", "Settings", "about", MIcon.FAVORITE), Hit("Source code", "About", "about", MIcon.ARTICLE), Hit("Sources and licences", "About", "sources", MIcon.SHIELD), Hit("Developer, test tools", "About", "dev", MIcon.SHUFFLE),
 )
 
 @Composable
@@ -396,7 +396,7 @@ private val SIZES = listOf("Small", "Medium", "Large")
 private val LANGS3 = listOf("Urdu", "English", "Both")
 
 /** Every switch under Cards on Namaz. */
-private val CARD_KEYS = listOf("cardVerse", "cardHadith", "cardFast", "cardFriday", "cardLastThird", "cardDuha", "cardAdhkar", "cardWitr", "cardHijjah", "cardQadr", "cardEid")
+private val CARD_KEYS = listOf("cardVerse", "cardHadith", "cardFast", "cardFriday", "cardLastThird", "cardDuha", "cardAdhkar", "cardWitr", "cardHijjah", "cardQadr", "cardEid", "cardZakat")
 
 // ---------- the main page ----------
 
@@ -417,10 +417,6 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
         val notify = DailyAlerts.KEYS.count { pref("settings", "nt_$it", DailyAlerts.defaultOn(it)) }
         SRow(p, MIcon.GRID_VIEW, 1, 0, "Reminders and cards", "$shown of ${CARD_KEYS.size} cards shown · $notify notify", { go("reminders") }) { Chevron(p) }
     }
-    Section("Tools", p)
-    JoinedGroup(p) {
-        SRow(p, MIcon.PAYMENTS, 0, 1, "Zakat calculator", "Work out what is due", { go("zakat") }) { Chevron(p) }
-    }
     Section("Reading", p)
     JoinedGroup(p) {
         val tiles = listOf("tileNight", "tileKursi").count { pref("quran", it, true) }
@@ -431,17 +427,30 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     }
     Section("App", p)
     JoinedGroup(p) {
-        SRow(p, MIcon.WB_TWILIGHT, 0, 1, "Colours and sky", "${listOf("Follow the sky", "Phone light or dark", "Always light", "Always dark")[s.colours.coerceIn(0, 3)]} · ${listOf("full animation", "battery saver", "still")[Prefs.int("settings", "sky", 0).coerceIn(0, 2)]}", { go("colours") }) { Chevron(p) }
+        SRow(p, MIcon.TUNE, 0, 1, "App settings", "Theme, haptics, screen, zakat, backup", { go("app") }) { Chevron(p) }
+        SRow(p, MIcon.FAVORITE, 3, 1, "About", "Version, sources and licences, developer tools", { go("about") }) { Chevron(p) }
+    }
+    val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
+    if (version != null) Txt("Muslim You $version", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(top = 26.dp), TextAlign.Center)
+}
+
+/** How the app looks and behaves, the zakat calculator and the backup. */
+@Composable
+private fun AppPage(p: Pal, s: Settings, onChange: (Settings) -> Unit, go: (String) -> Unit) {
+    Section("Theme", p)
+    ColourSettings(p, s, onChange)
+    Section("Behaviour", p)
+    JoinedGroup(p) {
         val hap = pref("settings", "haptics", true)
         SRow(p, MIcon.TUNE, 1, 1, "Haptics", "The tick on long press and in the readers", { Prefs.setBool("settings", "haptics", !hap) }) { AppSwitch(p, hap) }
         val keepOn = pref("quran", "keepon", false) || pref("hadith", "keepon", false) || pref("dua", "keepon", false)
         SRow(p, MIcon.TUNE, 2, 1, "Keep the screen on while reading", "The Quran, hadith and dua", { for (f in listOf("quran", "hadith", "dua")) Prefs.setBool(f, "keepon", !keepOn) }) { AppSwitch(p, keepOn) }
-        SRow(p, MIcon.FAVORITE, 3, 1, "About", "Version, sources and licences, developer tools", { go("about") }) { Chevron(p) }
     }
-    Section("Backup", p)
-    JoinedGroup(p) { SRow(p, MIcon.SHIELD, 4, 1, "Backup and reset", "Save or restore everything, or start again", { go("backup") }) { Chevron(p) } }
-    val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
-    if (version != null) Txt("Muslim You $version", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(top = 26.dp), TextAlign.Center)
+    Section("Tools and data", p)
+    JoinedGroup(p) {
+        SRow(p, MIcon.PAYMENTS, 0, 1, "Zakat calculator", "Work out what is due", { go("zakat") }) { Chevron(p) }
+        SRow(p, MIcon.SHIELD, 4, 1, "Backup and reset", "Save or restore everything, or start again", { go("backup") }) { Chevron(p) }
+    }
 }
 
 /** Save everything to a file you pick, restore from one, or put every choice back to how the app started. */
@@ -724,7 +733,7 @@ private fun angles(m: Method): String {
 }
 
 /** One reminder: the card on the Namaz page, and the notification, each with its own switch. [at] says when the notification comes. */
-private class ReminderItem(val title: String, val desc: String, val at: String, val icon: MIcon, val card: String, val notify: String)
+private class ReminderItem(val title: String, val desc: String, val at: String, val icon: MIcon, val card: String, val notify: String?)
 
 private class ReminderGroup(val title: String, val icon: MIcon, val items: List<ReminderItem>)
 
@@ -747,6 +756,7 @@ private val REMINDER_GROUPS = listOf(
         ReminderItem("Dhul Hijjah", "The first nine days", "Each morning of the nine days", MIcon.VOLUNTEER_ACTIVISM, "cardHijjah", "cardHijjah"),
         ReminderItem("Laylat al-Qadr", "The odd nights of the last ten of Ramadan", "After Isha on those nights", MIcon.BEDTIME, "cardQadr", "cardQadr"),
         ReminderItem("Eid", "The days of Eid al-Fitr and Eid al-Adha", "On the morning of Eid", MIcon.MOSQUE, "cardEid", "cardEid"),
+        ReminderItem("Zakat", "A card to work out what is due", "Card only, during Ramadan", MIcon.PAYMENTS, "cardZakat", null),
     )),
 )
 
@@ -775,7 +785,7 @@ private fun ReminderList(p: Pal) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked++; DailyAlerts.reschedule(context) }
     val allowed = asked >= 0 && (android.os.Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
     fun cardOn(r: ReminderItem) = pref("settings", r.card, true)
-    fun notifyOn(r: ReminderItem) = pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify))
+    fun notifyOn(r: ReminderItem) = r.notify != null && pref("settings", "nt_${r.notify}", DailyAlerts.defaultOn(r.notify))
     fun setNotify(r: ReminderItem, on: Boolean) {
         Prefs.setBool("settings", "nt_${r.notify}", on)
         DailyAlerts.reschedule(context)
@@ -784,7 +794,7 @@ private fun ReminderList(p: Pal) {
     val all = REMINDER_GROUPS.flatMap { it.items }
     val cards = all.count { cardOn(it) }
     val notifying = all.count { notifyOn(it) }
-    Txt("The first circle shows the card under the prayer times. The second sends the notification. Filled means on. Tap a name for its times and a test. Nothing leaves your phone.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp))
+    val canNotify = all.filter { it.notify != null }
     Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("All ${all.size}", "Notifying $notifying", "Cards $cards").forEachIndexed { i, label ->
             val sel = filter == i
@@ -808,8 +818,8 @@ private fun ReminderList(p: Pal) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             RoundToggle(p, false, cards == all.size, "All cards") { on -> all.forEach { Prefs.setBool("settings", it.card, on) } }
-            RoundToggle(p, true, notifying == all.size, "All notifications") { on ->
-                all.forEach { Prefs.setBool("settings", "nt_${it.notify}", on) }
+            RoundToggle(p, true, notifying == canNotify.size, "All notifications") { on ->
+                canNotify.forEach { Prefs.setBool("settings", "nt_${it.notify}", on) }
                 DailyAlerts.reschedule(context)
                 if (on && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -825,7 +835,7 @@ private fun ReminderList(p: Pal) {
             Row(Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Canvas(Modifier.size(18.dp)) { drawMIcon(g.icon, Color(p.pri)) }
                 CapLabel(g.title, Color(p.pri), Modifier.padding(start = 8.dp).weight(1f))
-                Txt("$notify of $n notify", 14, 600, Color(p.mut))
+                Txt("$notify of ${items.count { it.notify != null }} notify", 14, 600, Color(p.mut))
             }
             items.forEachIndexed { i, r ->
                 val shape = RoundedCornerShape(topStart = if (i == 0) 16.dp else 6.dp, topEnd = if (i == 0) 16.dp else 6.dp, bottomStart = if (i == n - 1) 16.dp else 6.dp, bottomEnd = if (i == n - 1) 16.dp else 6.dp)
@@ -845,7 +855,8 @@ private fun ReminderList(p: Pal) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         RoundToggle(p, false, cardOn(r), r.title + ", card") { Prefs.setBool("settings", r.card, it) }
-                        RoundToggle(p, true, notifyOn(r), r.title + ", notification") { setNotify(r, it) }
+                        if (r.notify != null) RoundToggle(p, true, notifyOn(r), r.title + ", notification") { setNotify(r, it) }
+                        else Box(Modifier.size(44.dp))
                     }
                 }
             }
@@ -854,8 +865,10 @@ private fun ReminderList(p: Pal) {
     open?.let { r ->
         SheetDialog(p, r.icon, r.title, r.desc, { open = null }) {
             SToggle(p, MIcon.GRID_VIEW, 0, 2, "Show the card", "On the Namaz page, when it is the time", cardOn(r)) { Prefs.setBool("settings", r.card, it) }
-            SToggle(p, MIcon.MOSQUE, 1, 2, "Send a notification", r.at, notifyOn(r)) { setNotify(r, it) }
-            SRow(p, MIcon.SHIELD, 2, 1, "Send a test now", "Shows how the notification looks", { if (allowed) DailyAlerts.test(context, r.notify) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) })
+            if (r.notify != null) {
+                SToggle(p, MIcon.MOSQUE, 1, 2, "Send a notification", r.at, notifyOn(r)) { setNotify(r, it) }
+                SRow(p, MIcon.SHIELD, 2, 1, "Send a test now", "Shows how the notification looks", { if (allowed) DailyAlerts.test(context, r.notify) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) })
+            }
         }
     }
 }
@@ -932,6 +945,7 @@ private fun NotificationSettings(p: Pal, go: (String) -> Unit) {
         if (want && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
     if (!allowed) JoinedGroup(p) { SRow(p, MIcon.SHIELD, 2, 1, "Notifications are off", "Allow them for Muslim You to receive these", { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Pill(p, "Allow") } }
+    if (!allowed) Spacer(Modifier.height(12.dp))
     JoinedGroup(p) {
         SRow(p, MIcon.TUNE, 1, 2, "Alert with", modeName(mode), { dialog = "mode" }) { Chevron(p) }
         SRow(p, MIcon.BEDTIME, 2, 2, "Remind me", leadLabel(Prefs.int("settings", "remindLead", 0)), { dialog = "lead" }) { Chevron(p) }

@@ -133,3 +133,5 @@
 - Open clock works with the standard Android clock; Background activity shows Android's allow box; zakat has Clear all amounts; the month's times share as a picture like the verses.
 - The azaan plays at the alarm volume, and stays quiet when the phone is on silent, vibrate or Do Not Disturb. With azaan chosen, Send a test plays it after 10 seconds.
 - Alert with has an "Azaan, even on silent" choice. The azaan preview, next notification, test and battery limit are on the Check that it works page.
+- Settings: App is one row (theme, haptics, screen on, zakat, backup); About is joined under it at the end. No tip on Reminders and cards.
+- Reminders and cards has a card-only Zakat row for the Ramadan card.
