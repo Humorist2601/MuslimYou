@@ -47,24 +47,66 @@ object ShareCard {
         context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
     }
 
-    /** A month's prayer times as a picture, in the same green and gold. [rows] and [header] have the same number of columns. */
+    /** What every shared picture stands on: the deep green, the faint star and the gold double frame, [h] tall. */
+    private fun backdrop(c: Canvas, p: Paint, h: Int) {
+        // background: deep green, a little lighter in the middle
+        p.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), 0xFF0C3328.toInt(), 0xFF061C16.toInt(), Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, W.toFloat(), h.toFloat(), p)
+        p.shader = RadialGradient(W / 2f, h * 0.45f, W * 0.8f, 0x331F7A5C, 0x00000000, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, W.toFloat(), h.toFloat(), p)
+        p.shader = null
+        // the star: two squares turned against each other, at three sizes
+        p.style = Paint.Style.STROKE
+        p.color = GOLD; p.alpha = 22; p.strokeWidth = 3f
+        for (r in listOf(300f, 420f, 540f)) {
+            for (turn in 0..1) {
+                val path = Path()
+                for (k in 0..3) {
+                    val a = Math.toRadians(45.0 * turn + 90.0 * k + 45.0)
+                    val x = W / 2f + r * cos(a).toFloat(); val y = h / 2f + r * sin(a).toFloat()
+                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close(); c.drawPath(path, p)
+            }
+        }
+        // the gold frame, two lines
+        p.color = GOLD; p.alpha = 210; p.strokeWidth = 3f
+        c.drawRoundRect(RectF(36f, 36f, W - 36f, h - 36f), 44f, 44f, p)
+        p.alpha = 90; p.strokeWidth = 1.5f
+        c.drawRoundRect(RectF(54f, 54f, W - 54f, h - 54f), 32f, 32f, p)
+        p.style = Paint.Style.FILL
+    }
+
+    /** A small diamond between two lines. */
+    private fun ornament(c: Canvas, p: Paint, y: Float) {
+        p.color = GOLD; p.alpha = 150; p.strokeWidth = 2f
+        c.drawRect(W / 2f - 180f, y, W / 2f - 28f, y + 2f, p)
+        c.drawRect(W / 2f + 28f, y, W / 2f + 180f, y + 2f, p)
+        val d = Path().apply { moveTo(W / 2f, y - 10f); lineTo(W / 2f + 10f, y + 1f); lineTo(W / 2f, y + 12f); lineTo(W / 2f - 10f, y + 1f); close() }
+        p.alpha = 220; c.drawPath(d, p)
+    }
+
+    /** A month's prayer times as a picture like the verse ones. [rows] and [header] have the same number of columns. */
     fun shareTable(context: Context, title: String, sub: String, header: List<String>, rows: List<List<String>>) {
-        val height = 330 + rows.size * 50
+        val height = 560 + rows.size * 46
         val bmp = Bitmap.createBitmap(W, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        c.drawColor(0xFF0A2A21.toInt())
+        backdrop(c, Paint(Paint.ANTI_ALIAS_FLAG), height)
         val face = font(context, R.font.google_sans_flex)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER; typeface = Typeface.create(face, Typeface.BOLD) }
-        fun text(s: String, x: Float, y: Float, size: Float, color: Int) { p.textSize = size; p.color = color; c.drawText(s, x, y, p) }
-        text(title, W / 2f, 90f, 52f, GOLD)
-        text(sub, W / 2f, 140f, 30f, CREAM)
+        val bold = Typeface.create(face, Typeface.BOLD)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+        fun text(s: String, x: Float, y: Float, size: Float, color: Int, type: Typeface = face) { p.typeface = type; p.textSize = size; p.color = color; c.drawText(s, x, y, p) }
+        text(title, W / 2f, 150f, 56f, GOLD, bold)
+        text(sub, W / 2f, 200f, 30f, CREAM)
+        ornament(c, Paint(Paint.ANTI_ALIAS_FLAG), 240f)
         // the first column (the date) is wider than the times
-        val first = 250f
-        val step = (W - 60f - first) / (header.size - 1)
-        fun x(i: Int) = if (i == 0) 30f + first / 2f else 30f + first + step * (i - 0.5f)
-        header.forEachIndexed { i, s -> text(s, x(i), 215f, 28f, GOLD) }
-        rows.forEachIndexed { r, row -> row.forEachIndexed { i, s -> text(s, x(i), 270f + r * 50f, 28f, CREAM) } }
-        text("Muslim You", W / 2f, height - 30f, 24f, 0x88F6F0DA.toInt())
+        val left = 80f; val first = 230f
+        val step = (W - 2 * left - first) / (header.size - 1)
+        fun x(i: Int) = if (i == 0) left + first / 2f else left + first + step * (i - 0.5f)
+        header.forEachIndexed { i, s -> text(s, x(i), 320f, 28f, GOLD, bold) }
+        rows.forEachIndexed { r, row -> row.forEachIndexed { i, s -> text(s, x(i), 372f + r * 46f, 27f, CREAM) } }
+        ornament(c, Paint(Paint.ANTI_ALIAS_FLAG), height - 150f)
+        text("Muslim You", W / 2f, height - 90f, 28f, 0x78F6F0DA)
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
         val out = File(dir, "times-${System.currentTimeMillis()}.png")
@@ -84,32 +126,7 @@ object ShareCard {
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        // background: deep green, a little lighter in the middle
-        p.shader = LinearGradient(0f, 0f, 0f, H.toFloat(), 0xFF0C3328.toInt(), 0xFF061C16.toInt(), Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
-        p.shader = RadialGradient(W / 2f, H * 0.45f, W * 0.8f, 0x331F7A5C, 0x00000000, Shader.TileMode.CLAMP)
-        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
-        p.shader = null
-        // the star: two squares turned against each other, at three sizes
-        p.style = Paint.Style.STROKE
-        p.color = GOLD; p.alpha = 22; p.strokeWidth = 3f
-        for (r in listOf(300f, 420f, 540f)) {
-            for (turn in 0..1) {
-                val path = Path()
-                for (k in 0..3) {
-                    val a = Math.toRadians(45.0 * turn + 90.0 * k + 45.0)
-                    val x = W / 2f + r * cos(a).toFloat(); val y = H / 2f + r * sin(a).toFloat()
-                    if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                path.close(); c.drawPath(path, p)
-            }
-        }
-        // the gold frame, two lines
-        p.color = GOLD; p.alpha = 210; p.strokeWidth = 3f
-        c.drawRoundRect(RectF(36f, 36f, W - 36f, H - 36f), 44f, 44f, p)
-        p.alpha = 90; p.strokeWidth = 1.5f
-        c.drawRoundRect(RectF(54f, 54f, W - 54f, H - 54f), 32f, 32f, p)
-        p.style = Paint.Style.FILL
+        backdrop(c, p, H)
 
         val textW = W - 220
         // top: the surah in calligraphy
@@ -121,15 +138,7 @@ object ShareCard {
             c.save(); c.translate(110f, top); l.draw(c); c.restore()
             top += l.height + 14f
         }
-        // a small diamond between two lines
-        fun ornament(y: Float) {
-            p.color = GOLD; p.alpha = 150; p.strokeWidth = 2f
-            c.drawRect(W / 2f - 180f, y, W / 2f - 28f, y + 2f, p)
-            c.drawRect(W / 2f + 28f, y, W / 2f + 180f, y + 2f, p)
-            val d = Path().apply { moveTo(W / 2f, y - 10f); lineTo(W / 2f + 10f, y + 1f); lineTo(W / 2f, y + 12f); lineTo(W / 2f - 10f, y + 1f); close() }
-            p.alpha = 220; c.drawPath(d, p)
-        }
-        ornament(top + 6f)
+        ornament(c, p, top + 6f)
         top += 50f
 
         // the ayah and the translation, shrunk together until they fit between the ornament and the footer
@@ -164,7 +173,7 @@ object ShareCard {
         }
 
         // footer: the reference, and the app's name
-        ornament(H - 215f)
+        ornament(c, p, H - 215f)
         val refPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; typeface = Typeface.create(sansFace, Typeface.BOLD); textSize = 40f }
         val rl = layout(reference, refPaint, textW, false, 1f)
         c.save(); c.translate(110f, H - 185f); rl.draw(c); c.restore()

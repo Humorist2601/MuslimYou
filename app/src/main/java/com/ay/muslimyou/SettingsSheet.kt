@@ -151,7 +151,7 @@ private fun Level(
 }
 
 private fun screenTitle(name: String) = when (name) {
-    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Adjust times"; "notifications" -> "Notifications"; "sources" -> "Sources and licences"
+    "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Adjust times"; "notifications" -> "Prayer alerts"; "silence" -> "Vibrate at prayer time"; "sources" -> "Sources and licences"
     "reminders" -> "Reminders and cards"; "colours" -> "Colours and sky"; "zakat" -> "Zakat"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
 }
 
@@ -187,6 +187,7 @@ private fun ScreenBody(
             "reminders" -> ReminderList(p)
             "adjust" -> AdjustSettings(p, s, onChange)
             "notifications" -> NotificationSettings(p, go)
+            "silence" -> SilenceSettings(p)
             "quran" -> QuranSettings(p)
             "hadith" -> HadithSettings(p)
             "dua" -> DuaSettings(p)
@@ -236,8 +237,8 @@ private val HITS = listOf(
     Hit("Adjust times", "Namaz", "adjust", MIcon.TUNE), Hit("Fine-tune times, minutes for each prayer", "Adjust times", "adjust", MIcon.TUNE), Hit("Makruh times", "Adjust times", "adjust", MIcon.SHIELD),
     Hit("Far north and south, high latitudes", "Adjust times", "adjust", MIcon.EXPLORE), Hit("Hijri date", "Adjust times", "adjust", MIcon.BEDTIME),
     Hit("Zakat calculator", "Settings", "zakat", MIcon.PAYMENTS), Hit("Backup and restore", "Settings", "backup", MIcon.SHIELD), Hit("Reset settings", "Backup and reset", "backup", MIcon.CLOSE), Hit("Clear bookmarks, recent pages, saved hadith and duas", "Backup and reset", "backup", MIcon.CLOSE),
-    Hit("Notifications", "Settings", "notifications", MIcon.MOSQUE), Hit("Prayer reminders, notification at prayer time", "Notifications", "notifications", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Notifications", "notifications", MIcon.MOSQUE), Hit("Silence the phone, vibrate at prayer time", "Notifications", "notifications", MIcon.BEDTIME), Hit("Sunrise reminder", "Notifications", "notifications", MIcon.WB_TWILIGHT),
-    Hit("Test notification", "Notifications", "notifications", MIcon.MOSQUE), Hit("Next notification", "Notifications", "notifications", MIcon.MOSQUE), Hit("Battery, allow background activity", "Notifications", "notifications", MIcon.SHIELD),
+    Hit("Prayer alerts", "Settings", "notifications", MIcon.MOSQUE), Hit("Prayer reminders, notification at prayer time", "Prayer alerts", "notifications", MIcon.MOSQUE), Hit("Azaan, vibrate or silent", "Prayer alerts", "notifications", MIcon.MOSQUE), Hit("Silence the phone, vibrate at prayer time", "Prayer alerts", "silence", MIcon.BEDTIME), Hit("Sunrise reminder", "Prayer alerts", "notifications", MIcon.WB_TWILIGHT),
+    Hit("Test notification", "Prayer alerts", "notifications", MIcon.MOSQUE), Hit("Next notification", "Prayer alerts", "notifications", MIcon.MOSQUE), Hit("Battery, allow background activity", "Prayer alerts", "notifications", MIcon.SHIELD),
     Hit("Reminders and cards", "Settings", "reminders", MIcon.GRID_VIEW), Hit("Verse of the day", "Reminders and cards", "reminders", MIcon.MENU_BOOK), Hit("Hadith of the day", "Reminders and cards", "reminders", MIcon.ARTICLE),
     Hit("Fasting reminders", "Reminders and cards", "reminders", MIcon.GRID_VIEW), Hit("Friday card", "Reminders and cards", "reminders", MIcon.GRID_VIEW), Hit("Tahajjud, Duha, adhkar, witr, Eid reminders", "Reminders and cards", "reminders", MIcon.GRID_VIEW),
     Hit("Quran", "Settings", "quran", MIcon.MENU_BOOK), Hit("Page by page or verse by verse", "Quran", "quran", MIcon.MENU_BOOK), Hit("Colour the marks", "Quran", "quran", MIcon.MENU_BOOK), Hit("Ruled lines", "Quran", "quran", MIcon.MENU_BOOK),
@@ -409,7 +410,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     }
     Section("Notifications and reminders", p)
     JoinedGroup(p) {
-        SRow(p, MIcon.MOSQUE, 0, 0, "Notifications", "Prayer times: ${reminderSummary().replaceFirstChar { it.lowercase() }}", { go("notifications") }) { Chevron(p) }
+        SRow(p, MIcon.MOSQUE, 0, 0, "Prayer alerts", reminderSummary(), { go("notifications") }) { Chevron(p) }
         val shown = CARD_KEYS.count { pref("settings", it, true) }
         val notify = DailyAlerts.KEYS.count { pref("settings", "nt_$it", DailyAlerts.defaultOn(it)) }
         SRow(p, MIcon.GRID_VIEW, 1, 0, "Reminders and cards", "$shown of ${CARD_KEYS.size} cards shown · $notify notify", { go("reminders") }) { Chevron(p) }
@@ -558,87 +559,6 @@ private fun reminderSummary(): String {
 }
 
 /** A notification at each prayer time: silent, with a vibration, or with the azaan (once its recording is in the app). Sunrise is off until you turn it on. */
-@Composable
-private fun RemindersSettings(p: Pal) {
-    val context = LocalContext.current
-    val on = pref("settings", "remind", false)
-    var dialog by remember { mutableStateOf("") }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) { Prefs.setBool("settings", "remind", true); PrayerAlerts.reschedule(context) }
-    }
-    JoinedGroup(p) {
-        SToggle(p, MIcon.MOSQUE, 0, 2, "Remind me at prayer time", "A notification on your phone. Nothing leaves it.", on) { want ->
-            if (want && android.os.Build.VERSION.SDK_INT >= 33 &&
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-            ) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-            else { Prefs.setBool("settings", "remind", want); PrayerAlerts.reschedule(context) }
-        }
-    }
-    if (on) {
-        val azaan = PrayerAlerts.hasAzaan(context)
-        val modes = if (azaan) listOf(0, 1, 2) else listOf(1, 2)
-        val mode = PrayerAlerts.mode(context)
-        Section("Alert", p)
-        JoinedGroup(p) {
-            SRow(p, MIcon.TUNE, 1, 2, "Alert with", listOf("Azaan", "Vibrate", "Silent")[mode], { dialog = "mode" }) { Chevron(p) }
-            SRow(p, MIcon.BEDTIME, 2, 2, "Remind me", leadLabel(Prefs.int("settings", "remindLead", 0)), { dialog = "lead" }) { Chevron(p) }
-            if (azaan && mode == 0) {
-                fun clock(t: Int) = "${t / 60}:${"%02d".format(t % 60)}"
-                val now = AzaanPreview.playing == 0
-                SRow(p, MIcon.MOSQUE, 3, 2, "Listen to the azaan", if (now) "Playing  ${clock(AzaanPreview.seconds)} of ${clock(AzaanPreview.length)}" else "Plays here, at the media volume", { AzaanPreview.toggle(context, 0) }) {
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(p.heroColor()), contentAlignment = Alignment.Center) {
-                        Canvas(Modifier.size(20.dp)) {
-                            val w = size.width
-                            if (now) drawRoundRect(p.heroOn(), androidx.compose.ui.geometry.Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
-                            else drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.28f, w * 0.14f); lineTo(w * 0.88f, w * 0.5f); lineTo(w * 0.28f, w * 0.86f); close() }, p.heroOn())
-                        }
-                    }
-                }
-            }
-        }
-        // the preview stops when you leave the page, and its clock follows the sound
-        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { AzaanPreview.stop() } }
-        LaunchedEffect(AzaanPreview.playing) { while (AzaanPreview.playing >= 0) { AzaanPreview.tick(); kotlinx.coroutines.delay(500) } }
-        Section("Times", p)
-        JoinedGroup(p) {
-            ALERT_TIMES.forEachIndexed { i, name ->
-                val checked = pref("settings", "rm_$name", name != "Sunrise")
-                val own = Prefs.int("settings", "rmm_$name", -1)
-                val how = if (own in modes) MODE_NAMES[own] else "Same as above"
-                // the row chooses how this time alerts; the switch turns it on or off
-                SRow(p, MIcon.MOSQUE, i, 0, name, if (checked) how else "Off", { dialog = "rmm_$name" }, prayer = name) {
-                    Box(Modifier.pressClick(0.96f, tick = true, onClick = { Prefs.setBool("settings", "rm_$name", !checked); PrayerAlerts.reschedule(context) })) { AppSwitch(p, checked) }
-                }
-            }
-        }
-        Txt("Your phone's silent and do-not-disturb modes still apply. If reminders arrive late, allow the app to run without battery limits.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
-        if (dialog.startsWith("rmm_")) {
-            val name = dialog.removePrefix("rmm_")
-            // the azaan never sounds at sunrise
-            val own = if (name == "Sunrise") modes - 0 else modes
-            val choices = listOf(-1) + own
-            ChoiceDialog(
-                p, MIcon.MOSQUE, "$name alert", "How this one tells you.",
-                choices.map { m -> (if (m < 0) "Same as above" else MODE_NAMES[m]) to null },
-                choices.indexOf(Prefs.int("settings", "rmm_$name", -1)).coerceAtLeast(0),
-                { Prefs.setInt("settings", "rmm_$name", choices[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
-            )
-        }
-        when (dialog) {
-            "mode" -> ChoiceDialog(
-                p, MIcon.TUNE, "Alert with", "How a reminder tells you.",
-                modes.map { m -> listOf("Azaan" to "The whole azaan plays at the time, with a Stop button", "Vibrate" to "Vibrates, no sound", "Silent" to "A notification only, no sound or vibration")[m] },
-                modes.indexOf(mode).coerceAtLeast(0), { Prefs.setInt("settings", "remindMode", modes[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
-            )
-            "lead" -> ChoiceDialog(
-                p, MIcon.BEDTIME, "Remind me", "How long before the time.",
-                LEADS.map { leadLabel(it) to null }, LEADS.indexOf(Prefs.int("settings", "remindLead", 0)).coerceAtLeast(0),
-                { Prefs.setInt("settings", "remindLead", LEADS[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
-            )
-        }
-    }
-    SilenceSettings(p)
-}
 
 private val ZAKAT_OWNED = listOf("cash" to "Cash and bank", "gold" to "Gold, today's value", "silver" to "Silver, today's value", "business" to "Business stock and investments", "owed" to "Money owed to you")
 
@@ -649,6 +569,7 @@ private val ZAKAT_OWNED = listOf("cash" to "Cash and bank", "gold" to "Gold, tod
 @Composable
 private fun ZakatPage(p: Pal) {
     var edit by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var clearing by remember { mutableStateOf(false) }
     fun value(k: String) = Prefs.string("zakat", k).toDoubleOrNull() ?: 0.0
     fun money(v: Double) = java.text.NumberFormat.getIntegerInstance().format(Math.round(v))
     fun shown(k: String) = if (value(k) > 0) money(value(k)) else "Tap to enter"
@@ -679,6 +600,11 @@ private fun ZakatPage(p: Pal) {
         }
         SRow(p, MIcon.VOLUNTEER_ACTIVISM, 0, 2, due, why, null)
     }
+    val amounts = ZAKAT_OWNED.map { it.first } + "debts"
+    if (amounts.any { value(it) > 0 }) Box(Modifier.padding(top = 10.dp)) {
+        JoinedGroup(p) { SRow(p, MIcon.CLOSE, 0, 1, "Clear all amounts", "The price per gram stays", { clearing = true }) }
+    }
+    if (clearing) ConfirmDialog(p, MIcon.CLOSE, "Clear all amounts?", "What you have and what you owe are emptied.", "Clear", { amounts.forEach { Prefs.remove("zakat", it) } }, { clearing = false })
     Txt("For wealth held for a lunar year. This is a guide, not a ruling: check your own case with a scholar.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
     edit?.let { (key, title) ->
         SheetDialog(p, MIcon.PAYMENTS, title, "Numbers only. Kept on this phone.", { edit = null }) {
@@ -933,45 +859,104 @@ private fun ReminderList(p: Pal) {
     }
 }
 
-/** Notifications: at each prayer time, a test, and what comes next. What each reminder does is on the Reminders page. */
+/**
+ * Prayer alerts: how they sound, then each time with a bell to switch it. There is no separate main switch: the first bell turned on
+ * starts the reminders and the last one turned off stops them ("remind").
+ */
 @Composable
 private fun NotificationSettings(p: Pal, go: (String) -> Unit) {
     val context = LocalContext.current
     var asked by remember { mutableStateOf(0) }
+    var back by remember { mutableStateOf(0) }
     var dialog by remember { mutableStateOf("") }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked++; DailyAlerts.reschedule(context) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked++; PrayerAlerts.reschedule(context); DailyAlerts.reschedule(context) }
+    val battery = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { back++ }
     val allowed = asked >= 0 && (android.os.Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-    Txt("Notifications on your phone, at the times shown. Nothing leaves it.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+    val on = pref("settings", "remind", false)
+    val azaan = PrayerAlerts.hasAzaan(context)
+    val modes = if (azaan) listOf(0, 1, 2) else listOf(1, 2)
+    val mode = PrayerAlerts.mode(context)
+    fun bell(name: String) = on && Prefs.bool("settings", "rm_$name", name != "Sunrise")
+    fun setBell(name: String, want: Boolean) {
+        // the first bell from all off: only that one comes on
+        if (want && !on) ALERT_TIMES.forEach { Prefs.setBool("settings", "rm_$it", false) }
+        Prefs.setBool("settings", "rm_$name", want)
+        Prefs.setBool("settings", "remind", want || ALERT_TIMES.any { it != name && bell(it) })
+        PrayerAlerts.reschedule(context)
+        if (want && !allowed) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
     if (!allowed) JoinedGroup(p) { SRow(p, MIcon.SHIELD, 2, 1, "Notifications are off", "Allow them for Muslim You to receive these", { ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Pill(p, "Allow") } }
-    Section("Prayer times", p)
-    RemindersSettings(p)
-    Section("Verse, hadith and other reminders", p)
     JoinedGroup(p) {
-        val n = DailyAlerts.KEYS.count { pref("settings", "nt_$it", DailyAlerts.defaultOn(it)) }
-        SRow(p, MIcon.GRID_VIEW, 1, 2, "Reminders and cards", "$n of ${DailyAlerts.KEYS.size} notify", { go("reminders") }) { Chevron(p) }
-    }
-    Section("Check that it works", p)
-    JoinedGroup(p) {
-        val next = if (asked >= 0) (listOfNotNull(PrayerAlerts.next(context), DailyAlerts.next(context)).minByOrNull { it.first }) else null
-        val fmt = java.time.format.DateTimeFormatter.ofPattern(if (pref("settings", "h12", false)) "EEE h:mm a" else "EEE HH:mm")
-        SRow(p, MIcon.BEDTIME, 0, 1, "Next notification", if (next == null) "Nothing is set. Turn a reminder on." else "${next.second}, ${next.first.format(fmt)}", null)
-        SRow(p, MIcon.MOSQUE, 1, 1, "Send a test notification", "Shows how one looks, right now", { if (allowed) dialog = "test" else ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Chevron(p) }
-        SRow(p, MIcon.SHIELD, 2, 1, "Allow background activity", "If reminders arrive late, remove the battery limit", {
-            try { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) {}
-        }) { Chevron(p) }
-    }
-    if (dialog == "test") ChoiceDialog(
-        p, MIcon.MOSQUE, "Send a test notification", "It arrives at once and says Test.",
-        listOf("Prayer reminder" to "The next prayer, without sound", "Verse of the day" to null, "Hadith of the day" to null, "Friday" to null),
-        -1, {
-            when (it) {
-                0 -> PrayerAlerts.test(context)
-                1 -> DailyAlerts.test(context, "verse")
-                2 -> DailyAlerts.test(context, "hadith")
-                else -> DailyAlerts.test(context, "friday")
+        SRow(p, MIcon.TUNE, 1, 2, "Alert with", listOf("Azaan", "Vibrate", "Silent")[mode], { dialog = "mode" }) { Chevron(p) }
+        SRow(p, MIcon.BEDTIME, 2, 2, "Remind me", leadLabel(Prefs.int("settings", "remindLead", 0)), { dialog = "lead" }) { Chevron(p) }
+        if (azaan && (mode == 0 || ALERT_TIMES.any { Prefs.int("settings", "rmm_$it", -1) == 0 })) {
+            fun clock(t: Int) = "${t / 60}:${"%02d".format(t % 60)}"
+            val now = AzaanPreview.playing == 0
+            SRow(p, MIcon.MOSQUE, 3, 2, "Listen to the azaan", if (now) "Playing  ${clock(AzaanPreview.seconds)} of ${clock(AzaanPreview.length)}" else "Plays here, at the media volume", { AzaanPreview.toggle(context, 0) }) {
+                Box(Modifier.size(44.dp).clip(CircleShape).background(p.heroColor()), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(20.dp)) {
+                        val w = size.width
+                        if (now) drawRoundRect(p.heroOn(), androidx.compose.ui.geometry.Offset(w * 0.2f, w * 0.2f), androidx.compose.ui.geometry.Size(w * 0.6f, w * 0.6f), androidx.compose.ui.geometry.CornerRadius(w * 0.1f))
+                        else drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.28f, w * 0.14f); lineTo(w * 0.88f, w * 0.5f); lineTo(w * 0.28f, w * 0.86f); close() }, p.heroOn())
+                    }
+                }
             }
-        }, { dialog = "" },
-    )
+        }
+        val quiet = if (!pref("settings", "quiet", false)) "Off" else if (!Silencer.allowed(context)) "Needs Do Not Disturb access"
+        else "On · ${Prefs.int("settings", "quietFor", 20)} min, Jumu'ah ${Prefs.int("settings", "quietJumFor", 45)} min"
+        SRow(p, MIcon.BEDTIME, 0, 2, "Vibrate at prayer time", quiet, { go("silence") }) { Chevron(p) }
+        val next = if (asked >= 0 && on) PrayerAlerts.next(context) else null
+        val fmt = java.time.format.DateTimeFormatter.ofPattern(if (pref("settings", "h12", false)) "EEE h:mm a" else "EEE HH:mm")
+        SRow(p, MIcon.BEDTIME, 0, 1, "Next notification", if (next == null) "Nothing is set. Turn a bell on." else "${next.second}, ${next.first.format(fmt)}", null)
+        SRow(p, MIcon.MOSQUE, 1, 1, "Send a test", "The next prayer, without sound", { if (allowed) PrayerAlerts.test(context) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Chevron(p) }
+        val power = context.getSystemService(android.os.PowerManager::class.java)
+        val free = back >= 0 && power.isIgnoringBatteryOptimizations(context.packageName)
+        SRow(p, MIcon.SHIELD, 2, 1, "Background activity", if (free) "Allowed" else "If reminders arrive late, remove the battery limit", if (free) null else {
+            {
+                // Android's own box over this page; its full list only if the box cannot be shown
+                try { battery.launch(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:${context.packageName}"))) }
+                catch (e: Exception) { try { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (e: Exception) {} }
+            }
+        }) { if (!free) Chevron(p) }
+    }
+    // the preview stops when you leave the page, and its clock follows the sound
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { AzaanPreview.stop() } }
+    LaunchedEffect(AzaanPreview.playing) { while (AzaanPreview.playing >= 0) { AzaanPreview.tick(); kotlinx.coroutines.delay(500) } }
+    Section("Prayer times", p)
+    JoinedGroup(p) {
+        ALERT_TIMES.forEachIndexed { i, name ->
+            val own = Prefs.int("settings", "rmm_$name", -1)
+            val how = if (own in modes) MODE_NAMES[own] else "Same as above"
+            SRow(p, MIcon.MOSQUE, i, 0, name, if (bell(name)) how else "Off", { dialog = "rmm_$name" }, prayer = name) {
+                RoundToggle(p, true, bell(name), "$name notification") { setBell(name, it) }
+            }
+        }
+    }
+    Txt("Tap a name to choose how it alerts. Your phone's silent and do-not-disturb modes still apply.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp))
+    if (dialog.startsWith("rmm_")) {
+        val name = dialog.removePrefix("rmm_")
+        // the azaan never sounds at sunrise
+        val own = if (name == "Sunrise") modes - 0 else modes
+        val choices = listOf(-1) + own
+        ChoiceDialog(
+            p, MIcon.MOSQUE, "$name alert", "How this one tells you.",
+            choices.map { m -> (if (m < 0) "Same as above" else MODE_NAMES[m]) to null },
+            choices.indexOf(Prefs.int("settings", "rmm_$name", -1)).coerceAtLeast(0),
+            { Prefs.setInt("settings", "rmm_$name", choices[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
+        )
+    }
+    when (dialog) {
+        "mode" -> ChoiceDialog(
+            p, MIcon.TUNE, "Alert with", "How a reminder tells you.",
+            modes.map { m -> listOf("Azaan" to "The whole azaan plays at the time, with a Stop button", "Vibrate" to "Vibrates, no sound", "Silent" to "A notification only, no sound or vibration")[m] },
+            modes.indexOf(mode).coerceAtLeast(0), { Prefs.setInt("settings", "remindMode", modes[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
+        )
+        "lead" -> ChoiceDialog(
+            p, MIcon.BEDTIME, "Remind me", "How long before the time.",
+            LEADS.map { leadLabel(it) to null }, LEADS.indexOf(Prefs.int("settings", "remindLead", 0)).coerceAtLeast(0),
+            { Prefs.setInt("settings", "remindLead", LEADS[it]); PrayerAlerts.reschedule(context) }, { dialog = "" },
+        )
+    }
 }
 
 @Composable

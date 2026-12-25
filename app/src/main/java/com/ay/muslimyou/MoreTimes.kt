@@ -109,11 +109,14 @@ private fun ClockButton(p: Pal) {
     Row(
         Modifier.fillMaxWidth().popIn(420L).clip(RoundedCornerShape(16.dp)).background(Color(p.pri).copy(alpha = 0.12f))
             .clickable {
-                try {
-                    context.startActivity(android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (e: Exception) {
-                    android.widget.Toast.makeText(context, "No clock app found", android.widget.Toast.LENGTH_SHORT).show()
+                // the alarms page first; if a clock does not offer it, the clock app itself
+                val pm = context.packageManager
+                val tries = listOf(android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)) +
+                    listOf("com.android.deskclock", "com.google.android.deskclock").mapNotNull { pm.getLaunchIntentForPackage(it) }
+                val opened = tries.any { intent ->
+                    try { context.startActivity(intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e: Exception) { false }
                 }
+                if (!opened) android.widget.Toast.makeText(context, "No clock app found", android.widget.Toast.LENGTH_SHORT).show()
             }
             .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,

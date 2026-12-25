@@ -310,3 +310,5 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 25 Dec 2026: per-prayer alert is `rmm_<Name>` (-1 or unset follows `remindMode`).
 - 25 Dec 2026: zakat figures are strings in the "zakat" preferences, left out of the backup on purpose. Nisab weights (612.36 g silver, 87.48 g gold) and the list of what counts are unchecked by a scholar.
 - 25 Dec 2026: the calendar card's height follows its content. No per-day pop-in (owner disliked it).
+- 25 Dec 2026: Prayer alerts and Reminders and cards stay separate pages (owner's choice). "remind" is true while any prayer bell is on.
+- 25 Dec 2026: AOSP's clock answers SHOW_ALARMS only to apps holding SET_ALARM. REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is fine here as the app is private, not on Play.

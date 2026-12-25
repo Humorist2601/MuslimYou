@@ -55,7 +55,7 @@ internal fun MonthTimes(p: Pal, s: Settings, ym: Pair<Int, Int>, maxHeight: Dp, 
     val today = LocalDate.now()
     Column(Modifier.fillMaxWidth().heightIn(max = maxHeight).padding(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Back to the calendar" }.pressClick(0.9f, onClick = onBack), contentAlignment = Alignment.Center) { Txt("‹", 26, 600, pri) }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Back to the calendar" }.pressClick(0.9f, onClick = onBack), contentAlignment = Alignment.Center) { androidx.compose.foundation.Canvas(Modifier.size(16.dp)) { drawChevronLeft(pri) } }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Txt(title, 20, 700, on)
                 Txt("Prayer times · ${s.placeName}", 12, 400, mut)

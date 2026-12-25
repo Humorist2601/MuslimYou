@@ -187,7 +187,7 @@ private fun CalendarBody(
     fun civil(y: Int, m: Int, day: Int): LocalDate = LocalDate.from(HijrahDate.of(y, m, day)).minusDays(shift.toLong())
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Previous month" }.pressClick(0.9f, onClick = onPrev), contentAlignment = Alignment.Center) { Txt("‹", 26, 600, pri) }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Previous month" }.pressClick(0.9f, onClick = onPrev), contentAlignment = Alignment.Center) { androidx.compose.foundation.Canvas(Modifier.size(16.dp)) { drawChevronLeft(pri) } }
             AnimatedContent(ym, Modifier.weight(1f).clipToBounds(), transitionSpec = monthSpec, contentAlignment = Alignment.Center, label = "title") { (y, m) ->
                 val len = hijri(y, m, 1)?.lengthOfMonth() ?: 29
                 val a = if (hijri(y, m, 1) != null) civil(y, m, 1) else LocalDate.now()
@@ -197,7 +197,7 @@ private fun CalendarBody(
                     Txt("${a.format(shortDate).let { if (a.year == b.year) it.substringBeforeLast(' ') else it }} – ${b.format(shortDate)}", 12, 400, mut)
                 }
             }
-            Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Next month" }.pressClick(0.9f, onClick = onNext), contentAlignment = Alignment.Center) { Txt("›", 26, 600, pri) }
+            Box(Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.08f)).semantics { contentDescription = "Next month" }.pressClick(0.9f, onClick = onNext), contentAlignment = Alignment.Center) { androidx.compose.foundation.Canvas(Modifier.size(16.dp)) { drawChevronRight(pri) } }
         }
         Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
             weekLetters.forEachIndexed { i, l -> Box(Modifier.weight(1f).height(24.dp), contentAlignment = Alignment.Center) { Txt(l, 12, if (i == 5) 700 else 500, if (i == 5) pri else mut) } }
@@ -238,10 +238,11 @@ private fun CalendarBody(
             }
         }
         // the legend: the three marks are the same size, one dot and two tiles
-        Row(Modifier.padding(top = 8.dp, start = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp, start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(5.dp).clip(CircleShape).background(pri)) }; Txt("Fast", 12, 400, mut, Modifier.padding(start = 5.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(pri.copy(alpha = 0.3f))); Txt("White days", 12, 400, mut, Modifier.padding(start = 5.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(pri.copy(alpha = 0.12f))); Txt("Friday", 12, 400, mut, Modifier.padding(start = 5.dp)) }
+            Txt("Shift ${if (shift > 0) "+" else ""}$shift ${if (abs(shift) == 1) "day" else "days"}", 11, 400, mut, Modifier.weight(1f), TextAlign.End)
         }
         // the day you touched; it changes with a short slide and fade
         AnimatedContent(
@@ -258,17 +259,9 @@ private fun CalendarBody(
                 Txt("$dd ${hijriMonths[m - 1]} $y" + if (notes.isEmpty()) "" else " · " + notes.joinToString(" · "), 12, 400, mut, Modifier.padding(top = 2.dp))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt("Today", 14, 700, onPri, Modifier.clip(CircleShape).background(fill).clickable(onClick = onToday).padding(horizontal = 20.dp, vertical = 9.dp))
-            Txt(
-                "Hijri date shift: ${if (shift > 0) "+" else ""}$shift ${if (abs(shift) == 1) "day" else "days"}", 11, 400, mut,
-                Modifier.weight(1f), TextAlign.End,
-            )
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Txt("Today", 14, 700, onPri, Modifier.weight(1f).clip(CircleShape).background(fill).clickable(onClick = onToday).padding(vertical = 12.dp), TextAlign.Center)
+            Txt("Prayer times", 14, 700, on, Modifier.weight(1f).clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onTimes).padding(vertical = 12.dp), TextAlign.Center)
         }
-        Txt(
-            "Month's prayer times", 14, 700, on,
-            Modifier.padding(top = 10.dp).fillMaxWidth().clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onTimes).padding(vertical = 12.dp),
-            TextAlign.Center,
-        )
     }
 }
