@@ -131,3 +131,4 @@
 - Zakat calculator (Settings, Tools): savings less debts against the silver or gold threshold. In Ramadan a card in the Hadith card's colours is last on Home. Figures stay on the phone and are not in the backup.
 - Settings, Prayer alerts (was Notifications): general choices on top, then each time with a round bell; no separate main switch. Vibrate at prayer time has its own page. Verse, hadith and other reminders are only under Reminders and cards.
 - Open clock works with the standard Android clock; Background activity shows Android's allow box; zakat has Clear all amounts; the month's times share as a picture like the verses.
+- The azaan plays at the alarm volume, and stays quiet when the phone is on silent, vibrate or Do Not Disturb. With azaan chosen, Send a test plays it after 10 seconds.

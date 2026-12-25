@@ -908,7 +908,7 @@ private fun NotificationSettings(p: Pal, go: (String) -> Unit) {
         val next = if (asked >= 0 && on) PrayerAlerts.next(context) else null
         val fmt = java.time.format.DateTimeFormatter.ofPattern(if (pref("settings", "h12", false)) "EEE h:mm a" else "EEE HH:mm")
         SRow(p, MIcon.BEDTIME, 0, 1, "Next notification", if (next == null) "Nothing is set. Turn a bell on." else "${next.second}, ${next.first.format(fmt)}", null)
-        SRow(p, MIcon.MOSQUE, 1, 1, "Send a test", "The next prayer, without sound", { if (allowed) PrayerAlerts.test(context) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Chevron(p) }
+        SRow(p, MIcon.MOSQUE, 1, 1, "Send a test", if (mode == 0) "Azaan in 10 seconds. Lock the phone to check." else "The next prayer, without sound", { if (allowed) PrayerAlerts.test(context) else ask.launch(Manifest.permission.POST_NOTIFICATIONS) }) { Chevron(p) }
         val power = context.getSystemService(android.os.PowerManager::class.java)
         val free = back >= 0 && power.isIgnoringBatteryOptimizations(context.packageName)
         SRow(p, MIcon.SHIELD, 2, 1, "Background activity", if (free) "Allowed" else "If reminders arrive late, remove the battery limit", if (free) null else {
