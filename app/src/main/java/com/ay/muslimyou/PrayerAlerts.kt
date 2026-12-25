@@ -38,7 +38,7 @@ val ALERT_TIMES = listOf("Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha")
  * there is one alarm at a time. The alarm is put back when the app opens, when Settings change, and after a restart or a change of
  * time or time zone ([PrayerBootReceiver]). Nothing leaves the phone.
  *
- * The choices live in the "settings" preferences: remind (on or off), remindMode (0 azaan, 1 vibrate, 2 silent), rmm_<Name> (the same for one time only), remindLead (minutes before)
+ * The choices live in the "settings" preferences: remind (on or off), remindMode (0 azaan, 1 vibrate, 2 silent, 4 azaan even when the phone is silent), rmm_<Name> (the same for one time only), remindLead (minutes before)
  * and rm_<Name> for each time (Sunrise is off until you turn it on). Azaan is offered only when the recording is in the app
  * (res/raw/azaan.*: the first two takbirs, the same for every prayer); without it the mode falls back to silent.
  */
@@ -56,13 +56,19 @@ object PrayerAlerts {
     /** Whether the azaan recording is in this build. */
     fun hasAzaan(c: Context) = rawId(c, "azaan") != 0
 
+    /** The azaan, even when the phone is on silent, vibrate or Do Not Disturb. (3 is taken by the early-reminder channel.) */
+    const val ALWAYS = 4
+
+    fun isAzaan(mode: Int) = mode == 0 || mode == ALWAYS
+    private fun known(mode: Int) = mode in 0..2 || mode == ALWAYS
+
     /** The mode in use: azaan falls back to silent while there is no recording. */
-    fun mode(c: Context): Int = prefs(c).getInt("remindMode", 2).let { if (it == 0 && !hasAzaan(c)) 2 else it.coerceIn(0, 2) }
+    fun mode(c: Context): Int = prefs(c).getInt("remindMode", 2).let { if (!known(it) || (isAzaan(it) && !hasAzaan(c))) 2 else it }
 
     /** The mode for one time: its own choice (rmm_<Name>) if it has one, otherwise the one for all. */
     fun mode(c: Context, name: String): Int {
         val own = prefs(c).getInt("rmm_$name", -1)
-        return if (own !in 0..2) mode(c) else if (own == 0 && !hasAzaan(c)) 2 else own
+        return if (!known(own)) mode(c) else if (isAzaan(own) && !hasAzaan(c)) 2 else own
     }
 
     private fun pending(c: Context, extras: Intent.() -> Unit = {}): PendingIntent =
@@ -193,7 +199,7 @@ object PrayerAlerts {
         val (name, at) = Schedule.alertTimes(SettingsStore.load(c), ZonedDateTime.now()).first { it.second.isAfter(ZonedDateTime.now()) }
         val m = mode(c)
         val atMs = at.toInstant().toEpochMilli()
-        if (m != 0) { NotificationManagerCompat.from(c).notify(199, build(c, name, atMs, 0, m, false, test = true)); return }
+        if (!isAzaan(m)) { NotificationManagerCompat.from(c).notify(199, build(c, name, atMs, 0, m, false, test = true)); return }
         val pi = PendingIntent.getBroadcast(c, 7003, Intent(c, PrayerAlarmReceiver::class.java).putExtra("test", true).putExtra("name", name).putExtra("at", atMs), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val whenMs = System.currentTimeMillis() + 10_000L
@@ -206,7 +212,7 @@ object PrayerAlerts {
     /** The test alarm rang: the azaan as at prayer time, or one vibration-only notification when the phone is muted. */
     @SuppressLint("MissingPermission")
     fun ringTest(c: Context, name: String, atMs: Long) {
-        if (!muted(c)) {
+        if (mode(c) == ALWAYS || !muted(c)) {
             try {
                 ContextCompat.startForegroundService(c, Intent(c, AzaanService::class.java).putExtra("name", name).putExtra("at", atMs).putExtra("test", true))
                 return
@@ -222,10 +228,10 @@ object PrayerAlerts {
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val m = mode(c, name)
         // the azaan sounds only at the time itself (not on an early reminder or a snooze) and not at sunrise
-        val azaanNow = m == 0 && lead == 0 && !quiet && name != "Sunrise"
+        val azaanNow = isAzaan(m) && lead == 0 && !quiet && name != "Sunrise"
         // the time itself is a new notification, not an update of the early one
         if (lead == 0) NotificationManagerCompat.from(c).cancel(notifId(name))
-        val muted = muted(c)
+        val muted = m != ALWAYS && muted(c)
         if (azaanNow && !muted) {
             // played in full by a service, with a Stop button: a notification's own sound is cut short by Android
             try {
@@ -234,7 +240,8 @@ object PrayerAlerts {
             } catch (e: Exception) { /* not allowed right now: the notification with its own sound below */ }
         }
         // silent stays silent; ahead of the time (and a snoozed azaan) is one vibration; at the time, three or the azaan
-        val kind = when { m == 2 -> 2; lead > 0 || (m == 0 && quiet) -> EARLY; azaanNow && muted -> 1; else -> m }
+        // the last azaan case is the fallback when the service could not start; sunrise has no azaan
+        val kind = when { m == 2 -> 2; lead > 0 || (isAzaan(m) && quiet) -> EARLY; isAzaan(m) -> if (muted || name == "Sunrise") 1 else 0; else -> m }
         NotificationManagerCompat.from(c).notify(notifId(name), build(c, name, atMs, lead, kind, false))
     }
 }

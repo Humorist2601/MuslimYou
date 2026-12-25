@@ -313,3 +313,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 25 Dec 2026: Prayer alerts and Reminders and cards stay separate pages (owner's choice). "remind" is true while any prayer bell is on.
 - 25 Dec 2026: AOSP's clock answers SHOW_ALARMS only to apps holding SET_ALARM. REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is fine here as the app is private, not on Play.
 - 25 Dec 2026: Android 17 background audio hardening silences an alarm-started service unless its audio is USAGE_ALARM (exact alarm permission held). Ringer mode and DND are therefore checked in code (PrayerAlerts.muted).
+- 25 Dec 2026: stored alert mode 4 is azaan even on silent (3 is the early channel). Owner found the alerts page convoluted: keep it short.
