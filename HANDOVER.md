@@ -303,3 +303,16 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - `CHANGELOG.md`: add an entry for every release to main, in the same commit.
 - `.github/workflows/clean.yaml` (copied from Brief You): run by hand, dry run first; deletes old runs and branches merged into main, never releases.
 - README pictures: `tools/readme/make_assets.py` (needs Material Symbols rounded SVGs and fontTools) and `make_screenshots.py` (four phone screenshots; the Namaz one is cropped below the city name).
+- 24 Dec 2026: the single `daily` channel is deleted and replaced by `daily_verse`, `daily_hadith`, `daily_reminders`; each notification sets its own group. Not tested on a phone. Built on home-content with the alert change; not merged.
+- 24 Dec 2026: new `prayer_early` channel (one pulse). With a lead, the at-time alarm is set in every mode except for Sunrise. Not tested on a phone.
+- 24 Dec 2026: hero watermarks use a solid colour (compositeOver `cont`), not alpha: overlapping glyphs doubled the alpha and showed seams. Never draw joined Arabic with a translucent colour.
+- 25 Dec 2026: `Silencer.kt` has its own two alarms; it only changes a ringer that is on normal and only restores one still on vibrate. It starts at least a minute after the prayer time so the azaan is heard. Not tested on a phone.
+- 25 Dec 2026: per-prayer alert is `rmm_<Name>` (-1 or unset follows `remindMode`).
+- 25 Dec 2026: zakat figures are strings in the "zakat" preferences, left out of the backup on purpose. Nisab weights (612.36 g silver, 87.48 g gold) and the list of what counts are unchecked by a scholar.
+- 25 Dec 2026: the calendar card's height follows its content. No per-day pop-in (owner disliked it).
+- 25 Dec 2026: Prayer alerts and Reminders and cards stay separate pages (owner's choice). "remind" is true while any prayer bell is on.
+- 25 Dec 2026: AOSP's clock answers SHOW_ALARMS only to apps holding SET_ALARM. REQUEST_IGNORE_BATTERY_OPTIMIZATIONS is fine here as the app is private, not on Play.
+- 25 Dec 2026: Android 17 background audio hardening silences an alarm-started service unless its audio is USAGE_ALARM (exact alarm permission held). Ringer mode and DND are therefore checked in code (PrayerAlerts.muted).
+- 25 Dec 2026: stored alert mode 4 is azaan even on silent (3 is the early channel). Owner found the alerts page convoluted: keep it short.
+- 25 Dec 2026: ReminderItem.notify is null for card-only rows (Zakat).
+- 25 Dec 2026: released 0.1.4 (owner approved merge and clean-up). home-content was merged into main; start new work on a new branch from main.

@@ -199,16 +199,18 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                             topStart = if (i == 0) 22.dp else 6.dp, bottomStart = if (i == 0) 22.dp else 6.dp,
                             topEnd = if (i == 4) 22.dp else 6.dp, bottomEnd = if (i == 4) 22.dp else 6.dp,
                         )
-                        val fg = if (isNext) p.heroOn() else Color(if (isNow) p.onCont else if (past) p.mut else p.on)
+                        // Friday's Jumu'ah cell takes the reminder card's colour, except while it is the current or the next prayer
+                        val jumuah = friday && pr == Prayer.Dhuhr
+                        val fg = if (isNext) p.heroOn() else Color(if (isNow) p.onCont else if (jumuah) p.onRem else if (past) p.mut else p.on)
                         // Ramadan and Friday rename and tint the cells they concern: Sehri (Fajr), Jumu'ah (Dhuhr), Iftar (Maghrib)
                         val special: Triple<String, Color, Int>? = when {
                             ramadan && pr == Prayer.Fajr -> Triple("Sehri", Color(0xFFC9B8FF), 0)
-                            friday && pr == Prayer.Dhuhr -> Triple("Jumu'ah", Color(0xFF7FE0A8), 1)
+                            friday && pr == Prayer.Dhuhr -> Triple("Jumu'ah", Color(p.rem), 1)
                             ramadan && pr == Prayer.Maghrib -> Triple("Iftar", Color(0xFFFFB48A), 2)
                             else -> null
                         }
                         val tint = special?.second ?: Color(p.pri)
-                        val cellColor = if (isNext) p.heroColor() else if (isNow) Color(p.cont) else tint.copy(alpha = if (past) 0.07f else if (special != null) 0.24f else 0.16f).compositeOver(Color(p.card))
+                        val cellColor = if (isNext) p.heroColor() else if (isNow) Color(p.cont) else if (jumuah) Color(p.rem) else tint.copy(alpha = if (past) 0.07f else if (special != null) 0.24f else 0.16f).compositeOver(Color(p.card))
                         Column(
                             Modifier.weight(1f).clip(shape)
                                 .background(cellColor)
@@ -264,6 +266,11 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             }
             if (Prefs.bool("settings", "cardHadith", true)) Box(Modifier.height(12.dp))
             if (Prefs.bool("settings", "cardHadith", true)) Daily.hadith(LocalContext.current, now.toLocalDate()).let { h -> HadithCard(h, p) { HadithOpen.pending = h.source } }
+            // Ramadan: zakat, always the last card on the page
+            if (ramadan && Prefs.bool("settings", "cardZakat", true)) {
+                Box(Modifier.height(12.dp))
+                ReminderCard(p, "Zakat reminder", listOf(Reminder("Work out your zakat", "Many pay it in Ramadan. See what is due on your savings.", open = "Open", action = { SettingsOpen.request = "zakat" })), plain = true)
+            }
             Box(Modifier.height(104.dp))
         }
     }
@@ -308,7 +315,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     if (SkyTest.on) SkyTestBar(p, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 80.dp))
     }
     TimeDetailOverlay(detail, p, detailProg) { detail = null }
-    HijriCalendar(p, s.hijriShift, calOpen, calT, dateRect) { calOpen = false }
+    HijriCalendar(p, s, calOpen, calT, dateRect) { calOpen = false }
     }
 }
 

@@ -27,7 +27,6 @@ import java.time.ZonedDateTime
  */
 object DailyAlerts {
     private const val ALARM_CODE = 7003
-    private const val CHANNEL = "daily"
     private const val AFTER_PRAYER = 20L   // minutes after Fajr or Dhuhr for the verse and the hadith
 
     /** The switches, in the order of the Settings page. */
@@ -98,15 +97,22 @@ object DailyAlerts {
     private fun pending(c: Context, extras: Intent.() -> Unit = {}): PendingIntent =
         PendingIntent.getBroadcast(c, ALARM_CODE, Intent(c, DailyAlarmReceiver::class.java).apply(extras), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun channel(c: Context): String {
+    /** One channel each for the verse, the hadith and the reminders, so each can be set up on its own in Android. */
+    private fun channel(c: Context, key: String): String {
+        val (id, label, about) = when (key) {
+            "verse" -> Triple("daily_verse", "Verse of the day", "One verse of the Quran each day")
+            "hadith" -> Triple("daily_hadith", "Hadith of the day", "One hadith each day")
+            else -> Triple("daily_reminders", "Reminders", "Friday, fasting and the other reminder cards")
+        }
         val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        if (nm.getNotificationChannel(CHANNEL) == null) {
-            val ch = NotificationChannel(CHANNEL, "Daily notifications", NotificationManager.IMPORTANCE_DEFAULT)
-            ch.description = "The verse and hadith of the day, and reminders"
+        nm.deleteNotificationChannel("daily") // the single channel these used to share
+        if (nm.getNotificationChannel(id) == null) {
+            val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_DEFAULT)
+            ch.description = about
             ch.setSound(null, null); ch.enableVibration(false)
             nm.createNotificationChannel(ch)
         }
-        return CHANNEL
+        return id
     }
 
     private fun granted(c: Context) = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -122,7 +128,8 @@ object DailyAlerts {
                 .putExtra("open", t.key).putExtra("day", t.at.toLocalDate().toEpochDay()),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val n = NotificationCompat.Builder(c, channel(c))
+        val n = NotificationCompat.Builder(c, channel(c, t.key))
+            .setGroup("daily_${t.key}") // its own group, so Android does not fold it under a prayer time
             .setSmallIcon(R.drawable.ic_stat_nur).setColor(Tint.appPurple)
             .setContentTitle(if (test) "Test: $title" else title).setContentText(text).setSubText(label)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))

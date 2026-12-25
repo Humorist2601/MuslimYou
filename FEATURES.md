@@ -120,3 +120,18 @@
 - Colours follow Material 3: the whole palette is generated from the sky's horizon colour (Tonal Spot, 2025), so hero cards are flat primary container, the nav pill, Before sleep and verse cards secondary container, and reminder cards tertiary container. This replaces the hand-made colours described above.
 - Reminder cards (and reminder icons in Settings) use the darker 2021 Material tertiary container, so they no longer glare at night and still change with the sky.
 - Home: the turning shape is bottom left on Verse of the day and bottom right on Hadith of the day.
+- Notifications: the verse, the hadith and the reminders have their own Android channels, and prayer times no longer bundle with them.
+- Early prayer reminders vibrate once (nothing in Silent); at the time a new notification says it is now that prayer's time, with three vibrations or the azaan.
+- The faint Arabic titles on the Quran and Hadith hero cards no longer show lines where letters join.
+- Home: on Fridays the Jumu'ah cell takes the reminder card's colour (the Now and Next highlights still apply).
+- More times has an Open clock button that opens the phone's clock app on its alarms.
+- Notifications: each prayer time can have its own alert (azaan, vibrate, silent, or the same as the rest).
+- Vibrate at prayer time (off by default): sets the ringer to vibrate for a while and puts it back, with separate start and length for Jumu'ah. Needs Do Not Disturb access.
+- Hijri calendar: months slide across in one move, the card fits its contents, and "Month's prayer times" lists every day's times for that Islamic month and shares them as a picture.
+- Zakat calculator (Settings, Tools): savings less debts against the silver or gold threshold. In Ramadan a card in the Hadith card's colours is last on Home. Figures stay on the phone and are not in the backup.
+- Settings, Prayer alerts (was Notifications): general choices on top, then each time with a round bell; no separate main switch. Vibrate at prayer time has its own page. Verse, hadith and other reminders are only under Reminders and cards.
+- Open clock works with the standard Android clock; Background activity shows Android's allow box; zakat has Clear all amounts; the month's times share as a picture like the verses.
+- The azaan plays at the alarm volume, and stays quiet when the phone is on silent, vibrate or Do Not Disturb. With azaan chosen, Send a test plays it after 10 seconds.
+- Alert with has an "Azaan, even on silent" choice. The azaan preview, next notification, test and battery limit are on the Check that it works page.
+- Settings: App is one row (theme, haptics, screen on, zakat, backup); About is joined under it at the end. No tip on Reminders and cards.
+- Reminders and cards has a card-only Zakat row for the Ramadan card.

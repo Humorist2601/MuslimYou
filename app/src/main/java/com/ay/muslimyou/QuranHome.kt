@@ -604,7 +604,7 @@ private fun HeroCard(p: Pal, page: Int, surah: Int, para: Int, onOpen: (Int) -> 
         Text(
             String(intArrayOf(QuranData.surahs[surah].glyph, 0xE903), 0, 2),
             Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 62.dp),
-            style = TextStyle(color = onPri.copy(alpha = 0.13f), fontSize = 92.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
+            style = TextStyle(color = onPri.copy(alpha = 0.13f).compositeOver(Color(p.cont)), fontSize = 92.sp, fontFamily = SurahNames, textDirection = TextDirection.Rtl),
         )
         Column(Modifier.padding(24.dp)) {
             CapLabel("Continue reading", onPri)
