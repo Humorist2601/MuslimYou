@@ -22,6 +22,7 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import android.net.Uri
 import android.os.Build
+import android.os.VibrationEffect
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -108,10 +109,10 @@ object PrayerAlerts {
 
     /** One channel for each way of alerting (a channel's sound and vibration cannot be changed once it exists). */
     private fun channel(c: Context, mode: Int, name: String): String {
-        val id = when (mode) { 0 -> "prayer_azaan"; 1 -> "prayer_vibrate"; EARLY -> "prayer_early"; else -> "prayer_silent" }
+        val id = when (mode) { 0 -> "prayer_azaan"; 1 -> "prayer_vibrate2"; EARLY -> "prayer_early2"; else -> "prayer_silent" }
         val nm = c.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(id) == null) {
-            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate" -> "Prayer reminders, vibrate"; "prayer_early" -> "Prayer reminders, early"; else -> "Prayer reminders, silent" }
+            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate2" -> "Prayer reminders, vibrate"; "prayer_early2" -> "Prayer reminders, early"; else -> "Prayer reminders, silent" }
             val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_DEFAULT)
             ch.description = if (mode == EARLY) "One vibration before the time of prayer" else "A notification at the time of prayer"
             when (mode) {
@@ -120,16 +121,29 @@ object PrayerAlerts {
                     ch.setSound(Uri.parse("android.resource://${c.packageName}/$raw"), AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
                     ch.enableVibration(false)
                 }
-                1 -> { ch.setSound(null, null); ch.enableVibration(true); ch.vibrationPattern = longArrayOf(0, 400, 200, 400, 200, 400) }
-                EARLY -> { ch.setSound(null, null); ch.enableVibration(true); ch.vibrationPattern = longArrayOf(0, 400) }
+                1 -> {
+                    ch.setSound(null, null); ch.enableVibration(true)
+                    // Three swells, the last one longer: each rises instead of hitting at once, and it is unlike an ordinary notification.
+                    // Strengths need Android 15 on a channel; before that the same timing at one strength.
+                    if (Build.VERSION.SDK_INT >= 35) ch.vibrationEffect = VibrationEffect.createWaveform(
+                        longArrayOf(120, 130, 250, 300, 120, 130, 250, 300, 150, 200, 600),
+                        intArrayOf(90, 170, 255, 0, 90, 170, 255, 0, 90, 170, 255), -1,
+                    )
+                    else ch.vibrationPattern = longArrayOf(0, 500, 300, 500, 300, 950)
+                }
+                // no pattern set: the phone's own notification vibration
+                EARLY -> { ch.setSound(null, null); ch.enableVibration(true) }
                 else -> { ch.setSound(null, null); ch.enableVibration(false) }
             }
             nm.createNotificationChannel(ch)
+            // the channels with the earlier patterns: a pattern cannot be changed, so they were replaced
+            if (mode == 1) nm.deleteNotificationChannel("prayer_vibrate")
+            if (mode == EARLY) nm.deleteNotificationChannel("prayer_early")
         }
         return id
     }
 
-    /** The channel kind for a reminder ahead of the time: a single vibration. */
+    /** The channel kind for a reminder ahead of the time: the phone's normal vibration. */
     private const val EARLY = 3
     private const val NOTIF_BASE = 100
     internal fun notifId(name: String) = ALERT_TIMES.indexOf(name) + NOTIF_BASE
@@ -239,7 +253,7 @@ object PrayerAlerts {
                 return
             } catch (e: Exception) { /* not allowed right now: the notification with its own sound below */ }
         }
-        // silent stays silent; ahead of the time (and a snoozed azaan) is one vibration; at the time, three or the azaan
+        // silent stays silent; ahead of the time (and a snoozed azaan) is one vibration; at the time, a longer pattern or the azaan
         // the last azaan case is the fallback when the service could not start; sunrise has no azaan
         val kind = when { m == 2 -> 2; lead > 0 || (isAzaan(m) && quiet) -> EARLY; isAzaan(m) -> if (muted || name == "Sunrise") 1 else 0; else -> m }
         NotificationManagerCompat.from(c).notify(notifId(name), build(c, name, atMs, lead, kind, false))

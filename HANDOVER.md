@@ -316,3 +316,6 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 25 Dec 2026: stored alert mode 4 is azaan even on silent (3 is the early channel). Owner found the alerts page convoluted: keep it short.
 - 25 Dec 2026: ReminderItem.notify is null for card-only rows (Zakat).
 - 25 Dec 2026: released 0.1.4 (owner approved merge and clean-up). home-content was merged into main; start new work on a new branch from main.
+- 27 Dec 2026: prayer channels prayer_vibrate2 / prayer_early2 replace the earlier ones (patterns are fixed per channel).
+- 27 Dec 2026: the stop-sign foot and the quarter sign are placed from the IndoPak font's metrics (MushafRow); height not yet checked on a phone.
+- 27 Dec 2026: temporary vibration tester (VibeSamples.kt, VibePage, VIBRATE permission). Remove all three once the owner picks. Not confirmed: that a notification channel accepts composition or envelope effects; if not, the app must play the pick itself. Branch reader-fixes, not merged.
