@@ -177,7 +177,7 @@ private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen
                     } else if (q.length < 3) {
                         Txt("Type three letters or more to search the English", 16, 500, mut, Modifier.padding(24.dp, 20.dp))
                     } else if (hits.isEmpty()) {
-                        Txt(if (searching) "Searching…" else "No hadith has \"$q\"", 14, 500, mut, Modifier.padding(24.dp, 20.dp))
+                        Txt(if (searching) "Searching…" else "No hadith has \"$q\"", 14, 500, mut, Modifier.fillMaxWidth().padding(24.dp, 20.dp), TextAlign.Center)
                     } else {
                         // the hadith numbers in the titles are read in the background, so a long list never stalls the keyboard
                         val titles by produceState(emptyList<String>(), hits) { value = withContext(Dispatchers.IO) { hits.map { h -> h.c.name + " " + (HadithData.get(context, h.c, h.index)?.number ?: "") } } }
@@ -318,7 +318,7 @@ private fun HadithBooks(p: Pal, c: HCollection, current: Int, onPick: (Int) -> U
             Txt("${c.secs.size} books · ${"%,d".format(c.count)} hadith", 12, 500, mut)
         }
         ChipSearch(query, { query = it }, "Search the books", p, compact = true) { shown.firstOrNull()?.let { onPick(it.value.start) } }
-        if (shown.isEmpty()) Txt("No book here matches \"$query\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
+        if (shown.isEmpty()) Txt("No book here matches \"$query\"", 14, 500, mut, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), TextAlign.Center)
         LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = ls, contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
             itemsIndexed(shown, key = { _, v -> v.index }) { n, (k, s) ->
                 val cur = k == current
@@ -524,7 +524,7 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                             saved.mapNotNull { k -> k.split(":").let { if (it.size == 2) HadithData.byId(it[0])?.let { cc -> it[1].toIntOrNull()?.let { n -> cc to n } } else null } }
                                 .sortedWith(compareBy({ HadithData.collections.indexOf(it.first) }, { it.second }))
                         }
-                        if (list.isEmpty()) Txt("Nothing saved yet. Tap the bookmark on a hadith.", 14, 500, mut, Modifier.padding(24.dp))
+                        if (list.isEmpty()) Txt("Nothing saved yet. Tap the bookmark on a hadith.", 14, 500, mut, Modifier.fillMaxWidth().padding(24.dp), TextAlign.Center)
                         LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), contentPadding = PaddingValues(0.dp, 20.dp, 0.dp, 20.dp)) {
                             itemsIndexed(list) { idx, (cc, n) ->
                                 val it2 by produceState<HItem?>(null, cc, n) { value = withContext(Dispatchers.IO) { HadithData.get(context, cc, n) } }

@@ -94,7 +94,7 @@ internal fun DuaListTab(p: Pal, list: List<Dua>, title: String, index: Int, save
             Txt(if (savedHere > 0) "${list.size} duas · $savedHere saved" else "${list.size} duas", 12, 500, mut)
         }
         ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onJump(it.index) } }
-        if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
+        if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, mut, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), TextAlign.Center)
         LazyColumn(Modifier.fillMaxSize().sheetFade(Color(p.bg)), state = listState, contentPadding = PaddingValues(start = 0.dp, end = 0.dp, top = 20.dp, bottom = 20.dp)) {
             itemsIndexed(shown, key = { _, v -> v.value.number }) { n, (i, d) ->
                 val cur = i == index

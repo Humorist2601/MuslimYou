@@ -133,7 +133,7 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
             Box(Modifier.height(8.dp))
             Arabic(h.arabic, 22, on, Modifier.fillMaxWidth())
             Box(Modifier.height(10.dp))
-            Txt(h.english, 16, 400, on, Modifier.fillMaxWidth(), TextAlign.Start)
+            Txt(h.english, 16, 400, on, Modifier.fillMaxWidth(), TextAlign.Center)
             Box(Modifier.height(8.dp))
             Txt(h.source, 14, 400, Color(p.mut), Modifier.fillMaxWidth(), TextAlign.Center)
         }

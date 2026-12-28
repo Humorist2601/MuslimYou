@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.6 (28 December 2026)
+
+### Layout
+- The hadith of the day translation is centred, like the verse of the day
+- "Nothing saved" and "no result" messages are centred in the dua, hadith and tafseer pages
+
 ## 0.1.5 (28 December 2026)
 
 ### Prayer alerts
