@@ -123,6 +123,14 @@ private fun accentOn(base: Pal, night: Boolean): Long {
     return out.toArgb().toLong() and 0xFFFFFFFFL
 }
 
+/** A highlight fill and its text in the accent, over a reading page: a soft tint of the accent on the page colour. */
+private fun accentFill(base: Pal, bg: Long, night: Boolean): Pair<Long, Long> {
+    val accent = Color(accentOn(base, night))
+    fun argb(c: Color) = c.toArgb().toLong() and 0xFFFFFFFFL
+    return argb(androidx.compose.ui.graphics.lerp(Color(bg), accent, if (night) 0.3f else 0.22f)) to
+        argb(androidx.compose.ui.graphics.lerp(accent, if (night) Color.White else Color.Black, if (night) 0.7f else 0.55f))
+}
+
 /** The colour of each swatch in the settings. */
 fun quranSwatch(theme: Int): Long = when (theme) {
     1 -> 0xFFF6F6F2; 2 -> 0xFF121212; 3 -> 0xFFEAD9B5; 4 -> 0xFF241D14; 5 -> 0xFF000000; else -> 0xFF0A2A22
@@ -135,11 +143,11 @@ fun quranSwatch(theme: Int): Long = when (theme) {
  * brown (10.6:1). AMOLED stays true black for the battery; its text is already soft.
  */
 fun quranPal(base: Pal, theme: Int): Pal = when (theme) {
-    1 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF6F6F2, 0xFFECECE6, 0xFF1C1C1C, 0xFF6A6A63, accentOn(base, night = false), 0xFFFFFFFFL, 0xFFE6EEE9, 0xFF16352A)
-    2 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF121212, 0xFF1E1E1E, 0xFFE0E0E0, 0xFFA0A0A0, accentOn(base, night = true), 0xFF14141CL, 0xFF1E3A31, 0xFFCDEFDF)
+    1 -> accentFill(base, 0xFFF6F6F2, night = false).let { (fill, ink) -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFF6F6F2, 0xFFECECE6, 0xFF1C1C1C, 0xFF6A6A63, accentOn(base, night = false), 0xFFFFFFFFL, fill, ink) }
+    2 -> accentFill(base, 0xFF121212, night = true).let { (fill, ink) -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF121212, 0xFF1E1E1E, 0xFFE0E0E0, 0xFFA0A0A0, accentOn(base, night = true), 0xFF14141CL, fill, ink) }
     3 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFFEAD9B5, 0xFFE0CCA2, 0xFF3B2A14, 0xFF7C6742, accentOn(base, night = false), 0xFFFFFFFFL, 0xFFDCC79B, 0xFF3B2A14)
     4 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF241D14, 0xFF2E261B, 0xFFDCCDB0, 0xFFA39578, accentOn(base, night = true), 0xFF14141CL, 0xFF3B3022, 0xFFEBDDBF)
-    5 -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, accentOn(base, night = true), 0xFF14141CL, 0xFF14211C, 0xFFCDEFDF)
+    5 -> accentFill(base, 0xFF000000, night = true).let { (fill, ink) -> Pal(base.skyTop, base.skyMid, base.skyLow, 0xFF000000, 0xFF0E0E0E, 0xFFE8E8E8, 0xFF8A8A8A, accentOn(base, night = true), 0xFF14141CL, fill, ink) }
     else -> base
 }
 
@@ -348,7 +356,6 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
         if (!ready) { withContext(Dispatchers.Default) { QuranData.load(context) }; ready = true }
     }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
-    LightStatusBar(bg.luminance() > 0.5f)
     val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 1) homeList.smoothToTop() }

@@ -30,8 +30,8 @@ version back to 1.0 and versionCode 1 (the CI build number restarts too), a clea
 names tidy and do not add migrations during the baseline. The owner gives the go-ahead for the restart.
 
 ## Daily content: where it comes from (Step 3)
-- Verses (`assets/verses.json`, 325, rechecked and thinned): Arabic from Tanzil (Uthmani text), English from Saheeh International. Chosen by hand from themed lists, standalone verses only. One per day by date, so the same verse shows all day and it repeats after 325 days.
-- Hadith (`assets/hadith.json`, 131, rechecked: duplicates and weak ones removed): Bukhari, Muslim and the Sunan (graded sahih or hasan by al-Albani) via hadith-api, Nawawi's Forty, Hadith Qudsi, and Riyad as-Salihin (from the hadith-json dataset, with the source Nawawi cites). Every one was read and picked, standalone sayings only, so each repeats about 2.8 times a year. Add more only after reading them.
+- Verses (`assets/verses.json`, 365): Arabic from Tanzil (Uthmani text), English from Saheeh International. Chosen by hand from themed lists, standalone verses only. One per day by date, so the same verse shows all day and it repeats after 365 days.
+- Hadith (`assets/hadith.json`, 365): Bukhari, Muslim and the Sunan (graded sahih or hasan by al-Albani) via hadith-api, Nawawi's Forty, Hadith Qudsi, and Riyad as-Salihin (from the hadith-json dataset, with the source Nawawi cites). Every one was read and picked, standalone sayings only, so each comes round once a year. Add more only after reading them.
 - Arabic font: Digital Khatt IndoPak (used everywhere Arabic shows). Licence not yet confirmed: see `licenses/DigitalKhatt-IndoPak-NOTICE.txt`. The verse's Arabic is now looked up from the Quran reader's IndoPak text by surah and ayah (the Tanzil text in verses.json is only a fallback).
 - Still open: show these credits inside the app (Settings, About) before release.
 
@@ -316,3 +316,14 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 25 Dec 2026: stored alert mode 4 is azaan even on silent (3 is the early channel). Owner found the alerts page convoluted: keep it short.
 - 25 Dec 2026: ReminderItem.notify is null for card-only rows (Zakat).
 - 25 Dec 2026: released 0.1.4 (owner approved merge and clean-up). home-content was merged into main; start new work on a new branch from main.
+- 27 Dec 2026: prayer channels prayer_vibrate2 / prayer_early2 replace the earlier ones (patterns are fixed per channel).
+- 27 Dec 2026: the stop-sign foot and the quarter sign are placed from the IndoPak font's metrics (MushafRow); height not yet checked on a phone.
+- 27 Dec 2026: temporary vibration tester (VibeSamples.kt, VibePage, VIBRATE permission). Remove all three once the owner picks. Not confirmed: that a notification channel accepts composition or envelope effects; if not, the app must play the pick itself. Branch reader-fixes, not merged.
+- 28 Dec 2026: 40 verses and 234 hadith added; wording is trimmed from the bundled collections (a few English lines shortened to match the Arabic). Owner to review; not scholar-checked.
+- Repeats (owner: "no duplicates"): 39 hadith and 8 verses that said the same as another entry were replaced, some from the older list. Check new entries by meaning, not only identical Arabic. Riyad 360's English was completed by hand to match its Arabic.
+- Status bar icons are set in one place (`StatusIcons.kt`); only the Quran and Hadith readers set their own. List pages must not, since the pager keeps them alive off screen.
+- Press highlight: a card row passes its shape to `pressClick(shape = ...)` before drawing its fill; `JoinedGroup` clips its rows, so those don't squeeze.
+- 28 Dec 2026: owner asked for a mix of "Tide" and "Rise and land": samples 21 (stepped waveform, smooth) and 22 (primitives, crisp) added to the tester. Pick pending.
+- 28 Dec 2026: owner picked sample 21 ("Tide and land, smooth"). It is `tideAndLand()` in `PrayerAlerts.kt`, channel `prayer_vibrate3`. Tester and VIBRATE permission removed. Not yet confirmed on the phone that the notification channel plays the strengths as the tester did.
+- 28 Dec 2026: owner: developer tools hidden behind the About logo. Seven taps (toasts for the last three) show the row and the search result (`DevTools` in SettingsSheet.kt); kept in settings/devTools until the switch on the Developer page is turned off (owner asked), which also resets the test switches and closes Settings.
+- 28 Dec 2026: released 0.1.5 (owner: "merge and clean"). reader-fixes merged into main; start new work on a new branch from main.

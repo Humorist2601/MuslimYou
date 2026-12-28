@@ -85,7 +85,7 @@
 - Quran reading mode (page by page or verse by verse) is chosen in Settings; the Quran page now starts with search then the hero card, like Dua and Hadith.
 - Quran home: the reading mode switch sits under the hero card; Hadith sheet has a Settings tab; Names sheet has a text size switch; Settings title collapses into the top bar and the list fades at top and bottom.
 - Hadith: Riyad as-Salihin (1,896) and Forty Hadith Qudsi (40) added; the daily hadith from them now opens in the reader.
-- Settings dialogs (blurred background): City (about 95 cities by country, search, use my location), Calculation method with the angles, Asr, Sky animation, and confirmation before clearing saved hadith, duas or the Continue card. About page like Brief You's with the turning logo, version, source code, sources and licences, and Developer inside.
+- Settings dialogs (blurred background): City (about 95 cities by country, search, use my location), Calculation method with the angles, Asr, Sky animation, and confirmation before clearing saved hadith, duas or the Continue card. About page like Brief You's with the turning logo, version, source code and sources and licences. Developer tools are hidden until the logo is tapped seven times, and stay until turned off on the Developer page, which also puts every test switch back.
 - Settings: fine-tune each prayer by minutes, a rule for far north and south (where Fajr or Isha cannot be worked out), and Reset settings.
 - Prayer reminders: a notification at each prayer time (Fajr, Dhuhr, Asr, Maghrib, Isha, and Sunrise if you turn it on), silent or with a vibration, a few minutes before if you like; with the azaan too: the first two takbirs (Allahu akbar, Allahu akbar), the same for every prayer. The notification shows the time and city, and opened out the next prayer. An early reminder counts down live, and a Snooze 5 min button shows it again. With the azaan, the whole azaan plays at the time (not at sunrise or on an early reminder) from a small service, and the notification has a Stop button; if Android will not start the service the notification plays the azaan as its own sound instead. Sources and licences page lists every source with its licence or "Not confirmed".
 - Azaan for prayer reminders: one recording for the prayers and a separate one for Fajr (both CC0).
@@ -135,3 +135,6 @@
 - Alert with has an "Azaan, even on silent" choice. The azaan preview, next notification, test and battery limit are on the Check that it works page.
 - Settings: App is one row (theme, haptics, screen on, zakat, backup); About is joined under it at the end. No tip on Reminders and cards.
 - Reminders and cards has a card-only Zakat row for the Ramadan card.
+- Vibrate alerts: at prayer time three rising waves, each stronger, then a tap (strengths from Android 15); the early warning uses the phone's normal vibration.
+- Quran reader: the page bar follows the accent colour in Light, Dark and AMOLED; the لا stop sign stays on quarter-marked circles, with ¼ ½ ¾ beside it.
+- Daily verse and hadith: 365 of each, one a day for a year. The added hadith are Bukhari and Muslim only (Riyad as-Salihin and Nawawi's Forty).

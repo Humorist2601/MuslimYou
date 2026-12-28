@@ -30,12 +30,9 @@ import java.time.DayOfWeek
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import android.app.Activity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowCompat
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -129,12 +126,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     val cardCorner = with(LocalDensity.current) { gapToBar.coerceAtMost(cornerPx).toDp() }
     // the sunrise chip fades before it reaches the header, so it never shows through behind the countdown
     val chipFade = (gapToBar / with(LocalDensity.current) { 44.dp.toPx() }).coerceIn(0f, 1f)
-    // Dark status bar icons when the compact header is a light colour.
-    val view = LocalView.current
-    val lightHeader = Color(p.bg).luminance() > 0.5f && ff > 0.5f
-    SideEffect {
-        (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = lightHeader }
-    }
+    // StatusIcons needs to know when the plain header has covered the sky.
+    val pastSky = ff > 0.5f
+    SideEffect { StatusIcons.homePastSky = pastSky }
     var detail by remember { mutableStateOf<TimeDetail?>(null) }
     val detailProg = remember { androidx.compose.animation.core.Animatable(0f) }
     // the Hijri calendar grows out of the date under the city name

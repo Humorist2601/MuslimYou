@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,9 +43,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
@@ -335,14 +340,28 @@ private fun MushafRow(
         content = {
             words.forEach { w ->
                 if (w.marker && w.portion != null) {
-                    // the quarter's sign stands above the ayah number, where the ruku's ع would
+                    // the quarter's sign stands above the ayah number, where the ruku's ع would; if a stop sign (ج, ط …) is already
+                    // there, the two sit side by side, centred over the number
+                    val beside = w.text.any { it == '\u0615' || it in '\u06D6'..'\u06DC' }
                     Box {
-                        Text(wordText(w, dark, marks), style = style, maxLines = 1, softWrap = false)
+                        // The number and its stop sign are one shaped glyph run, so to move the sign over it is drawn twice: below the cut as it
+                        // is, and above the cut moved right. The cut is 0.59 em over the baseline: between the circle's top (0.565) and
+                        // the sign's foot (0.615) in this font.
+                        var baseline by remember { mutableFloatStateOf(0f) }
                         Text(
-                            w.portion, Modifier.align(Alignment.Center).offset(y = (-fontDp * 0.46f).dp),
+                            wordText(w, dark, marks), style = style, maxLines = 1, softWrap = false, onTextLayout = { baseline = it.firstBaseline },
+                            modifier = if (!beside) Modifier else Modifier.drawWithContent {
+                                val em = fontDp.dp.toPx()
+                                val cut = baseline - 0.59f * em
+                                clipRect(-size.width, cut, size.width * 2f, size.height * 2f) { this@drawWithContent.drawContent() }
+                                translate(left = 0.23f * em) { clipRect(-size.width, -size.height, size.width * 2f, cut) { this@drawWithContent.drawContent() } }
+                            },
+                        )
+                        Text(
+                            w.portion, Modifier.align(Alignment.Center).absoluteOffset(x = (if (beside) -fontDp * 0.2f else 0f).dp, y = (-fontDp * if (beside) 0.4f else 0.46f).dp),
                             style = TextStyle(
                                 color = if (!marks) color else if (dark) Color(0xFF9CCC65) else Color(0xFF2E7D32),
-                                fontSize = spOf(fontDp * 0.5f), fontFamily = Sans, fontWeight = FontWeight.Bold, lineHeight = spOf(fontDp * 0.6f),
+                                fontSize = spOf(fontDp * if (beside) 0.44f else 0.5f), fontFamily = Sans, fontWeight = FontWeight.Bold, lineHeight = spOf(fontDp * 0.6f),
                             ),
                             maxLines = 1, softWrap = false,
                         )
@@ -424,8 +443,9 @@ internal fun LightStatusBar(light: Boolean) {
         while (ctx is android.content.ContextWrapper && ctx !is Activity) ctx = ctx.baseContext
         val w = (ctx as? Activity)?.window
         val c = w?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        val before = c?.isAppearanceLightStatusBars ?: false
         c?.isAppearanceLightStatusBars = light
-        onDispose { c?.isAppearanceLightStatusBars = false }
+        onDispose { c?.isAppearanceLightStatusBars = before }
     }
 }
 

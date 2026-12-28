@@ -190,9 +190,9 @@
   "ar": "إن الله تعالى أوحى إلي أن تواضعوا حتى لا يبغي أحد على أحد، ولا يفخر أحد على أحد"
  },
  {
-  "ref": "Riyad as-Salihin 27 (Bukhari & Muslim)",
-  "en": "He who believes in Allah and the Last Day, should accommodate his guest according to his right.",
-  "ar": "من كان يؤمن بالله واليوم الآخر فليكرم ضيفه جائزته"
+  "ref": "Riyad as-Salihin 228 (Bukhari)",
+  "en": "The Prophet (ﷺ) visited a bedouin who was sick. Whenever he visited an ailing person, he would say, La ba'sa, tahurun in sha' Allah.",
+  "ar": "لا بأس، طهور إن شاء الله"
  },
  {
   "ref": "Riyad as-Salihin 1439 (Bukhari & Muslim)",
@@ -240,9 +240,9 @@
   "ar": "لن يشبع مؤمن من خير حتى يكون منتهاه الجنة"
  },
  {
-  "ref": "Riyad as-Salihin 758 (Tirmidhi)",
-  "en": "The best way to celebrate the remembrance of Allah is to say: La ilaha illallah (there is no true god except Allah).",
-  "ar": "أفضل الذكر: لا إله إلا الله"
+  "ref": "Riyad as-Salihin 24 (Bukhari & Muslim)",
+  "en": "When the Iqamah are pronounced, do not come to it running, you should walk calmly with tranquillity to join the congregation. Then join in what you catch for and complete what you miss.",
+  "ar": "إذا أقيمت الصلاة، فلا تأتوها وأنتم تسعون، وأتوها وأنتم تمشون، وعليكم السكينة، فما أدركتم فصلوا، وما فاتكم فأتموا"
  },
  {
   "ref": "Riyad as-Salihin 270 (Muslim)",
@@ -255,9 +255,9 @@
   "ar": "مَنْ أَحَبَّ لِقَاءَ اللَّهِ أَحَبَّ اللَّهُ لِقَاءَهُ، وَمَنْ كَرِهَ لِقَاءَ اللَّهِ كَرِهَ اللَّهُ لِقَاءَهُ"
  },
  {
-  "ref": "Forty Hadith of an-Nawawi, 15",
-  "en": "Let him who believes in Allah and the Last Day speak good, or keep silent; and let him who believes in Allah and the Last Day be generous to his neighbour; and let him who believes in Allah and the Last Day be generous to his guest.",
-  "ar": "مَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ، وَمَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاَللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيُكْرِمْ ضَيْفَهُ."
+  "ref": "Riyad as-Salihin 481 (Bukhari & Muslim)",
+  "en": "The Prophet (ﷺ) kept standing (in prayer) so long that the skin of his feet would crack. I asked him: \"Why do you do this, while you have been forgiven of your former and latter sins?\" He said, \"Should I not be a grateful slave of Allah?",
+  "ar": "أفلا أكون عبدًا شكورًا"
  },
  {
   "ref": "Jami' at-Tirmidhi 1913 (graded sahih/hasan by al-Albani)",
@@ -415,9 +415,9 @@
   "ar": "لا تتخذوا الضيعة فترغبوا في الدنيا"
  },
  {
-  "ref": "Riyad as-Salihin 1738 (Bukhari & Muslim)",
-  "en": "Richness is not the abundance of wealth, rather it is self-sufficiency.",
-  "ar": "ليس الغنى عن كثرة العرض، ولكن الغنى غنى النفس"
+  "ref": "Riyad as-Salihin 539 (Bukhari & Muslim)",
+  "en": "Every slave of Allah who observes Saum (fasting) for one day for the sake of Allah, Allah will draw his face farther from Hell-fire to the extent of a distance to be covered in seventy years.",
+  "ar": "ما من عبد يصوم يومًا في سبيل الله إلا باعد الله بذلك اليوم وجهه عن النار سبعين خريفًا"
  },
  {
   "ref": "Riyad as-Salihin 1840 (Muslim)",
@@ -570,9 +570,9 @@
   "ar": "يا أبا ذر إذا طبخت مرقة، فأكثر ماءها، وتعاهد جيرانك"
  },
  {
-  "ref": "Riyad as-Salihin 1256 (Bukhari)",
-  "en": "He whom Allah intends good, He makes him to suffer from some affliction.",
-  "ar": "من يرد الله به خيراً يصب منه"
+  "ref": "Riyad as-Salihin 571 (Muslim)",
+  "en": "The Messenger of Allah (ﷺ) was asked about the observance of Saum (fasting) on the day of 'Arafah. He said, It is an expiation for the sins of the preceding year and the current year.",
+  "ar": "يكفر السنة الماضية والباقية"
  },
  {
   "ref": "Hadith Qudsi, 1",
@@ -653,5 +653,1175 @@
   "ref": "Riyad as-Salihin 1637 (Bukhari & Muslim)",
   "en": "Allah has divided mercy into one hundred parts; and He retained with Him ninety-nine parts, and sent down to earth one part. Through this one part creatures deal with one another with compassion, so much so that an animal lifts its hoof over its young lest it should hurt it.",
   "ar": "جعل الله الرحمة مائة جزء فأمسك عنده تسعة وتسعين، وأنزل في الأرض جزءا واحداً، فمن ذلك الجزء يتراحم الخلائق حتى ترفع الدابة حافرها عن ولدها خشية أن تصيبه"
+ },
+ {
+  "ref": "Riyad as-Salihin 2 (Bukhari & Muslim)",
+  "en": "Shyness does not bring anything except good.",
+  "ar": "الحياء لا يأتى إلا بخير"
+ },
+ {
+  "ref": "Riyad as-Salihin 13 (Bukhari & Muslim)",
+  "en": "Guard yourselves against the Fire (of Hell) even if it be only with half a date-fruit (given in charity); and if you cannot afford even that, you should at least say a good word.",
+  "ar": "اتقوا النار ولو بشق تمرة فمن لم يجد فبكلمة طيبة"
+ },
+ {
+  "ref": "Riyad as-Salihin 16 (Bukhari)",
+  "en": "Whenever the Prophet (ﷺ) said something, he would repeat his words thrice so that the meanings would be understood fully; and whenever he came upon a group of people, he would greet them, and he would repeat salutation thrice.",
+  "ar": "كان إذا تكلم بكلمة أعادها ثلاثاً حتى تفهم عنه، وإذا أتى على قومٍ فسلم عليهم سلم عليهم ثلاثاً"
+ },
+ {
+  "ref": "Riyad as-Salihin 20 (Muslim)",
+  "en": "Prolonging Salat (prayer) and shortening the Khutbah (religious talk) indicate the religious knowledge of the person. Make your Salat long and your sermon short.",
+  "ar": "إن طول صلاة الرجل، وقصر خطبته، مئنة من فقهه، فأطيلوا الصلاة، وأقصروا الخطبة"
+ },
+ {
+  "ref": "Riyad as-Salihin 41 (Bukhari & Muslim)",
+  "en": "The Messenger of Allah (ﷺ) liked to use his right hand in all matters: in combing his hair and wearing his shoes.",
+  "ar": "كان رسول الله صلى الله عليه وسلم يعجبه التيمن في شأنه كله: في طهوره، وترجله، وتنعله"
+ },
+ {
+  "ref": "Riyad as-Salihin 44 (Bukhari & Muslim)",
+  "en": "When any of you puts on his shoes, he should put on the right one first; and when he takes them off, he should begin with the left. Let the right shoe be the first to be put on and the last to be taken off.",
+  "ar": "إذا انتعل أحدكم فليبدأ باليمنى، وإذا نزع فليبدأ بالشمال.لتكن اليمنى أولهما تنعل، وآخرهما تنزع"
+ },
+ {
+  "ref": "Riyad as-Salihin 48 (Bukhari & Muslim)",
+  "en": "Mention Allah's Name (i.e., say Bismillah before starting eating), eat with your right hand, and eat from what is near you.",
+  "ar": "سم الله وكل بيمينك، وكل مما يليك"
+ },
+ {
+  "ref": "Riyad as-Salihin 56 (Bukhari & Muslim)",
+  "en": "The Messenger of Allah (ﷺ) never found fault with food. If he had inclination to eating it, he would eat; and if he disliked it, he would leave it.",
+  "ar": "ما عاب رسول الله صلى الله عليه وسلم طعاماً قط، إن اشتهاه أكله، وإن كرهه تركه"
+ },
+ {
+  "ref": "Riyad as-Salihin 58 (Muslim)",
+  "en": "When any of you is invited to a meal, he should accept the invitation. If he is observing Saum (fasting), he should supplicate for the betterment of the host and if he is not fasting, he should eat.",
+  "ar": "إذا دعي أحدكم ، فليجب، فإن كان صائما فليصل، وإن كان مفطراً فليطعم"
+ },
+ {
+  "ref": "Riyad as-Salihin 75 (Bukhari & Muslim)",
+  "en": "The food of two persons suffices for three persons, and the food of three persons suffices for four persons.",
+  "ar": "قال رسول الله صلى الله عليه وسلم :طعام الاثنين كافي الثلاثة، وطعام الثلاثة كافي الأربعة"
+ },
+ {
+  "ref": "Riyad as-Salihin 77 (Bukhari & Muslim)",
+  "en": "The Messenger of Allah (ﷺ) used to breathe three times in the course of a drink (he used to drink in three gulps).",
+  "ar": "كان يتنفس في الشراب ثلاثاً"
+ },
+ {
+  "ref": "Riyad as-Salihin 79 (Bukhari & Muslim)",
+  "en": "The Prophet (ﷺ) forbade breathing into the vessel while drinking.",
+  "ar": "نهى أن يتنفس في الإناء"
+ },
+ {
+  "ref": "Riyad as-Salihin 112 (Bukhari & Muslim)",
+  "en": "On the Day of Resurrection, Allah will not look at him who trails his lower garment out of pride.",
+  "ar": "لا ينظر الله يوم القيامة إلى من جر إزاره بطراً"
+ },
+ {
+  "ref": "Riyad as-Salihin 148 (Bukhari)",
+  "en": "If a man takes a bath on Friday, purifies himself thoroughly, uses oil and perfume which is available in the house, sets forth for the mosque, does not (forcibly) sit between two persons, offers the prayer that is prescribed for him and listens to the Imam silently, his sins between this Friday and the previous Friday will be forgiven.",
+  "ar": "لا يغتسل رجل يوم الجمعة، ويتطهر ما استطاع من طهر، ويدهن من دهنه، أو يمس من طيب بيته، ثم يخرج فلا يفرق بين اثنين، ثم يصلى ما كتب له، ثم ينصت إذا تكلم الإمام، إلا غفر له ما بينه وبين الجمعة الأخرى"
+ },
+ {
+  "ref": "Riyad as-Salihin 158 (Bukhari)",
+  "en": "All that is left from Prophethood is the glad tidings.\" He was asked what the glad tidings were, and he said, \"The good dream.",
+  "ar": "لم يبق من النبوة إلا المبشرات قالوا: وما المبشرات؟ قال: الرؤيا الصالحة"
+ },
+ {
+  "ref": "Riyad as-Salihin 162 (Bukhari & Muslim)",
+  "en": "A good vision (dream) is from Allah and a bad dream is from the Satan. He who sees something in a dream that he dislikes, should blow thrice on his left, must seek Allah's Refuge from the evil of the Satan (i.e., by saying: A'udhu billahi minash-Shaitanir-Rajim). Then it will not harm him.",
+  "ar": "الرؤيا الصالحة من الله، والحلم من الشيطان، فمن رأى شيئاً يكره فلينفث عن شماله ثلاثاً، وليتعوذ من الشيطان فإنها لا تضره"
+ },
+ {
+  "ref": "Riyad as-Salihin 168 (Muslim)",
+  "en": "By Him in Whose Hand is my life! You will not enter Jannah until you believe, and you will not believe until you love one another. Shall I inform you of something which, if you do, you will love one another? Promote greetings amongst yourselves.",
+  "ar": "لا تدخلوا الجنة حتى تؤمنوا ولا تؤمنوا حتى تحابوا أولا أدلكم على شيء إذا فعلتموه تحاببتم؟ أفشوا السلام بينكم"
+ },
+ {
+  "ref": "Riyad as-Salihin 178 (Bukhari & Muslim)",
+  "en": "A rider should greet a pedestrian; a pedestrian should greet one who is sitting; and a small group should greet a large group (of people).",
+  "ar": "يسلم الراكب على الماشي، والماشي على القاعد، والقليل على الكثير"
+ },
+ {
+  "ref": "Riyad as-Salihin 191 (Bukhari & Muslim)",
+  "en": "Permission is to be sought thrice. If permission is granted, you may enter; otherwise, go back.",
+  "ar": "الاستئذان ثلاث، فإن أذن لك وإلا فارجع"
+ },
+ {
+  "ref": "Riyad as-Salihin 192 (Bukhari & Muslim)",
+  "en": "Permission to enter has been prescribed because of the eyes (so that one does not look at what one should not).",
+  "ar": "إنما جعل الاستئذان من أجل البصر"
+ },
+ {
+  "ref": "Riyad as-Salihin 200 (Bukhari)",
+  "en": "When one of you sneezes he should say: 'Al-hamdu lillah (praise be to Allah),' and his brother or his companion should say to him: 'Yarhamuk-Allah (may Allah have mercy on you).' When he says this he should reply: 'Yahdikum-ullah wa yuslihu balakum (may Allah guide you and render sound your state of affairs).",
+  "ar": "إذا عطس أحدكم فليقل: الحمد لله؛ وليقل له أخوه أو أصحابه: يرحمك الله، فإذا قال له: يرحمك الله، فليقل: يهديكم الله ويصلح بالكم"
+ },
+ {
+  "ref": "Riyad as-Salihin 201 (Muslim)",
+  "en": "When one of you sneezes and praises Allah (i.e., says Al-hamdu lillah), you should invoke Allah's Mercy upon him (i.e., say Yarhamuk-Allah); but if he does not praise Allah, you should not respond.",
+  "ar": "إذا عطس أحدكم فحمد الله فشمتوه، فإن لم يحمد الله فلا تشمتوه"
+ },
+ {
+  "ref": "Riyad as-Salihin 205 (Muslim)",
+  "en": "When one yawns, he should put his hand over his mouth, otherwise the devil will enter.",
+  "ar": "إذا تثاءب أحدكم فليمسك بيده علي فيه، فإن الشيطان يدخل"
+ },
+ {
+  "ref": "Riyad as-Salihin 214 (Bukhari & Muslim)",
+  "en": "He who does not show mercy to others, will not be shown mercy.",
+  "ar": "من لا يرحم لا يرحم!"
+ },
+ {
+  "ref": "Riyad as-Salihin 216 (Bukhari & Muslim)",
+  "en": "Every Muslim has five rights over another Muslim (i.e., he has to perform five duties for another Muslim): to return the greetings, to visit the sick, to accompany funeral processions, to accept an invitation, to respond to the sneezer.",
+  "ar": "حق المسلم علي المسلم خمس: رد السلام، وعيادة المريض، واتباع الجنائز، وإجابة الدعوة، وتشميت العاطس"
+ },
+ {
+  "ref": "Riyad as-Salihin 633 (Muslim)",
+  "en": "Allah forgives every sin of a martyr, except his debt.",
+  "ar": "يغفر الله للشهيد كل شيء إلا الدين"
+ },
+ {
+  "ref": "Riyad as-Salihin 223 (Bukhari & Muslim)",
+  "en": "When the Prophet (ﷺ) visited any ailing member of his family, he would touch the sick person with his right hand and would supplicate: Allahumma Rabban-nasi, adhhibil-ba'sa, washfi, Antash-Shafi, la shifa'a illa shifa'uka, shifaan la yughadiru saqaman.",
+  "ar": "اللهم رب الناس، أذهب البأس، واشف، أنت الشافي لا شفاء إلا شفاؤك، شفاءً لا يغادر سقماً"
+ },
+ {
+  "ref": "Riyad as-Salihin 225 (Muslim)",
+  "en": "The Messenger of Allah (ﷺ) visited me during my illness and supplicated, O Allah! Cure Sa'd. O Allah! Cure Sa'd. O' Allah! Cure Sa'd.",
+  "ar": "اللهم اشف سعداً، اللهم اشف سعداً، اللهم اشف سعداً"
+ },
+ {
+  "ref": "Riyad as-Salihin 229 (Muslim)",
+  "en": "\"Jibril (Gabriel) came to the Prophet (ﷺ) and said: \"O Muhammad (ﷺ)! Do you feel sick?\" He (ﷺ) said, \"Yes.\" Jibril supplicated thus (i.e., he performed Ruqyah): \"Bismillahi arqika, min kulli shay'in yu'dhika, min sharri kulli nafsin aw 'ayni hasidi, Allahu yashfika, bismillahi arqika.",
+  "ar": "نعم قال: بسم الله أرقيك ، من كل شيء يؤذيك، ومن شر كل نفس أو عين حاسد، الله يشفيك، بسم الله أرقيك"
+ },
+ {
+  "ref": "Riyad as-Salihin 239 (Muslim)",
+  "en": "Exhort your dying men to recite: 'La ilaha illallah' (There is no true god except Allah).",
+  "ar": "لقنوا موتاكم لا إله إلا الله"
+ },
+ {
+  "ref": "Riyad as-Salihin 244 (Bukhari)",
+  "en": "Allah, the Exalted, says: 'I have no reward except Jannah for a believing slave of Mine who shows patience and anticipates My reward when I take away his favourite one from the inhabitants of the world.",
+  "ar": "يقول الله تعالى: ما لعبدي المؤمن عندي جزاء إذا قبضت صفيه من أهل الدنيا، ثم احتسبه إلا الجنه"
+ },
+ {
+  "ref": "Riyad as-Salihin 672 (Bukhari & Muslim)",
+  "en": "Do not wish for an encounter with the enemy. Pray to Allah to grant you safety; (but) when you encounter them, show patience.",
+  "ar": "لا تتمنوا لقاء العدو، فإذا لقيتموه فاصبروا"
+ },
+ {
+  "ref": "Riyad as-Salihin 250 (Bukhari & Muslim)",
+  "en": "Whoever follows the funeral procession and offers the funeral prayer for it, will get a reward equal to one Qirat, and whoever attends it till burial, will get a reward equal to two Qirat.\" It was asked, \"What are two Qirat?\" He (ﷺ) replied, \"Equal to two huge mountains.",
+  "ar": "من شهد الجنازة حتي يصلى عليها، فله قيراط ، ومن شهدها حتي تدفن، فله قيراطان قيل: وما القيراطان؟ قال: مثل الجبلين العظيمين"
+ },
+ {
+  "ref": "Riyad as-Salihin 253 (Muslim)",
+  "en": "If a group of Muslims numbering a hundred perform funeral prayer over a dead person, and all of them ask Allah's forgiveness for him, their prayer for him will be accepted.",
+  "ar": "ما من ميت يصلي عليه أمة من المسلمين يبلغون مائة كلهم يشفعون له إلا شفعوا فيه"
+ },
+ {
+  "ref": "Riyad as-Salihin 254 (Muslim)",
+  "en": "If a Muslim dies and forty people, who do not associate anything with Allah in worship, participate in the funeral prayer over him, Allah will accept their intercession for him.",
+  "ar": "ما من رجل مسلم يموت فيقوم على جنازته أربعون رجلاً لا يشركون بالله شيئاً إلا شفعهم اللَّه فيه"
+ },
+ {
+  "ref": "Riyad as-Salihin 269 (Bukhari & Muslim)",
+  "en": "\"A man said to the Prophet (ﷺ): \"My mother has died suddenly. I think that if she were able to talk (alive) she would have given in Sadaqah (charity). So, if I give Sadaqah now on her behalf, will she get the reward?\" The Messenger of Allah (ﷺ) said, \"Yes (she will be rewarded for that).",
+  "ar": "أن رجلاً قال للنبي صلى الله عليه وسلم: إن أمي افتلتت نفسها وأراها لو تكلمت تصدقت، فهل لها أجر إن تصدقت عنها؟ قال: نعم"
+ },
+ {
+  "ref": "Riyad as-Salihin 273 (Bukhari & Muslim)",
+  "en": "Any Muslim who loses three children before they reach the age of maturity, will be granted Jannah by Allah, the Exalted, out of His Mercy for them.",
+  "ar": "ما من مسلم يموت له ثلاثة لم يبلغوا الحنث إلا ادخله الله الجنة بفضل رحمته إياهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 303 (Muslim)",
+  "en": "Whosoever alights somewhere and says: 'A'udhu bikalimat-illahit-tammati min sharri ma khalaqa (I seek refuge with the Perfect Words of Allah from the evil of what He has created),' nothing will harm him until he leaves that place.",
+  "ar": "من نزل منزلاً ثم قال: أعوذ بكلمات الله التامات من شر ما خلق: لم يضره شيء حتي يرتحل من منزله ذلك"
+ },
+ {
+  "ref": "Riyad as-Salihin 315 (Bukhari & Muslim)",
+  "en": "The one who is proficient in the recitation of the Qur'an will be with the honourable and obedient scribes (angels) and he who recites the Qur'an and finds it difficult to recite, doing his best to recite it in the best way possible, will have two rewards.",
+  "ar": "الذي يقرأ القرآن وهو ماهر به مع السفرة الكرام البررة، والذي يقرأ القرآن ويتتعتع فيه وهو عليه شاق له أجران"
+ },
+ {
+  "ref": "Riyad as-Salihin 317 (Muslim)",
+  "en": "Verily, Allah elevates some people with this Qur'an and abases others.",
+  "ar": "إن الله يرفع بهذا الكتاب أقوامًا ويضع به آخرين"
+ },
+ {
+  "ref": "Riyad as-Salihin 679 (Bukhari & Muslim)",
+  "en": "He who sets free a Muslim slave, Allah will deliver from the fire of Hell every limb of his body in return for every limb of the slave's body, even his private parts.",
+  "ar": "من أعتق رقبة مسلمة أعتق الله بكل عضو منه عضوًا منه من النار حتى فرجه بفرجه"
+ },
+ {
+  "ref": "Riyad as-Salihin 324 (Bukhari & Muslim)",
+  "en": "The parable of one who knows the Qur'an by heart is as the parable of an owner of hobbled camel. If he remains vigilant, he will retain it; and if he neglects it, it will go away.",
+  "ar": "إنما مثل صاحب القرآن كمثل الإبل المعقلة، إن عاهد عليها أمسكها، وإن أطلقها، ذهبت"
+ },
+ {
+  "ref": "Riyad as-Salihin 333 (Muslim)",
+  "en": "Surat Ikhlas is equivalent to one-third of the Qur'an.",
+  "ar": "إنها تعدل ثلث القرآن"
+ },
+ {
+  "ref": "Riyad as-Salihin 701 (Bukhari)",
+  "en": "Convey from me even an Ayah of the Qur'an; relate traditions from Banu Israel, and there is no restriction on that; but he who deliberately forges a lie against me let him have his abode in the Hell.",
+  "ar": "بلغوا عني ولو آية وحدثوا عن بني إسرائيل ولا حرج، ومن كذب علي متعمدًا فليتبوأ مقعده من النار"
+ },
+ {
+  "ref": "Riyad as-Salihin 347 (Muslim)",
+  "en": "He who performs the Wudu' perfectly (i.e., according to Sunnah), his sins will depart from his body, even from under his nails.",
+  "ar": "من توضأ فأحسن الوضوء، خرجت خطاياه من جسده حتى تخرج من تحت أظفاره"
+ },
+ {
+  "ref": "Riyad as-Salihin 352 (Muslim)",
+  "en": "Purification is half the Iman.",
+  "ar": "الطهور شطر الإيمان"
+ },
+ {
+  "ref": "Riyad as-Salihin 359 (Bukhari & Muslim)",
+  "en": "When you hear the Mu'adhdhin (pronouncing the call to Salat), repeat after him what he says.",
+  "ar": "إذا سمعتم النداء، فقولوا كما يقول المؤذن"
+ },
+ {
+  "ref": "Riyad as-Salihin 364 (Muslim)",
+  "en": "The similitude of the five (obligatory) Salat is like a river running at the door of one of you in which he takes a bath five times a day.",
+  "ar": "مثل الصلوات الخمس كمثل نهر غمر جار على باب أحدكم يغتسل منه كل يوم خمس مرات"
+ },
+ {
+  "ref": "Riyad as-Salihin 366 (Muslim)",
+  "en": "The five (daily) Salat (prayers) and the Friday (prayer) to the Friday (prayer) expiate whatever (minor sins) may be committed in between, so long as major sins are avoided.",
+  "ar": "الصلوات الخمس، والجمعة إلى الجمعة، كفارة لما بينهن، ما لم تغشَ الكبائر"
+ },
+ {
+  "ref": "Riyad as-Salihin 367 (Muslim)",
+  "en": "When the time for a prescribed Salat is due and a Muslim performs its Wudu' and its acts of bowing and prostration properly, this Salat will be an expiation for his past sins, so long as he does not commit major sins, and this applies for ever.",
+  "ar": "ما من امرئ مسلم تحضره صلاة مكتوبة فيحسن وضوءها وخشوعها وركوعها إلا كانت كفارة لما قبلها من الذنوب مالم تؤتَ كبيرة وذلك الدهر كله"
+ },
+ {
+  "ref": "Riyad as-Salihin 368 (Bukhari & Muslim)",
+  "en": "He who The observes Al-Bardan (i.e., Fajr and 'Asr prayers) will enter Jannah.",
+  "ar": "من صلى البردين دخل الجنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 370 (Muslim)",
+  "en": "He who offers the dawn (Fajr) prayers will come under the Protection of Allah. O son of Adam! Beware, lest Allah should call you to account in any respect from (for withdrawing) His Protection.",
+  "ar": "من صلى الصبح فهو في ذمة الله فانظر يابن آدم، لا يطلبنك الله من ذمته بشيء"
+ },
+ {
+  "ref": "Riyad as-Salihin 374 (Bukhari & Muslim)",
+  "en": "He who goes to the mosque in the morning or in the evening, Allah prepares for him a place in Jannah whenever he goes to the mosque in the morning and returns from it in the evening.",
+  "ar": "من غدا إلى المسجد أو راح، أعد الله له في الجنة نزلا كلما غدا أو راح"
+ },
+ {
+  "ref": "Riyad as-Salihin 375 (Muslim)",
+  "en": "He who purifies (performs Wudu') himself in his house and then walks to one of the houses of Allah (mosque) for performing an obligatory Salat, one step of his will wipe out his sins and another step will elevate his rank (in Jannah).",
+  "ar": "من تطهر في بيته، ثم مضى إلى بيت من بيوت الله، ليقضي فريضة من فرائض الله كانت خطواته، إحداها تحط خطيئة، والأخرى ترفع درجة"
+ },
+ {
+  "ref": "Riyad as-Salihin 382 (Bukhari & Muslim)",
+  "en": "Everyone among you will be deemed to be occupied in Salat (prayer) constantly so long as Salat (the prayer) detains him (from worldly concerns), and nothing prevents him from returning to his family but Salat.",
+  "ar": "لا يزال أحدكم في صلاة مادامت الصلاة تحبسه لا يمنعه أن ينقلب إلى أهله إلا الصلاة"
+ },
+ {
+  "ref": "Riyad as-Salihin 383 (Bukhari)",
+  "en": "The angels supplicate in favour of one of you so long as he remains in the place where he has performed Salat (prayer) in a state of Wudu'. They (the angels) say: 'O Allah! Forgive him, O Allah! Have mercy on him.",
+  "ar": "الملائكة تصلي على أحدكم ما دام في مصلاه الذي صلى فيه ما لم يحدث تقول اللهم اغفر له اللهم ارحمه"
+ },
+ {
+  "ref": "Riyad as-Salihin 385 (Bukhari & Muslim)",
+  "en": "Salat in congregation is twenty-seven times more meritorious than a Salat performed individually.",
+  "ar": "صلاة الجماعة أفضل من صلاة الفذ بسبع وعشرين درجة))"
+ },
+ {
+  "ref": "Riyad as-Salihin 394 (Bukhari & Muslim)",
+  "en": "No Salat is more burdensome to the hypocrites than the Fajr (dawn) prayer and the 'Isha' (night) prayer; and if they knew their merits, they would come to them even if they had to crawl to do so.",
+  "ar": "ليس صلاة أثقل على المنافقين من صلاة الفجر والعشاء ولو يعلمون ما فيهما لأتوهما ولو حبوًا"
+ },
+ {
+  "ref": "Riyad as-Salihin 404 (Bukhari & Muslim)",
+  "en": "If people came to know the blessing of calling Adhan and the standing in the first row, they could do nothing but would draw lots to secure these privileges.",
+  "ar": "لو يعلم الناس ما في النداء والصف الأول، ثم لم يجدوا إلا أن يستهموا عليه لاستهموا"
+ },
+ {
+  "ref": "Riyad as-Salihin 408 (Bukhari & Muslim)",
+  "en": "Keep your rows straight (during Salat in congregation), for keeping the rows straight is part of the perfection of Salat.",
+  "ar": "سووا صفوفكم، فإن تسوية الصف من تمام الصلاة"
+ },
+ {
+  "ref": "Riyad as-Salihin 423 (Muslim)",
+  "en": "The two Rak'ah before the dawn (Fajr) prayer are better than this world and all it contains.",
+  "ar": "ركعتا الفجر خير من الدنيا وما فيها"
+ },
+ {
+  "ref": "Riyad as-Salihin 449 (Bukhari & Muslim)",
+  "en": "O people! perform your (voluntary) Salat (prayers) in your homes because the best Salat of a man is the one he performs at home, except the obligatory Salat.",
+  "ar": "صلوا أيها الناس في بيوتكم، فإن الصلاة صلاة المرء في بيته إلا المكتوبة"
+ },
+ {
+  "ref": "Riyad as-Salihin 789 (Muslim)",
+  "en": "The Prophet (ﷺ) used to supplicate: Allahumma inni as'alukal-huda, wat-tuqa, wal-'afafa, wal-ghina (O Allah! I beseech You for guidance, piety, chastity and contentment).",
+  "ar": "اللهم إني أسألك الهدى، والتقى، والعفاف، والغنى"
+ },
+ {
+  "ref": "Riyad as-Salihin 455 (Bukhari & Muslim)",
+  "en": "Make Witr prayer the last of your Salat at night.",
+  "ar": "اجعلوا آخر صلاتكم بالليل وترًا"
+ },
+ {
+  "ref": "Riyad as-Salihin 465 (Bukhari & Muslim)",
+  "en": "When anyone of you enters the mosque, he should perform two Rak'ah (of voluntary prayer) before sitting.",
+  "ar": "إذا دخل أحدكم المسجد فلا يجلس حتى يصلي ركعتين"
+ },
+ {
+  "ref": "Riyad as-Salihin 488 (Muslim)",
+  "en": "The best month for observing Saum (fasting) after Ramadan is Muharram, and the best Salat after the prescribed Salat is Salat at night.",
+  "ar": "أفضل الصيام بعد رمضان شهر الله المحرم، وأفضل الصلاة بعد الفريضة صلاة الليل"
+ },
+ {
+  "ref": "Riyad as-Salihin 503 (Muslim)",
+  "en": "If anyone falls asleep and therefore fails to observe his Hizb (share) or part of it, if he observes it between the Fajr and the Zuhr prayers, it will be recorded for him as though he had observed it during the night.",
+  "ar": "من نام عن حزبه، أو عن شيء منه، فقرأه فيما بين صلاة الفجر وصلاة الظهر، كتب له كأنما قرأه من الليل"
+ },
+ {
+  "ref": "Riyad as-Salihin 506 (Bukhari & Muslim)",
+  "en": "When one of you dozes off while performing Salat, he should lie down till his drowsiness has gone away from him. When one of you performs Salat while dozing, he may abuse himself instead of seeking pardon (as a result of drowsiness).",
+  "ar": "إذا نعس أحدكم في الصلاة، فليرقد حتى يذهب عنه النوم، فإن أحدكم إذا صلى وهو ناعس، لعله يذهب يستغفر فيسب نفسه"
+ },
+ {
+  "ref": "Riyad as-Salihin 508 (Bukhari & Muslim)",
+  "en": "He who observes optional prayer (Tarawih prayers) throughout Ramadan, out of sincerity of Faith and in the hope of earning reward will have his past sins pardoned.",
+  "ar": "من قام رمضان إيمانًا واحتسابًا غفر له ما تقدم من ذنبه"
+ },
+ {
+  "ref": "Riyad as-Salihin 510 (Bukhari & Muslim)",
+  "en": "Whosoever performs Qiyam during Lailat-ul-Qadr (Night of Decree), with Faith and being hopeful of Allah's reward, will have his former sins forgiven.",
+  "ar": "من قام ليلة القدر إيمانا واحتسابًا غفر له ما تقدم من ذنبه"
+ },
+ {
+  "ref": "Riyad as-Salihin 517 (Bukhari & Muslim)",
+  "en": "Had I not thought it difficult for my Ummah, I would have commanded them to use the Miswak (tooth-stick) before every Salat.",
+  "ar": "لولا أن أشق على أمتي - أو على الناس- لأمرتهم بالسواك مع كل صلاة"
+ },
+ {
+  "ref": "Riyad as-Salihin 524 (Bukhari & Muslim)",
+  "en": "There are five acts which conform to the pure nature: Circumcision, removing of the pubic hair, clipping the nails, plucking the underarm hair and trimming the moustache.",
+  "ar": "الفطرة خمس، أو خمس من الفطرة: الختان، والاستحداد، وتقليم الأظفار، ونتف الإبط، وقص الشارب"
+ },
+ {
+  "ref": "Riyad as-Salihin 540 (Bukhari & Muslim)",
+  "en": "He who observes fasting during the month of Ramadan with Faith while seeking its reward from Allah, will have his past sins forgiven.",
+  "ar": "من صام رمضان إيمانًا واحتسابًا، غفر له ما تقدم من ذنبه"
+ },
+ {
+  "ref": "Riyad as-Salihin 541 (Bukhari & Muslim)",
+  "en": "When Ramadan begins, the gates of Jannah are opened, the gates of Hell are closed, and the devils are chained.",
+  "ar": "إذا جاء رمضان فتحت أبواب الجنة، وغلقت أبواب النار، وصفدت الشياطين"
+ },
+ {
+  "ref": "Riyad as-Salihin 550 (Bukhari & Muslim)",
+  "en": "Eat Suhur (predawn meal). Surely, there is a blessing in Suhur.",
+  "ar": "تسحروا فإن في السحور بركة"
+ },
+ {
+  "ref": "Riyad as-Salihin 554 (Bukhari & Muslim)",
+  "en": "People will continue to adhere to good as long as they hasten to break the Saum (fasting).",
+  "ar": "لا يزال الناس بخير ما عجلوا الفطر"
+ },
+ {
+  "ref": "Riyad as-Salihin 563 (Bukhari & Muslim)",
+  "en": "If any one of you forgetfully eats or drinks (while observing fasting) he should complete his Saum (fasting), for Allah has fed him and given him to drink.",
+  "ar": "إذا نسي أحدكم فأكل أو شرب فليتم صومه فإنما أطعمه الله وسقاه"
+ },
+ {
+  "ref": "Riyad as-Salihin 575 (Muslim)",
+  "en": "He who observes As-Saum (the fasts) in the month of Ramadan, and also observes As-Saum for six days in the month of Shawwal, it is as if he has observed As-Saum for the whole year.",
+  "ar": "من صام رمضان ثم أتبعه بست من شوال كان كصيام الدهر"
+ },
+ {
+  "ref": "Riyad as-Salihin 576 (Muslim)",
+  "en": "That is the day on which I was born and the day on which I received Revelation.",
+  "ar": "ذلك يوم ولدت فيه، ويوم بعثت أو أنزل علي فيه"
+ },
+ {
+  "ref": "Riyad as-Salihin 581 (Bukhari & Muslim)",
+  "en": "Observing Saum (fasting) on three days of every month is equivalent to a full month's fasting.",
+  "ar": "صوم ثلاثة أيام من كل شهر صوم الدهر كله"
+ },
+ {
+  "ref": "Riyad as-Salihin 595 (Bukhari & Muslim)",
+  "en": "Whoever performs Hajj (pilgrimage) and does not have sexual relations (with his wife), nor commits sin, nor disputes unjustly (during Hajj), then he returns from Hajj as pure and free from sins as on the day on which his mother gave birth to him.",
+  "ar": "من حج، فلم يرفث ولم يفسق، رجع كيوم ولدته أمه"
+ },
+ {
+  "ref": "Riyad as-Salihin 596 (Bukhari & Muslim)",
+  "en": "(The performance of) 'Umrah is an expiation for the sins committed between it and the previous 'Umrah; and the reward of Hajj Mabrur (i.e., one accepted) is nothing but Jannah.",
+  "ar": "العمرة إلى العمرة كفارة لما بينهما، والحج المبرور ليس له جزاء إلا الجنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 598 (Muslim)",
+  "en": "There is no day on which Allah sets free more slaves from Hell than He does on the Day of 'Arafah.",
+  "ar": "ما من يوم أكثر من أن يعتق الله فيه عبدًا من النار من يوم عرفة"
+ },
+ {
+  "ref": "Riyad as-Salihin 599 (Bukhari & Muslim)",
+  "en": "(The performance of) 'Umrah during Ramadan is equal to Hajj (pilgrimage).\" Or said, \"Equal to the performance of Hajj with me.",
+  "ar": "عمرة في رمضان تعدل عمرة أو حجة معي"
+ },
+ {
+  "ref": "Riyad as-Salihin 627 (Bukhari & Muslim)",
+  "en": "He who equips a Ghazi (fighter) in the way of Allah is as if he has taken part in the fighting himself; and he who looks after the dependants of a Ghazi in his absence, is as if he has taken part in the fighting himself.",
+  "ar": "من جهز غازيًا في سبيل الله فقد غزا ومن خلف غازيا في أهله بخير فقد غزا"
+ },
+ {
+  "ref": "Riyad as-Salihin 642 (Muslim)",
+  "en": "He who supplicates Allah sincerely for martyrdom, Allah will elevate him to the station of the martyrs, even if he dies on his bed.",
+  "ar": "من سأل الله تعالى الشهادة بصدق بلغه الله منازل الشهداء وإن مات على فراشه"
+ },
+ {
+  "ref": "Riyad as-Salihin 674 (Bukhari & Muslim)",
+  "en": "The martyrs are of five kinds: One who dies of plague; one who dies of disease of his belly; the drowned; one who dies under the debris (of construction, etc.), and one who dies while fighting in the way of Allah.",
+  "ar": "الشهداء خمسة: المطعون والمبطون، والغريق، وصاحب الهدم والشهيد في سبيل الله"
+ },
+ {
+  "ref": "Riyad as-Salihin 676 (Bukhari & Muslim)",
+  "en": "He who is killed while defending his property is a martyr.",
+  "ar": "من قتل دون ماله فهو شهيد"
+ },
+ {
+  "ref": "Riyad as-Salihin 682 (Bukhari)",
+  "en": "When your servant brings food for you and you do not seat him with you, you should at least give him a morsel or two out of it because he has prepared it himself.",
+  "ar": "إذا أتى أحدكم خادمه بطعامه، فإن لم يجلسه معه فليناوله لقمة أو لقمتين أو أُكلة أو أُكلتين فإنه ولي علاجه"
+ },
+ {
+  "ref": "Riyad as-Salihin 685 (Bukhari)",
+  "en": "A slave who worships his Rubb (Allah) well and discharges efficiently and faithfully the duties which are assigned to him by his master, will have a double reward.",
+  "ar": "المملوك الذي يحسن عبادة ربه ويؤدي إلى سيده الذي عليه من الحق، والنصيحة والطاعة له أجران"
+ },
+ {
+  "ref": "Riyad as-Salihin 687 (Muslim)",
+  "en": "The reward of worship performed at a time of trials is equal in reward to an emigration to me.",
+  "ar": "العبادة في الهرج كهجرة إلي"
+ },
+ {
+  "ref": "Riyad as-Salihin 689 (Bukhari)",
+  "en": "May Allah show mercy to a man who adopts a kind attitude when he sells, buys and demands for the repayment of loans.",
+  "ar": "رحم الله رجلا سمحًا إذا باع وإذا اشترى وإذا اقتضى"
+ },
+ {
+  "ref": "Riyad as-Salihin 690 (Muslim)",
+  "en": "He who likes Allah to deliver him from the calamities of the Day of Resurrection, let him either give respite to a debtor or grant him remission (of loans) in straitened circumstances.",
+  "ar": "من سره أن ينجيه الله من كرب يوم القيامة، فلينفس عن معسر أو يضع عنه"
+ },
+ {
+  "ref": "Riyad as-Salihin 691 (Bukhari & Muslim)",
+  "en": "There was a person who used to loan money to the people and he used to say to his servant: 'When an insolvent person comes to you, show him leniency so that Allah may forbear our faults.' So when he met Allah (i.e., when he died), Allah forgave him.",
+  "ar": "كان رجل يداين الناس، وكان يقول لفتاه: إذا أتيت معسرا فتجاوز عنه، لعل الله أن يتجاوز عنا فلقي الله فتجاوز عنه"
+ },
+ {
+  "ref": "Riyad as-Salihin 791 (Muslim)",
+  "en": "The Messenger of Allah (ﷺ) supplicated: Allahumma musarrifal-qulubi, sarrif qulubana 'ala ta'atika (O Allah! Controller of the hearts, direct our hearts to Your obedience).",
+  "ar": "اللهم مصرف القلوب صرف قلوبنا على طاعتك"
+ },
+ {
+  "ref": "Riyad as-Salihin 703 (Muslim)",
+  "en": "He who calls others to follow the Right Guidance will have a reward equal to the reward of those who follow him, without their reward being diminished in any respect on that account.",
+  "ar": "من دعا إلى هدى كان له من الأجر مثل أجور من تبعه لا ينقص ذلك من أجورهم شيئًا"
+ },
+ {
+  "ref": "Riyad as-Salihin 717 (Muslim)",
+  "en": "Allah is pleased with His slave who says: 'Al-hamdu lillah (praise be to Allah)' when he takes a morsel of food and drinks a draught of water.",
+  "ar": "إن الله ليرضى عن العبد يأكل الأكلة فيحمده عليها، ويشرب الشربة، فيحمده عليها"
+ },
+ {
+  "ref": "Riyad as-Salihin 792 (Bukhari & Muslim)",
+  "en": "Seek refuge in Allah against the turmoils, attacks of misfortunes, and evil of judgement and joys of the enemies.",
+  "ar": "تعوذوا بالله من جهد البلاء، ودرك الشقاء، وسوء القضاء، وشماته الأعداء"
+ },
+ {
+  "ref": "Riyad as-Salihin 730 (Muslim)",
+  "en": "The uttering of the words: Subhan-Allah (Allah is free from imperfection), Al-hamdu lillah (all praise is due to Allah), La ilaha illallah (there is no true god except Allah) and Allahu Akbar (Allah is the Greatest)' is dearer to me than anything over which the sun rises.",
+  "ar": "قال رسول الله صلى الله عليه وسلم: لأن أقول: سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر، أحب إلي مما طلعت عليه الشمس"
+ },
+ {
+  "ref": "Riyad as-Salihin 733 (Muslim)",
+  "en": "Shall I tell you the expression that is most loved by Allah? It is 'Subhan-Allahi wa bihamdihi' (Allah is free from imperfection and His is the praise).",
+  "ar": "ألا أخبرك بأحب الكلام إلى الله؟ إن أحب الكلام إلى الله: سبحان الله وبحمده"
+ },
+ {
+  "ref": "Riyad as-Salihin 748 (Muslim)",
+  "en": "Glorify your Lord in Ruku' (bowing posture) and exert yourself in supplication in prostration. Thus your supplications are liable to be accepted.",
+  "ar": "فأما الركوع فعظموا فيه الرب، وأما السجود فاجتهدوا في الدعاء، فقمن أن يستجاب لكم"
+ },
+ {
+  "ref": "Riyad as-Salihin 749 (Muslim)",
+  "en": "A slave becomes nearest to his Rubb when he is in prostration. So increase supplications while prostrating.",
+  "ar": "أقرب ما يكون العبد من ربه وهو ساجد، فأكثروا الدعاء"
+ },
+ {
+  "ref": "Riyad as-Salihin 795 (Muslim)",
+  "en": "The Messenger of Allah (ﷺ) used to supplicate: Allahumma inni a'udhu bika minal-ajzi wal- kasali, wal-jubni wal-harami, wal-bukhli, wa a'udhu bika min 'adhabil- qabri, wa a'udhu bika min fitnatil-mahya wal-mamat.",
+  "ar": "اللهم إني أعوذ بك من العجز والكسل والجبن والهرم، والبخل، وأعوذ بك من عذاب القبر، وأعوذ بك من فتنة المحيا والممات"
+ },
+ {
+  "ref": "Riyad as-Salihin 756 (Bukhari & Muslim)",
+  "en": "Allah the Exalted says: 'I am as my slave expects me to be, and I am with him when he remembers Me. If he remembers Me inwardly, I will remember him inwardly, and if he remembers Me in an assembly, I will remember him in a better assembly (i.e., in the assembly of angels).",
+  "ar": "يقول الله تعالى: أنا عند ظن عبدي بي، وأنا معه إذا ذكرني، فإن ذكرني في نفسه، ذكرته في نفسي وإن ذكرني في ملإٍ ذكرته في ملإٍ خير منهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 764 (Bukhari & Muslim)",
+  "en": "Shall I not guide you to a treasure from the treasures of Jannah?\" I said: \"Yes, O Messenger of Allah!\" Thereupon he (ﷺ) said, \"(Recite) 'La hawla wa la quwwata illa billah' (There is no change of a condition nor power except by Allah).",
+  "ar": "ألا أدلك على كنز من كنوز الجنة ؟ فقلت: بلى يا رسول الله قال: لا حول ولا قوة إلا بالله"
+ },
+ {
+  "ref": "Riyad as-Salihin 794 (Muslim)",
+  "en": "Say: O Allah, guide me and keep me on the straight path.",
+  "ar": "قل: اللهم اهدني، وسددني"
+ },
+ {
+  "ref": "Riyad as-Salihin 866 (Bukhari)",
+  "en": "The worst of lies is to pretend to have seen something which he has not seen.",
+  "ar": "أفرى الفرى أن يري الرجل عينيه ما لم تريا"
+ },
+ {
+  "ref": "Riyad as-Salihin 932 (Bukhari & Muslim)",
+  "en": "It is an act of oppression on the part of a person to procrastinate in fulfilling his obligation; if the repayment of a debt due to any of you is undertaken by a rich person, you should agree to the substitution.",
+  "ar": "مطل الغني ظلم وإذا أُتبع أحدكم على مليء فليتبع"
+ },
+ {
+  "ref": "Riyad as-Salihin 834 (Bukhari & Muslim)",
+  "en": "Whosoever gives me a guarantee to safeguard what is between his jaws and what is between his legs, I shall guarantee him Jannah.",
+  "ar": "من يضمن لي ما بين لحييه، وما بين رجليه أضمن له الجنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 836 (Bukhari)",
+  "en": "A man utters a word pleasing to Allah without considering it of any significance for which Allah exalts his ranks (in Jannah); another one speaks a word displeasing to Allah without considering it of any importance, and for this reason he will sink down into Hell.",
+  "ar": "إن العبد ليتكلم بالكلمة من رضوان الله تعالى ما يُلقي لها بالا يرفعه الله بها درجات، وإن العبد ليتكلم بالكلمة من سخط الله تعالى لا يُلقي لها بالا يَهوي بها في جهنم"
+ },
+ {
+  "ref": "Riyad as-Salihin 848 (Muslim)",
+  "en": "The blood, honour and property of a Muslim is inviolable for another Muslim.",
+  "ar": "كل المسلم على المسلم حرام: دمه وعرضه وماله"
+ },
+ {
+  "ref": "Riyad as-Salihin 857 (Bukhari & Muslim)",
+  "en": "The person who goes about with calumnies will never enter Jannah.",
+  "ar": "لا يدخل الجنة نمام"
+ },
+ {
+  "ref": "Riyad as-Salihin 874 (Muslim)",
+  "en": "Those who frequently resort to cursing (people) would neither be accepted as witnesses nor as intercessors on the Day of Resurrection.",
+  "ar": "لا يكون اللعانون شفعاء، ولا شهداء يوم القيامة"
+ },
+ {
+  "ref": "Riyad as-Salihin 880 (Bukhari & Muslim)",
+  "en": "Reviling a Muslim is Fusuq (disobedience of Allah) and killing him is (tantamount to) disbelief.",
+  "ar": "سباب المسلم فسوق، وقتاله كفر"
+ },
+ {
+  "ref": "Riyad as-Salihin 882 (Muslim)",
+  "en": "When two persons indulge in abusing each other, the beginner will be the sinner so long as the oppressed does not transgress the limits.",
+  "ar": "المتسابان ما قالا فعلى البادي منهما حتى يعتدي المظلوم"
+ },
+ {
+  "ref": "Riyad as-Salihin 887 (Muslim)",
+  "en": "He who desires to be rescued from the fire of Hell and to enter Jannah, should die in a state of complete belief in Allah and the Last Day, and should do unto others what he wishes to be done unto him.",
+  "ar": "من أحب أن يزحزح عن النار، ويدخل الجنة، فلتأته منيته وهو يؤمن بالله واليوم الآخر، وليأتِ إلى الناس الذي يحب أن يؤتى إليه"
+ },
+ {
+  "ref": "Riyad as-Salihin 1053 (Bukhari & Muslim)",
+  "en": "When a person calls his brother (in Islam) a disbeliever, one of them will certainly deserve the title. If the addressee is so as he has asserted, the disbelief of the man is confirmed, but if it is untrue, then it will revert to him.",
+  "ar": "إذا قال رجل لأخيه: يا كافر، فقد باء بها أحدهما، فإن كان كما قال وإلا رجعت عليه"
+ },
+ {
+  "ref": "Riyad as-Salihin 899 (Muslim)",
+  "en": "Two matters are signs of disbelief on the part of those who indulge in them: Defaming and speaking evil of a person's lineage, and wailing over the dead.",
+  "ar": "اثنتان في الناس هما بهم كفر: الطعن في النسب، والنياحة على الميت"
+ },
+ {
+  "ref": "Riyad as-Salihin 906 (Bukhari & Muslim)",
+  "en": "For every one who breaks his covenant, there will be a (huge) flag on the Day of Resurrection and it will be said: 'This flag proclaims a breach of covenant by so-and-so.",
+  "ar": "لكل غادر لواء يوم القيامة، يقال: هذه غدرة فلان"
+ },
+ {
+  "ref": "Riyad as-Salihin 911 (Muslim)",
+  "en": "When a person says: 'People have been ruined, he is the one to be ruined the most.",
+  "ar": "إذا قال الرجل: هلك الناس، فهو أهلكهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 1234 (Muslim)",
+  "en": "He who repents before the sun rises from the west, Allah will forgive him.",
+  "ar": "من تاب قبل أن تطلع الشمس من مغربها تاب الله عليه"
+ },
+ {
+  "ref": "Riyad as-Salihin 920 (Bukhari & Muslim)",
+  "en": "When three of you are together, two of you must not converse privately ignoring the third till the number increases, lest the third should be grieved.",
+  "ar": "إذا كنتم ثلاثة، فلا يتناجى اثنان دون الآخر حتى تختلطوا بالناس، من أجل أن ذلك يحزنه"
+ },
+ {
+  "ref": "Riyad as-Salihin 937 (Muslim)",
+  "en": "Almighty Allah says, 'I am the One Who is most free from want of partners. He who does a thing for the sake of someone else beside Me, I discard him and his polytheism.",
+  "ar": "قال الله تعالى: أنا أغنى الشركاء عن الشرك، من عمل عملا أشرك فيه معي غيري، تركته وشركه"
+ },
+ {
+  "ref": "Riyad as-Salihin 940 (Muslim)",
+  "en": "Whoever does a deed to be heard of, Allah will expose him; and whoever does a deed to be seen, Allah will show what he hides.",
+  "ar": "من سمَّع سمَّع الله به، ومن يرائي الله يرائي به"
+ },
+ {
+  "ref": "Riyad as-Salihin 968 (Muslim)",
+  "en": "He who does something contrary to our way (i.e., Islam) will have it rejected.",
+  "ar": "من عمل عملا ليس عليه أمرنا فهو رد"
+ },
+ {
+  "ref": "Riyad as-Salihin 970 (Bukhari & Muslim)",
+  "en": "None of you should walk wearing one shoe; you should either wear them both or take them off both.",
+  "ar": "لا يمشي أحدكم في نعل واحدة لينعلهما جميعًا او ليخلعهما جميعًا"
+ },
+ {
+  "ref": "Riyad as-Salihin 973 (Bukhari & Muslim)",
+  "en": "Do not keep the fire burning in your homes when you go to bed.",
+  "ar": "لا تتركوا النار في بيوتكم حين تنامون"
+ },
+ {
+  "ref": "Riyad as-Salihin 979 (Bukhari & Muslim)",
+  "en": "He who (on befalling a calamity) slaps his cheeks, tears his clothes and follows the ways and traditions of the Days of Ignorance is none of us.",
+  "ar": "ليس منا من ضرب الخدود، وشق الجيوب، ودعا بدعوى الجاهليه"
+ },
+ {
+  "ref": "Riyad as-Salihin 995 (Bukhari & Muslim)",
+  "en": "Not the transmission of disease of one person to another and no evil omen, but I am pleased with good omens.\" He was asked: \"What is good omen?\" He replied, \"A good word.",
+  "ar": "لا عدوى ولا طِيَرة ويعجبني الفأل قالوا: وما الفأل؟ قال: كلمة طيبة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1028 (Bukhari & Muslim)",
+  "en": "Allah has prohibited you from taking an oath by your fathers. He who must take an oath, may do so by swearing in the Name of Allah or he should remain silent.",
+  "ar": "إن الله تعالى ينهاكم أن تحلفوا بآبائكم، فمن كان حالفًا، فليحلف بالله، أو ليصمت"
+ },
+ {
+  "ref": "Riyad as-Salihin 1036 (Bukhari & Muslim)",
+  "en": "When you take an oath and consider something else to be better than it, make expiation for your oath and choose the better alternative.",
+  "ar": "وإذا حلفت على يمين، فرأيت غيرها خيرًا منها، فائت الذي هو خير، وكفر عن يمينك"
+ },
+ {
+  "ref": "Riyad as-Salihin 1060 (Bukhari & Muslim)",
+  "en": "None of you should say: 'My soul has become evil.' He should say: 'My soul is in bad shape.",
+  "ar": "لا يقولن أحدكم خبثت نفسي، ولكن ليقل: لقست نفسي"
+ },
+ {
+  "ref": "Riyad as-Salihin 1251 (Bukhari)",
+  "en": "Allah, the Glorious and Exalted said: 'When I afflict my slave in his two dear things (i.e., his eyes), and he endures patiently, I shall compensate him for them with Jannah.'",
+  "ar": "إن لله عزوجل قال: إذا ابتليت عبدي بحبيبتيه فصبر عوضته منهما الجنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1092 (Muslim)",
+  "en": "Avoid two habits which provoke cursing.\" The Companions said: \"What are those things which provoke cursing?\" He said, \"Relieving on the thoroughfares or under the shades where people take shelter and rest.",
+  "ar": "اتقوا اللاعنين قالوا: وما اللاعنان؟ قال: الذي يتخلى في طريق الناس أو في ظلهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 1107 (Muslim)",
+  "en": "He who is presented with a flower of sweet basil should not reject it, because it is light in weight and pleasant in odour.",
+  "ar": "من عرض عليه ريحان، فلا يرده، فإنه خفيف المحمل طيب الريح"
+ },
+ {
+  "ref": "Riyad as-Salihin 1113 (Bukhari & Muslim)",
+  "en": "If you get wind of the outbreak of plague in a land, do not enter it; and if it breaks out in a land in which you are, do not leave it.",
+  "ar": "إذا سمعتم الطاعون بأرض، فلا تدخلوها، وإذا وقع بأرض، وأنتم فيها، فلا تخرجوا منها"
+ },
+ {
+  "ref": "Riyad as-Salihin 1497 (Muslim)",
+  "en": "The world is but a (quick passing) enjoyment; and the best enjoyment of the world is a pious and virtuous woman.",
+  "ar": "الدنيا متاع، وخير متاعها المرأة الصالحة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1166 (Bukhari & Muslim)",
+  "en": "The first matter concerning which people will be judged on the Day of Resurrection will be the matter of blood.",
+  "ar": "أول ما يقضى بين الناس يوم القيامة في الدماء"
+ },
+ {
+  "ref": "Riyad as-Salihin 1361 (Muslim)",
+  "en": "Ruined are those who insist on hardship in matters of the Faith. He repeated this three times.",
+  "ar": "هلك المتنطعون قالها ثلاثاً"
+ },
+ {
+  "ref": "Riyad as-Salihin 1192 (Muslim)",
+  "en": "By the One in Whose Hand my soul is! If you do not commit sins, Allah would replace you with a people who would commit sins and seek forgiveness from Allah; and Allah will certainly forgive them.",
+  "ar": "والذي نفسي بيده لو لم تذنبوا، لذهب الله تعالى بكم، ولجاء بقوم يذنبون فيستغفرون الله تعالى فيغفر لهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 1202 (Bukhari & Muslim)",
+  "en": "Allah, the Exalted, has said: 'I have prepared for my righteous slaves what no eye has seen, no ear has heard, and the mind of no man has conceived.' If you wish, recite:'No person knows what is kept hidden for them of joy as a reward for what they used to do.' (32:17).",
+  "ar": "قال رسول الله صلى الله عليه وسلم : قال الله تعالى أعددت لعبادي الصالحين ما لا عين رأت ولا أذن سمعت ولا خطر على قلب بشر، واقرؤوا إن شئتم: {فلا تعلم نفس ما أخفي لهم من قرة أعين جزاء بما كانوا يعملون}"
+ },
+ {
+  "ref": "Riyad as-Salihin 1209 (Bukhari & Muslim)",
+  "en": "A space in Jannah equal to the distance between the middle and the end of a bow will be better than all that upon which the sun rises and sets.",
+  "ar": "لقاب قوس في الجنة خير مما تطلع عليه الشمس أو تغرب"
+ },
+ {
+  "ref": "Riyad as-Salihin 1233 (Muslim)",
+  "en": "Allah, the Exalted, will continue to stretch out His Hand in the night so that the sinners of the day may repent, and continue to stretch His Hand in the daytime so that the sinners of the night may repent, until the sun rises from the west.",
+  "ar": "إن الله تعالى يبسط يده بالليل ليتوب مسيء النهار، ويبسط يده بالنهار ليتوب مسيء الليل حتى تطلع الشمس من مغربها"
+ },
+ {
+  "ref": "Riyad as-Salihin 1240 (Bukhari & Muslim)",
+  "en": "If a son of Adam were to own a valley full of gold, he would desire to have two. Nothing can fill his mouth except the earth (of the grave). Allah turns with mercy to him who turns to Him in repentance.",
+  "ar": "لو أن لابن آدم وادياً من ذهب أحب أن يكون له واديان، ولن يملأ فاه إلا التراب، ويتوب الله على من تاب"
+ },
+ {
+  "ref": "Riyad as-Salihin 1463 (Bukhari & Muslim)",
+  "en": "Whenever a needy person would come to the Prophet (ﷺ), he would turn to those who were present and say, If you make intercession for him, you will be rewarded, because Allah decreed what He likes by the tongue of His Messenger.",
+  "ar": "كان النبي صلى الله عليه وسلم إذا أتاه طالب حاجة أقبل على جلسائه فقال: اشفعوا تؤجروا ويقضي الله على لسان نبيه ما أحب"
+ },
+ {
+  "ref": "Riyad as-Salihin 1271 (Bukhari & Muslim)",
+  "en": "Truth leads to piety and piety leads to Jannah. A man persists in speaking the truth till he is enrolled with Allah as a truthful. Falsehood leads to vice and vice leads to the Fire (Hell), and a person persists on telling lies until he is enrolled as a liar.",
+  "ar": "إن الصدق يهدي إلى البر وإن البر يهدي إلى الجنة، وإن الرجل ليصدق حتى يكتب عند الله صديقاً، وإن الكذب يهدي إلى الفجور، وإن الفجور يهدي إلى النار، وإن الرجل ليكذب حتى يكتب عند الله كذاباً"
+ },
+ {
+  "ref": "Riyad as-Salihin 1530 (Muslim)",
+  "en": "No son can repay (the kindness shown by his father) unless he finds him a slave and buys him and emancipates him.",
+  "ar": "لاَ يَجْزِي وَلَدٌ وَالِدًا إِلاَّ أَنْ يَجِدَهُ مَمْلُوكًا فَيَشْتَرِيَهُ فَيُعْتِقَهُ"
+ },
+ {
+  "ref": "Riyad as-Salihin 1313 (Bukhari)",
+  "en": "Allah says: ' When a slave of Mine draws near to Me a span, I draw near to him a cubit; and if he draws near to Me a cubit, I draw near to him a fathom. And if he comes to Me walking, I go to him running.",
+  "ar": "إذا تقرب العبد إلي شبراً تقربت إليه ذراعاً، وإذا تقرب إلي ذراعاً تقربت منه باعاً، وإذا أتاني يمشي أتيته هرولة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1318 (Bukhari & Muslim)",
+  "en": "The (Hell) Fire is surrounded with all kinds of desires and passions, while Jannah is surrounded with adversities.",
+  "ar": "حجبت النار بالشهوات، وحجبت الجنة بالمكاره"
+ },
+ {
+  "ref": "Riyad as-Salihin 1322 (Bukhari)",
+  "en": "Jannah is nearer to anyone of you than your shoe-lace, and so is the (Hell) Fire.",
+  "ar": "الجنة أقرب إلى أحدكم من شراك نعله، والنار مثل ذلك"
+ },
+ {
+  "ref": "Riyad as-Salihin 1324 (Muslim)",
+  "en": "Perform Salah more often. For every prostration that you perform before Allah will raise your position one degree and will remit one of your sins.",
+  "ar": "عليك بكثرة السجود، فإنك لن تسجد لله سجدة إلا رفعك الله بها درجة، وحط عنك بها خطيئة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1329 (Bukhari)",
+  "en": "Allah excuses and grants forgiveness to a person until he attains the age of sixty years.",
+  "ar": "أعذر الله إلى امرئ أخر أجله حتى بلغ ستين سنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1333 (Muslim)",
+  "en": "Every one will be raised in the condition in which he dies.",
+  "ar": "يبعث كل عبد على ما مات عليه"
+ },
+ {
+  "ref": "Riyad as-Salihin 1336 (Muslim)",
+  "en": "The deeds of my people, good and bad, were presented before me, and I found the removal of harmful objects from the road among their good deeds, and phlegm which might be in a mosque left unburied among their evil deeds.",
+  "ar": "عرضت علي أعمال أمتي حسنها وسيئها، فوجدت في محاسن أعمالها الأذى يماط عن الطريق، ووجدت في مساوىء أعمالها النخاعة تكون في المسجد لا تدفن"
+ },
+ {
+  "ref": "Riyad as-Salihin 1350 (Bukhari)",
+  "en": "When a slave of Allah suffers from illness or sets on a journey, he is credited with the equal of whatever good works he used to do when he was healthy or at home.",
+  "ar": "إذا مرض العبد أو سافر كتب له مثل ما كان يعمل مقيماً صحيحاً"
+ },
+ {
+  "ref": "Riyad as-Salihin 1591 (Bukhari & Muslim)",
+  "en": "The Prophet (ﷺ) used to visit Quba', either mounted or on foot and would offer two Rak'ah prayer in the mosque there.",
+  "ar": "كان النبي صلى الله عليه وسلم يزور قباء راكبًا وماشيًا، فيصلي فيه ركعتين"
+ },
+ {
+  "ref": "Riyad as-Salihin 1362 (Bukhari)",
+  "en": "The religion (of Islam) is easy, and whoever makes the religion a rigour, it will overpower him. So, follow a middle course (in worship); if you can't do this, do something near to it and give glad tidings and seek help (of Allah) at morn and at dusk and some part of night.",
+  "ar": "إن الدين يسر، ولن يشاد الدين إلا غلبه، فسددوا وقاربوا وأبشروا، واستعينوا بالغدوة والروحة وشيء من الدلجة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1375 (Bukhari)",
+  "en": "Everyone of my Ummah will enter Jannah except those who refuse\". He was asked: \"Who will refuse?\" He (ﷺ) said, \"Whoever obeys me, shall enter Jannah, and whosoever disobeys me, refuses to (enter Jannah).",
+  "ar": "كل أمتي يدخلون الجنة إلا من أبى  . قيل: ومن يأبى يا رسول الله قال:  من أطاعني دخل الجنة، ومن عصاني فقد أبى"
+ },
+ {
+  "ref": "Riyad as-Salihin 1686 (Muslim)",
+  "en": "The world is the believer's prison and the infidel's Jannah.",
+  "ar": "الدنيا سجن المؤمن وجنة الكافر"
+ },
+ {
+  "ref": "Riyad as-Salihin 1397 (Bukhari & Muslim)",
+  "en": "The honest Muslim trustee who carries out duties assigned to him (in another narration he said, \"Who gives\"), and he gives that in full, with his heart overflowing with cheerfulness, to whom he is ordered, he is one of the two givers of charity.",
+  "ar": "الخازن المسلم الأمين الذي ينفذ ما أمر به، فيعطيه كاملاً موفراً، طيبة به نفسه فيدفعه إلى الذي أمر له به أحد المتصدقين"
+ },
+ {
+  "ref": "Riyad as-Salihin 1398 (Muslim)",
+  "en": "The religion is sincerity.\" We said: \"To whom?\" He said, \"To Allah, His Book, His Messenger, and to the leaders of the Muslims and their common folk.",
+  "ar": "الدين النصيحة. قلنا: لمن؟ قال: لله ولكتابه ولرسوله ولأئمة المسلمين وعامتهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 1416 (Bukhari & Muslim)",
+  "en": "There are three signs of a hypocrite: When he speaks, he lies; when he makes a promise, he breaks it; and when he is trusted, he betrays his trust.",
+  "ar": "آية المنافق ثلاث: إذا حدث كذب، وإذا وعد أخلف، وإذا أؤتمن خان"
+ },
+ {
+  "ref": "Riyad as-Salihin 1420 (Muslim)",
+  "en": "Beware of injustice, for oppression will be darkness on the Day of Resurrection; and beware of stinginess because it doomed those who were before you. It incited them to shed blood and treat the unlawful as lawful.",
+  "ar": "اتقوا الظلم، فإن الظلم ظلمات يوم القيامة، واتقوا الشح فإن الشح أهلك من كان قبلكم، حملهم على أن سفكوا دماءهم واستحلوا محارمهم"
+ },
+ {
+  "ref": "Riyad as-Salihin 1421 (Muslim)",
+  "en": "On the Resurrection Day, the rights will be paid to those to whom they are due so much so that a hornless sheep will be retaliated for by punishing the horned sheep which broke its horns.",
+  "ar": "لتؤدن الحقوق إلى أهلها يوم القيامة حتى يقاد للشاة الجلحاء من الشاة القرناء"
+ },
+ {
+  "ref": "Riyad as-Salihin 1423 (Bukhari & Muslim)",
+  "en": "Whoever usurps unlawfully even a hand span of land a collar measuring seven times (this) land will be placed around his neck on the Day of Resurrection.",
+  "ar": "من ظلم قيد شبر من الأرض طوقه من سبع أرضين"
+ },
+ {
+  "ref": "Riyad as-Salihin 1424 (Bukhari & Muslim)",
+  "en": "\"Verily, Allah gives respite to the oppressor. But when He seizes him, He does not let him escape.\" Then he (ﷺ)) recited, \"Such is the Seizure of your Rubb when He seizes the (population of) towns while they are doing wrong. Verily, His Seizure is painful (and) severe\". (11:102).",
+  "ar": "قال رسول الله صلى الله عليه وسلم : إن الله ليملي للظالم فإذا أخذه لم يفلته ثم قرأ: {وكذلك أخذ ربك إذا أخذ القرى وهي ظالمة إن أخذه أليم شديد}"
+ },
+ {
+  "ref": "Riyad as-Salihin 1437 (Bukhari)",
+  "en": "A believer continues to guard his Faith (and thus hopes for Allah's Mercy) so long as he does not shed blood unjustly.",
+  "ar": "لا يزال المؤمن في فسحة من دينه ما لم يصب دمًا حرًا"
+ },
+ {
+  "ref": "Riyad as-Salihin 1440 (Bukhari & Muslim)",
+  "en": "Whoever enters our mosque or passes through our market with arrows with him, he should hold them by their heads lest it should injure any of the Muslims.",
+  "ar": "من مر في شيء من مساجدنا، أو أسواقنا، ومعه نبل فليمسك، أو ليقبض على نصالها بكفه أن يصيب أحدًا من المسلمين منها بشيء"
+ },
+ {
+  "ref": "Riyad as-Salihin 1816 (Bukhari)",
+  "en": "Every Prophet has tended sheep. He was asked: \"And did you?\" He replied, \"Yes, I tended them for a few carats for the Makkans.\"",
+  "ar": "ما بعث الله نبياً إلا رعى الغنم فقال أصحابه: أنت؟ قال: كنت أرعاها على قراريط لأهل مكة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1445 (Bukhari & Muslim)",
+  "en": "When one of you leads the Salat, he should not prolong it because the congregation includes those who are feeble, ill or old.",
+  "ar": "إذا صلى أحدكم للناس، فليخفف، فإن فيهم الضعيف والسقيم والكبير. وإذا صلى لنفسه فليطول ما شاء"
+ },
+ {
+  "ref": "Riyad as-Salihin 1448 (Bukhari)",
+  "en": "I stand up to lead Salat with the intention of prolonging it. Then I hear the crying of an infant and I shorten the Salat lest I should make it burdensome for his mother.",
+  "ar": "إني لأقوم إلى الصلاة، وأريد أن أطول فيها ، فأسمع بكاء الصبي، فأتجوز في صلاتي كراهية أن أشق على أمه"
+ },
+ {
+  "ref": "Riyad as-Salihin 1457 (Muslim)",
+  "en": "Allah will cover up on the Day of Resurrection the defects (faults) of the one who covers up the faults of the others in this world.",
+  "ar": "لا يستر عبد عبدًا في الدنيا إلا ستره الله يوم القيامة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1472 (Bukhari & Muslim)",
+  "en": "On the Day of Resurrection, there will be brought forth a bulky person (person of noteworthy status) whose value to Allah will be less than that of the wing of a mosquito.",
+  "ar": "إنه ليأتي الرجل السمين العظيم يوم القيامة لا يزن عند الله جناح بعوضة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1474 (Muslim)",
+  "en": "Many a person with shaggy and dusty hair, dusty and driven away from doors (because of their poverty and shabby clothes) were to swear by Allah (that something would happen), Allah will certainly make it happen.",
+  "ar": "رب أشعث أغبر مدفوع بالأبواب لو أقسم على الله لأبره"
+ },
+ {
+  "ref": "Riyad as-Salihin 1479 (Bukhari)",
+  "en": "\"I and the one who takes care of an orphan will be like this in Paradise,\" and he raised his forefinger and middle finger.",
+  "ar": "أنا وكافل اليتيم في الجنة هكذا"
+ },
+ {
+  "ref": "Riyad as-Salihin 1876 (Muslim)",
+  "en": "The just will be seated upon pulpits of light. Those who are fair with regards to their judgement and their family and those who are under them.",
+  "ar": "إن المقسطين عند الله على منابر من نور: الذين يعدلون في حكمهم وأهليهم وما ولوا"
+ },
+ {
+  "ref": "Riyad as-Salihin 1482 (Bukhari & Muslim)",
+  "en": "One who strives to help the widows and the poor is like the one who fights in the way of Allah.\" The narrator said: I think that he (ﷺ) added also: \"I shall regard him as the one who stands up (for prayer) without rest and as the one who observes fasts continuously.",
+  "ar": "الساعي على الأرملة والمسكين كالمجاهد في سبيل الله وأحسبه قال:  وكالقائم الذي لا يفتر، وكالصائم الذي لا يفطر"
+ },
+ {
+  "ref": "Riyad as-Salihin 279 (Bukhari)",
+  "en": "Were people to know of what I know about the dangers of travelling alone, no rider would travel alone at night.",
+  "ar": "لو أن الناس يعلمون من الوحدة ما أعلم ما سار راكب بليل وحده"
+ },
+ {
+  "ref": "Riyad as-Salihin 1492 (Muslim)",
+  "en": "A believer must not hate (his wife) believing woman; if he dislikes one of her characteristics he will be pleased with another.",
+  "ar": "لا يفرك مؤمن مؤمنة إن كره منها خُلقا رضي منها آخر أو قال : غيره"
+ },
+ {
+  "ref": "Riyad as-Salihin 1500 (Bukhari & Muslim)",
+  "en": "All of you are guardians and are responsible for your subjects. The ruler is a guardian of his subjects, the man is a guardian of his family, the woman is a guardian and is responsible for her husband's house and his offspring; and so all of you are guardians and are responsible for your subjects.",
+  "ar": "كلكم راعٍ، وكلكم مسئول عن رعيته، والأمير راعٍ، والرجل راعٍ على أهل بيته؛ والمرأة راعية على بيت زوجها وولده، فكلكم راعٍ، وكلكم مسؤول عن رعيته"
+ },
+ {
+  "ref": "Riyad as-Salihin 1506 (Muslim)",
+  "en": "A dinar you spend in Allah's way, or to free a slave, or as a charity you give to a needy person, or to support your family, the one yielding the greatest reward is that which you spend on your family.",
+  "ar": "دينار أنفقته في سبيل الله، ودينار أنفقته في رقبة، ودينار تصدقت به على مسكين، ودينار أنفقته على أهلك، أعظمها أجرًا الذي أنفقته على أهلك"
+ },
+ {
+  "ref": "Riyad as-Salihin 296 (Bukhari)",
+  "en": "When we ascended (a height) we would proclaim: \"Allahu Akbar (Allah is Greatest),\" and when we descended (from the height) we would proclaim: \"Subhan Allah (Allah is free from imperfection).",
+  "ar": "كنا إذا صعدنا كبرنا، وإذا نزلنا سبحنا"
+ },
+ {
+  "ref": "Riyad as-Salihin 305 (Bukhari & Muslim)",
+  "en": "Travelling is a torment because it deprives a traveller of his food, drink and sleep. So when one of you has accomplished his purpose of journey, let him return home quickly.",
+  "ar": "السفر قطعة من العذاب، يمنع أحدكم طعامه، وشرابه ونومه، فإذا قضى أحدكم نهمته من سفره، فليعجل إلى أهله"
+ },
+ {
+  "ref": "Riyad as-Salihin 1523 (Bukhari & Muslim)",
+  "en": "O Muslim women! No one of you should consider insignificant (a gift) to give to her neighbour even if it is (a gift of) the trotters of a sheep.",
+  "ar": "يا نساء المسلمات لا تحقرن جارة لجارتها ولو فرسن شاة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1534 (Muslim)",
+  "en": "May he be disgraced! May he be disgraced! May he be disgraced, whose parents, one or both, attain old age during his life time, and he does not enter Jannah (by rendering being dutiful to them).",
+  "ar": "رغم أنف، ثم رغم أنف، ثم رغم أنف من أدرك أبويه عند الكبر، أحدهما أو كليهما، فلم يدخل الجنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 342 (Muslim)",
+  "en": "Whoever commits to memory the first ten Ayat of the Surat Al-Kahf, will be protected from (the trial of) Ad-Dajjal (Antichrist).",
+  "ar": "من حفظ عشر آيات من أول سورة الكهف، عصم من الدجال"
+ },
+ {
+  "ref": "Riyad as-Salihin 1540 (Bukhari & Muslim)",
+  "en": "The bond of relationship is suspending from the Throne, and says: 'He who keeps good relations with me, Allah will keep connection with him, but whosoever severs relations with me, Allah will sever connection with him.",
+  "ar": "الرحم معلقة بالعرش تقول: من وصلني، وصله الله، ومن قطعني، قطعه الله"
+ },
+ {
+  "ref": "Riyad as-Salihin 1554 (Bukhari)",
+  "en": "(Of the) major sins are: to ascribe partners to Allah, disobey parents, murder someone, and to take a false oath (intentionally).",
+  "ar": "الكَبَائِرُ : الإشْرَاكُ بالله ، وَعُقُوقُ الوَالِدَيْنِ ، وَقَتْلُ النَّفْس ، وَاليَمِينُ الغَمُوسُ"
+ },
+ {
+  "ref": "Riyad as-Salihin 1581 (Bukhari & Muslim)",
+  "en": "A woman is married for four things: for her wealth, for her lineage, for her beauty or for her piety. Select the pious, may you be blessed!",
+  "ar": "تنكح المرأة لأربع: لمالها، ولحسبها، ولجمالها، ولدينها، فاظفر بذات الدين تربت يداك"
+ },
+ {
+  "ref": "Riyad as-Salihin 1660 (Muslim)",
+  "en": "If a believer had full knowledge of the chastisement of Allah, none would covet His Jannah; and were an infidel to know the Mercy Allah has, none would despair of His Jannah.",
+  "ar": "لو يعلم المؤمن ما عند الله من العقوبة، ما طمع بجنته أحد، ولو يعلم الكافر ما عند الله من الرحمة، ما قنط من جنته أحد"
+ },
+ {
+  "ref": "Riyad as-Salihin 1679 (Muslim)",
+  "en": "This world (i.e., its pleasures and duration) in comparison with the Hereafter is (similar to the amount of water) one gets when he puts his finger in the sea. Let him then see what it returns with.",
+  "ar": "ما الدنيا في الآخرة، إلا مثل ما يجعل أحدكم أصبعه في اليم، فلينظر بم يرجع؟"
+ },
+ {
+  "ref": "Riyad as-Salihin 1682 (Bukhari & Muslim)",
+  "en": "If I had gold equal to Mount Uhud (in weight), it would not please me to pass three nights and I have a thing of it left with me, except what I retain for repayment of a debt.",
+  "ar": "لو كان لي مثل أحد ذهباً، لسرنى أن لا تمر على ثلاث ليال وعندي منه شئ إلا شئ أرصده لدين"
+ },
+ {
+  "ref": "Riyad as-Salihin 1684 (Bukhari)",
+  "en": "May he be miserable, the worshipper of the dinar and dirham, and the worshipper of the striped silk cloak. If he is given anything, he is satisfied; but if not, he is unsatisfied.",
+  "ar": "تعس عبد الدينار والدرهم والقطيفة والخميصة؛ إن أعطى رضي؛ وإن لم يعط لم يرض"
+ },
+ {
+  "ref": "Riyad as-Salihin 1744 (Muslim)",
+  "en": "Do not be importunate in begging. By Allah! If one of you asks me for something and I give it to him unwillingly, there is no blessing in what I give him.",
+  "ar": "لا تلحفوا في المسألة، فوالله لا يسألني أحد منكم شئياً، فتخرج له مسألته مني شئا وأنا له كاره، فيبارك له فيما أعطيته"
+ },
+ {
+  "ref": "Riyad as-Salihin 1748 (Muslim)",
+  "en": "He who begs to increase his riches is in fact asking only for a live coal. It is up to him to decrease it or increase it.",
+  "ar": "من سأل الناس تكثراً فإنما يسأل جمراً؛ فليستقل أو ليستكثر"
+ },
+ {
+  "ref": "Riyad as-Salihin 1755 (Bukhari)",
+  "en": "It is far better for you to take your rope, go to the mountain, (cut some firewood) carry it on your back, and sell it and thereby save your face than begging from people whether they give you or refuse.",
+  "ar": "لأن يأخذ أحدكم أحبله ثم يأتى الجبل فيأتي بحزمة من حطب على ظهره فيبيعها، فيكف الله بها وجهه، خير له من أن يسأل الناس أعطوه أومنعوه"
+ },
+ {
+  "ref": "Riyad as-Salihin 345 (Bukhari & Muslim)",
+  "en": "On the Day of Resurrection, my followers (or Ummah) will be summoned 'Al-Ghurr Al-Muhajjalun' from the traces of Wudu'. Whoever can increase the area of his radiance should do so.",
+  "ar": "إن أمتي يدعون يوم القيامة غرًا محجلين من آثار الوضوء فمن استطاع منكم أن يطيل غرته، فليفعل"
+ },
+ {
+  "ref": "Riyad as-Salihin 355 (Muslim)",
+  "en": "The Mu'adhdhinun (callers to prayer) will have the longest necks on the Day of Resurrection.",
+  "ar": "المؤذنون أطول الناس أعناقًا يوم القيامة"
+ },
+ {
+  "ref": "Riyad as-Salihin 360 (Bukhari)",
+  "en": "He who says upon hearing the Adhan: 'Allahumma Rabba hadhihid-da'wati-ttammati, was-salatil-qa'imati, ati Muhammadanil-wasilata wal-fadhilata, wab'athu maqaman mahmuda nilladhi wa 'adtahu', will be granted my intercession on the Day of Resurrection.",
+  "ar": "من قال حين يسمع النداء: اللهم رب هذه الدعوة التامة، والصلاة القائمة، آت محمدًا الوسيلة والفضيلة، وابعثه مقامًا محمودًا الذي وعدته، حلت له شفاعتي يوم القيامة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1797 (Muslim)",
+  "en": "(In the past) I forbade you from visiting graves, but visit them now.",
+  "ar": "كنت نهيتكم عن زيارة القبور فزوروها"
+ },
+ {
+  "ref": "Riyad as-Salihin 399 (Muslim)",
+  "en": "Between a man and disbelief and paganism is the abandonment of Salat (prayer).",
+  "ar": "إن بين الرجل وبين الشرك والكفر ترك الصلاة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1813 (Muslim)",
+  "en": "Allah loves a slave who is pious, free of all wants and the unnoticed.",
+  "ar": "إن الله يحب العبد التقي الغني الخفي"
+ },
+ {
+  "ref": "Riyad as-Salihin 1830 (Bukhari & Muslim)",
+  "en": "Shall I not inform you about the inmates of Hell? It is every violent, impertinent and proud person.",
+  "ar": "سمعت رسول الله صلى الله عليه وسلم يقول: ألا أخبركم بأهل النار؟: كل عتل جواظ مستكبر"
+ },
+ {
+  "ref": "Riyad as-Salihin 1835 (Bukhari & Muslim)",
+  "en": "While a man was walking, dressed in clothes admiring himself, his hair combed, walking haughtily when Allah caused the earth to swallow him. Now he will continue to go down in it (as a punishment) until the Day of Resurrection.",
+  "ar": "بينما رجل يمشى في حلة تعجبه نفسه، مرجل رأسه، يختال في مشيته، إذ خسف الله به، فهو يتجلجل في الأرض إلى يوم القيامة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1850 (Muslim)",
+  "en": "Allah is Forbearer and He loves forbearance, and rewards for forbearance while He does not reward severity, and does not give for any thing besides it (forbearance).",
+  "ar": "إن الله رفيق يحب الرفق، ويعطى على الرفق ما لا يعطى على العنف ومالا يعطى على ما سواه"
+ },
+ {
+  "ref": "Riyad as-Salihin 1856 (Muslim)",
+  "en": "Verily Allah has prescribed Ihsan (kindness) for everything. So when you kill, you must make the killing in the best manner; when you slaughter, make your slaughter in the best manner. Let one of you sharpen his knife and give ease to his animal (in order to reduce his pain).",
+  "ar": "إن الله كتب الإحسان على كل شئ، فإذا قتلتم فأحسنوا القتلة وإذا ذبحتم فأحسنوا الذبحة، وليحد أحدكم شفرته وليرح ذبيحته"
+ },
+ {
+  "ref": "Riyad as-Salihin 1879 (Bukhari & Muslim)",
+  "en": "It is obligatory upon a Muslim to listen (to the ruler) and obey whether he likes it or not, except when he is ordered to do a sinful thing; in such case, there is no obligation to listen or to obey.",
+  "ar": "على المرء المسلم السمع والطاعة فيما أحب وكره، إلا أن يؤمر بمعصية، فإذا أمر بمعصية فلا سمع ولا طاعة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1888 (Bukhari & Muslim)",
+  "en": "If a person notices in his ruler what he dislikes, he should show patience because he who departs from the (Muslim) community a cubit, dies like those who died in the Days of Ignorance.",
+  "ar": "من كره من أميره شيئاً فليصبر، فإنه من خرج من السلطان شبراً مات ميتة جاهلية"
+ },
+ {
+  "ref": "Riyad as-Salihin 1893 (Bukhari)",
+  "en": "You will covet for getting a position of authority, but remember that it will be a cause of humiliation and remorse on the Day of Resurrection.",
+  "ar": "إنكم ستحرصون على الإمارة، وستكون ندامة يوم القيامة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1895 (Muslim)",
+  "en": "When Allah desires good for a ruler, He appoints for him a sincere adviser who will remind him if he forgets and helps him if he remembers. When Allah wishes for him the contrary, He appoints for him a bad adviser who will not remind him if he forgets, nor will he help him if he remembers.",
+  "ar": "إذا أراد الله بالأمير خيراً، جعل له وزير صدق، إن نسي ذكره، وإن ذكر أعانه، وإذا أراد به غير ذلك جعل له وزير سوء، إن نسي لم يذكره، وإذ ذكر لم يعنه"
+ },
+ {
+  "ref": "Riyad as-Salihin 312 (Muslim)",
+  "en": "Read the Qur'an, for it will come as an intercessor for its reciters on the Day of Resurrection.",
+  "ar": "اقرءوا القرآن فإنه يأتي يوم القيامة شفيعًا لأصحابه"
+ },
+ {
+  "ref": "Riyad as-Salihin 338 (Bukhari & Muslim)",
+  "en": "He who recites the two Ayat at the end of Surat Al-Baqarah at night, they will suffice him.",
+  "ar": "من قرأ بالآيتين من آخر سورة البقرة في ليلة كفتاه"
+ },
+ {
+  "ref": "Riyad as-Salihin 339 (Muslim)",
+  "en": "Do not turn your houses into graveyards. Satan runs away from the house in which Surat Al-Baqarah is recited.",
+  "ar": "لا تجعلوا بيوتكم مقابر، إن الشيطان ينفر من البيت الذي تقرأ فيه سورة البقرة"
+ },
+ {
+  "ref": "Riyad as-Salihin 395 (Bukhari & Muslim)",
+  "en": "Which act is the best?\" He said, \"Prayer at its proper time.\" \"What next?\" He said, \"Being dutiful to parents.\" \"What next?\" He said, \"Striving in the way of Allah.",
+  "ar": "الصلاة على أوقتها قلت: ثم أي؟ قال: بر الوالدين قلت ثم أي؟ قال:  الجهاد في سبيل الله"
+ },
+ {
+  "ref": "Riyad as-Salihin 418 (Muslim)",
+  "en": "A house will be built in Paradise for every Muslim who offers twelve voluntary units of prayer, other than the obligatory ones, in a day and a night.",
+  "ar": "ما من عبد مسلم يصلي لله تعالى كل يوم ثنتي عشرة ركعة تطوعًا غير الفريضة، إلا بنى الله له بيتًا في الجنة أو: إلا بني له بيت في الجنة"
+ },
+ {
+  "ref": "Riyad as-Salihin 499 (Muslim)",
+  "en": "Every night there is a special time during which whatever a Muslim asks Allah of any good relating to this life or the Hereafter, it will be granted to him; and this moment comes every night.",
+  "ar": "إن في الليل لساعة، لا يوافقها رجل مسلم يسأل الله تعالى خيرًا من أمر الدنيا والآخرة، إلا أعطاه إياه، وذلك كل ليلة"
+ },
+ {
+  "ref": "Riyad as-Salihin 532 (Bukhari & Muslim)",
+  "en": "\"A man said to the Prophet (ﷺ): \"Direct me to a deed which may admit me to Jannah.\" Upon this he (the Messenger of Allah (ﷺ)) said, \"Worship Allah and never associate anything with Him in worship, establish Salat, pay Zakat, and strengthen the ties of kinship.",
+  "ar": "تعبد الله لا تشرك به شيئًا، وتقيم الصلاة، وتؤتي الزكاة، وتصل الرحم"
+ },
+ {
+  "ref": "Riyad as-Salihin 420 (Bukhari & Muslim)",
+  "en": "There is a Salat (prayer) between every Adhan and Iqamah; there is a Salat between every Adhan and Iqamah.\" (While saying the same for the) third time (he (ﷺ) added), \"It is for him who desires (to perform it).",
+  "ar": "بين كل أذانين صلاة، بين كل أذانين صلاة، بين كل أذانين صلاة وقال في الثالثة: لمن شاء"
+ },
+ {
+  "ref": "Riyad as-Salihin 534 (Bukhari & Muslim)",
+  "en": "I pledged allegiance to the Prophet (ﷺ) to establish Salat, to pay the Zakat and to have the welfare of every Muslim at heart.",
+  "ar": "بايعت النبي، صلى الله عليه وسلم، على إقام الصلاة، وإيتاء الزكاة، والنصح لكل مسلم"
+ },
+ {
+  "ref": "Riyad as-Salihin 468 (Muslim)",
+  "en": "The best day on which the sun has risen is Friday. On that day Adam was created, he was admitted to Jannah, and he was expelled therefrom.",
+  "ar": "خير يوم طلعت عليه الشمس يوم الجمعة: فيه خلق آدم، وفيه أدخل الجنة، وفيه أخرج منها"
+ },
+ {
+  "ref": "Riyad as-Salihin 1041 (Bukhari & Muslim)",
+  "en": "Swearing produces a ready sale for a commodity, but blots out the blessing.",
+  "ar": "الحلف منفقة للسلعة، ممحقة للكسب"
+ },
+ {
+  "ref": "Riyad as-Salihin 1109 (Bukhari & Muslim)",
+  "en": "The Prophet (ﷺ) heard a man praising another excessively, and said: \"You have destroyed him.\"",
+  "ar": "أهلكتم، أو قطعتم ظهر الرجل"
+ },
+ {
+  "ref": "Riyad as-Salihin 1162 (Muslim)",
+  "en": "The dearest parts on the face of the earth near Allah are its mosques, and the most hated parts near Allah are its markets.",
+  "ar": "أحب البلاد إلى الله مساجدها ، وأبغض البلاد إلى الله أسواقها"
+ },
+ {
+  "ref": "Riyad as-Salihin 1177 (Bukhari & Muslim)",
+  "en": "When a judge utilizes his skill of judgement and comes to a right decision, he will have a double reward, but when he uses his judgement and commits a mistake, he will have a single reward.",
+  "ar": "إذا حكم الحاكم، فاجتهد، ثم أصاب، فله أجران، وإن حكم واجتهد، فأخطأ، فله أجر"
+ },
+ {
+  "ref": "Riyad as-Salihin 513 (Bukhari)",
+  "en": "The Messenger of Allah (ﷺ) used to observe I'tikaf in the last ten days of Ramadan and say, Seek Lailat-ul-Qadr (Night of Decree) in the odd nights out of the last ten nights of Ramadan.",
+  "ar": "تحروا ليلة القدر في الوتر من العشر الأواخر من رمضان"
+ },
+ {
+  "ref": "Riyad as-Salihin 1351 (Bukhari & Muslim)",
+  "en": "Every good deed is charity.",
+  "ar": "كل معروف صدقة"
+ },
+ {
+  "ref": "Riyad as-Salihin 1527 (Bukhari)",
+  "en": "I have two neighbours; to which of them should I send a present?\" He said, \"To the one whose door is nearer to you.",
+  "ar": "إن لي جارين، فإلى أيهما أهدي؟ قال: إلى أقربهما منك بابًا"
+ },
+ {
+  "ref": "Riyad as-Salihin 1587 (Bukhari & Muslim)",
+  "en": "A man will be with those whom he loves.",
+  "ar": "المرء مع من أحب"
+ },
+ {
+  "ref": "Riyad as-Salihin 1658 (Muslim)",
+  "en": "Let none of you die except while having good expectations of Allah.",
+  "ar": "لا يموتن أحدكم إلا وهو يحسن الظن بالله عز وجل"
+ },
+ {
+  "ref": "Riyad as-Salihin 435 (Bukhari)",
+  "en": "The Prophet (ﷺ) never omitted four Rak'ah supererogatory prayer before Zuhr prayers.",
+  "ar": "النبي صلى الله عليه وسلم كان لا يدع أربعًا قبل الظهر"
+ },
+ {
+  "ref": "Riyad as-Salihin 1852 (Bukhari)",
+  "en": "A bedouin urinated in the mosque and some people rushed to beat him up. The Prophet (ﷺ) said: Leave him alone and pour a bucket of water over it. You have been sent to make things easy and not to make them difficult.",
+  "ar": "دعوه وأريقوا على بوله سجلاً من ماء، أو ذنوباً من ماء، فإنما بعثتم ميسرين ولم تبعثوا معسرين"
+ },
+ {
+  "ref": "Forty Hadith of an-Nawawi, 9",
+  "en": "What I have forbidden you, avoid. What I have ordered you, do as much of it as you can. Those before you were destroyed only by their excessive questioning and disagreeing with their Prophets.",
+  "ar": "مَا نَهَيْتُكُمْ عَنْهُ فَاجْتَنِبُوهُ، وَمَا أَمَرْتُكُمْ بِهِ فَأْتُوا مِنْهُ مَا اسْتَطَعْتُمْ، فَإِنَّمَا أَهْلَكَ الَّذِينَ مِنْ قَبْلِكُمْ كَثْرَةُ مَسَائِلِهِمْ وَاخْتِلَافُهُمْ عَلَى أَنْبِيَائِهِمْ .<br>[رَوَاهُ الْبُخَارِيُّ] ،[وَمُسْلِمٌ]"
+ },
+ {
+  "ref": "Forty Hadith of an-Nawawi, 16",
+  "en": "A man said to the Prophet (ﷺ), \"Counsel me.\" He said, \"Do not become angry.\" The man repeated it several times, and each time he said, \"Do not become angry.\"",
+  "ar": "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللهُ عَنْهُ أَنَّ رَجُلًا قَالَ لِلنَّبِيِّ صلى الله عليه و سلم أَوْصِنِي. قَالَ: لَا تَغْضَبْ، فَرَدَّدَ مِرَارًا، قَالَ: لَا تَغْضَبْ .<br>[رَوَاهُ الْبُخَارِيُّ]"
+ },
+ {
+  "ref": "Forty Hadith of an-Nawawi, 21",
+  "en": "I said, \"O Messenger of Allah, tell me something about Islam which I can ask of no one but you.\" He said, \"Say: I believe in Allah, and then be steadfast.\"",
+  "ar": "قُلْت: يَا رَسُولَ اللَّهِ! قُلْ لِي فِي الْإِسْلَامِ قَوْلًا لَا أَسْأَلُ عَنْهُ أَحَدًا غَيْرَك؛ قَالَ: قُلْ: آمَنْت بِاَللَّهِ ثُمَّ اسْتَقِمْ . [رَوَاهُ مُسْلِمٌ]"
  }
 ]

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.5 (28 December 2026)
+
+### Prayer alerts
+- A new vibration at prayer time: three rising waves, then a tap
+
+### Reading
+- A daily verse and hadith for every day of the year (365 of each), with repeated sayings replaced
+- The page bar follows the accent colour in Light, Dark and AMOLED
+- The لا stop sign stays on quarter-marked circles, with ¼ ½ ¾ beside it
+
+### Settings and fixes
+- Press highlights follow the shape of each card
+- Status bar icons are readable on light pages
+- Developer tools are hidden until the About logo is tapped seven times, with a switch to turn them off
+
 ## 0.1.4 (25 December 2026)
 
 ### Prayer alerts
