@@ -257,7 +257,7 @@ private val HITS = listOf(
 private fun SearchResults(p: Pal, query: String, open: (String) -> Unit) {
     val q = query.trim()
     if (q.isEmpty()) return
-    val matches = HITS.filter { it.title.contains(q, ignoreCase = true) }
+    val matches = HITS.filter { it.title.contains(q, ignoreCase = true) && (DevTools.open || !it.title.startsWith("Developer")) }
     Txt(if (matches.size == 1) "1 result" else "${matches.size} results", 14, 600, Color(p.mut), Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
     if (matches.isEmpty()) return
     JoinedGroup(p) {
@@ -438,7 +438,7 @@ private fun MainSettings(p: Pal, s: Settings, locationOff: Boolean, onUseLocatio
     Section("App", p)
     JoinedGroup(p) {
         SRow(p, MIcon.TUNE, 0, 1, "App settings", "Theme, haptics, screen, zakat, backup", { go("app") }) { Chevron(p) }
-        SRow(p, MIcon.FAVORITE, 3, 1, "About", "Version, sources and licences, developer tools", { go("about") }) { Chevron(p) }
+        SRow(p, MIcon.FAVORITE, 3, 1, "About", "Version, sources and licences", { go("about") }) { Chevron(p) }
     }
     val version = remember { try { context.packageManager.getPackageInfo(context.packageName, 0).versionName } catch (e: Exception) { null } }
     if (version != null) Txt("Muslim You $version", 14, 400, Color(p.mut), Modifier.fillMaxWidth().padding(top = 26.dp), TextAlign.Center)
@@ -1124,6 +1124,7 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
     val logoColor = p.cont
     val glyph = p.onCont
     val morphSpec = androidx.compose.animation.core.spring<Float>(dampingRatio = 0.8f, stiffness = 200f)
+    val toasts = remember { arrayOfNulls<android.widget.Toast>(1) }
     fun tap() { if (Prefs.bool("settings", "haptics", true)) view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP) }
     Column(Modifier.fillMaxWidth().padding(top = 44.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(
@@ -1131,7 +1132,16 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
                 detectTapGestures(onPress = {
                     tap()
                     scope.launch { morphProgress.animateTo(1f, morphSpec) }
-                    tryAwaitRelease()
+                    if (tryAwaitRelease() && !DevTools.open) {
+                        DevTools.taps++
+                        val left = 7 - DevTools.taps
+                        if (left == 0) DevTools.open = true
+                        if (left <= 3) {
+                            val msg = if (left == 0) "Developer tools are on" else "$left more ${if (left == 1) "tap" else "taps"} for developer tools"
+                            toasts[0]?.cancel()
+                            toasts[0] = android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).also { it.show() }
+                        }
+                    }
                     scope.launch { morphProgress.animateTo(0f, morphSpec) }
                     tap()
                 })
@@ -1160,15 +1170,37 @@ private fun AboutSettings(p: Pal, go: (String) -> Unit) {
         SRow(p, MIcon.ARTICLE, 0, 1, "Source code", "github.com/Humorist2601/MuslimYou", { openUrl(context, "https://github.com/Humorist2601/MuslimYou") })
         SRow(p, MIcon.SHIELD, 1, 1, "Sources and licences", "Texts, fonts, sky artwork", { go("sources") }) { Chevron(p) }
     }
-    Section("Developer", p)
-    JoinedGroup(p) {
-        SRow(p, MIcon.SHUFFLE, 5, 1, "Developer", "Test tools for the sky, Ramadan, Friday and the cards", { go("dev") }) { Chevron(p) }
+    if (DevTools.open) {
+        Section("Developer", p)
+        JoinedGroup(p) {
+            SRow(p, MIcon.SHUFFLE, 5, 1, "Developer", "Test tools for the sky, Ramadan, Friday and the cards", { go("dev") }) { Chevron(p) }
+        }
+    }
+}
+
+/** The developer tools stay hidden until the About logo is tapped seven times; they stay on until turned off on their own page. */
+private object DevTools {
+    var open: Boolean
+        get() = Prefs.bool("settings", "devTools", false)
+        set(v) = Prefs.setBool("settings", "devTools", v)
+    var taps = 0
+
+    /** Hides the developer tools again and puts every test switch back. */
+    fun turnOff() {
+        open = false
+        taps = 0
+        FastTest.ramadan = false; FastTest.friday = false; FastTest.fast = false; FastTest.white = false
+        FastTest.night = false; FastTest.afterPrayer = false; FastTest.force.clear()
+        SkyTest.playing = false; SkyTest.on = false
     }
 }
 
 @Composable
 private fun DevSettings(p: Pal, onClose: () -> Unit) {
-    Txt("Tools for checking the cards and the sky. They are off again when the app restarts.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+    Txt("Tools for checking the cards and the sky. The test switches go off when the app restarts.", 14, 400, Color(p.mut), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp))
+    JoinedGroup(p) {
+        SToggle(p, MIcon.SHUFFLE, 5, 1, "Developer tools", "Turn off to hide them again", true) { if (!it) { DevTools.turnOff(); onClose() } }
+    }
     Section("Namaz page", p)
     JoinedGroup(p) {
         SToggle(p, MIcon.BEDTIME, 0, 1, "Pretend it is Ramadan", "Fajr and Maghrib become Sehri and Iftar", FastTest.ramadan) { FastTest.ramadan = it }
