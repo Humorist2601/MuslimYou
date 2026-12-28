@@ -185,6 +185,7 @@ class MainActivity : ComponentActivity() {
                     )
                 },
             )
+            StatusIcons(pal, onSky = pager.currentPage == 0 && !settingsOpen, readerOpen = readerOpen && !settingsOpen)
             if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
             var splashDone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             if (!splashDone) SplashOverlay(pal) { splashDone = true }

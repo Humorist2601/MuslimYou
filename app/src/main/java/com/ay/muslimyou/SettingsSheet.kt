@@ -305,7 +305,16 @@ private fun JoinedGroup(p: Pal, content: @Composable () -> Unit) {
         layout(constraints.maxWidth, height) {
             var y = 0
             val bounds = ArrayList<Pair<Int, Int>>(shown.size)
-            shown.forEach { it.placeRelative(0, y); bounds += y to it.height; y += it.height + gap }
+            shown.forEachIndexed { i, row ->
+                // the press highlight takes the card's own corners
+                row.placeRelativeWithLayer(0, y) {
+                    val big = 24.dp.toPx(); val small = 6.dp.toPx()
+                    val top = if (i == 0) big else small; val bottom = if (i == shown.lastIndex) big else small
+                    shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+                    clip = true
+                }
+                bounds += y to row.height; y += row.height + gap
+            }
             if (bounds != rows) rows = bounds
         }
     }
@@ -334,7 +343,7 @@ private fun Tile(p: Pal, icon: MIcon, index: Int, tone: Int, prayer: String? = n
 @Composable
 private fun SRow(p: Pal, icon: MIcon?, index: Int, tone: Int, title: AnnotatedString, desc: String?, onClick: (() -> Unit)?, prayer: String? = null, trailing: (@Composable () -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 68.dp).let { if (onClick != null) it.pressClick(0.98f, tick = true, onClick = onClick) else it }.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 68.dp).let { if (onClick != null) it.pressClick(1f, tick = true, onClick = onClick) else it }.padding(start = 12.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Tile(p, icon, index, tone, prayer)
@@ -459,7 +468,7 @@ private fun AppPage(p: Pal, s: Settings, onChange: (Settings) -> Unit, go: (Stri
 /** Temporary: tap a sample to feel it (VibeSamples.kt). */
 @Composable
 private fun VibePage(p: Pal) {
-    if (Build.VERSION.SDK_INT < 36) return
+    if (Build.VERSION.SDK_INT < 33) return
     val context = LocalContext.current
     Section("Tap to feel. Turn silent mode off.", p)
     JoinedGroup(p) {

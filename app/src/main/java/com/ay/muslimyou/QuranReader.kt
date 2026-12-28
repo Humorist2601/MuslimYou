@@ -443,8 +443,9 @@ internal fun LightStatusBar(light: Boolean) {
         while (ctx is android.content.ContextWrapper && ctx !is Activity) ctx = ctx.baseContext
         val w = (ctx as? Activity)?.window
         val c = w?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+        val before = c?.isAppearanceLightStatusBars ?: false
         c?.isAppearanceLightStatusBars = light
-        onDispose { c?.isAppearanceLightStatusBars = false }
+        onDispose { c?.isAppearanceLightStatusBars = before }
     }
 }
 

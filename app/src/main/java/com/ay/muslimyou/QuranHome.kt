@@ -356,7 +356,6 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
         if (!ready) { withContext(Dispatchers.Default) { QuranData.load(context) }; ready = true }
     }
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
-    LightStatusBar(bg.luminance() > 0.5f)
     val homeList = androidx.compose.foundation.lazy.rememberLazyListState()
     val homeScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 1) homeList.smoothToTop() }

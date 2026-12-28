@@ -53,8 +53,8 @@ internal fun ListRow(
         bottomStart = if (last) big else small, bottomEnd = if (last) big else small,
     )
     Row(
-        modifier.padding(horizontal = 16.dp).padding(top = if (first) 0.dp else 3.dp).fillMaxWidth().clip(shape).background(fill)
-            .pressClick(0.98f) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier.padding(horizontal = 16.dp).padding(top = if (first) 0.dp else 3.dp).fillMaxWidth()
+            .pressClick(0.98f, shape = shape) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }.background(fill).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (lead != null) { lead(); Box(Modifier.size(14.dp)) }

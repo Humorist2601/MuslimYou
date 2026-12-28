@@ -6,7 +6,7 @@ import java.time.LocalDate
 
 /**
  * A verse with its translation. Arabic: the IndoPak text of the Quran reader (looked up by surah and ayah); English: Saheeh International.
- * Data lives in assets/verses.json (404 verses, one for each day, then it starts again).
+ * Data lives in assets/verses.json (365 verses, one for each day, then it starts again).
  */
 data class Verse(val surah: Int, val ayah: Int, val surahName: String, val arabic: String, val english: String)
 

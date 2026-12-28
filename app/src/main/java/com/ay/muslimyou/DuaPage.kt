@@ -150,7 +150,6 @@ fun DuaSection(p: Pal, bottomPad: Int = 0, onReader: (Boolean) -> Unit = {}) {
 private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: (NamesKind) -> Unit, onOpen: (List<Dua>, String, Int) -> Unit) {
     val context = LocalContext.current
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
-    LightStatusBar(bg.luminance() > 0.5f)
     // opening a dua from the search must also close the keyboard, or its Back press would close the reader
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
@@ -214,8 +213,8 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                     if (results.isEmpty()) item(key = "none") { Txt("No dua matches \"$q\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) }
                     items(results, key = { it.number }) { d ->
                         Column(
-                            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                                .background(on.copy(alpha = 0.07f)).pressClick(0.98f) { openDua(d) }.padding(horizontal = 18.dp, vertical = 14.dp),
+                            Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
+                                .pressClick(0.98f, shape = RoundedCornerShape(16.dp)) { openDua(d) }.background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp),
                         ) {
                             Txt(d.title, 16, 600, on)
                             Text(

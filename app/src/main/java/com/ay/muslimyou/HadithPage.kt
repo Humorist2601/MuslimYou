@@ -128,7 +128,6 @@ private val ARABIC_NAMES = mapOf(
 private fun HadithHome(p: Pal, ready: Boolean, tick: Int, bottomPad: Int, onOpen: (HOpen) -> Unit) {
     val context = LocalContext.current
     val bg = Color(p.bg); val on = Color(p.on); val mut = Color(p.mut)
-    LightStatusBar(bg.luminance() > 0.5f)
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     androidx.compose.runtime.LaunchedEffect(ToTop.tick) { if (ToTop.tick > 0 && ToTop.page == 2) scroll.smoothToTop() }
@@ -259,8 +258,8 @@ private fun CollectionTile(p: Pal, c: HCollection, modifier: Modifier, onClick: 
     val on = Color(p.on)
     val haptic = LocalHapticFeedback.current
     Column(
-        modifier.clip(RoundedCornerShape(28.dp)).background(on.copy(alpha = 0.07f))
-            .pressClick(0.96f) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
+        modifier.pressClick(0.96f, shape = RoundedCornerShape(28.dp)) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onClick() }
+            .background(on.copy(alpha = 0.07f))
             .padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
     ) {
         Text(
