@@ -5,7 +5,7 @@
 - Quran sheet bar uses the same pill bar as the bottom bar (drag, wobble, outline-to-filled icons)
 - Top and bottom fade on the Quran and Hadith pages (Brief You's S-curve)
 - Hadith: eight full collections; open a collection to its books, then read like the Duas; search, go-to number, continue card, saved, grade chip
-- Verse and hadith of the day open on press (hero-card squeeze)
+- Verse and hadith of the day open on press (hero-card squeeze); both translations are centred
 - Long press on any Share button shares a picture (now also tafseer and hadith)
 - Quarter signs in Google Sans; page number centred on the strip
 - Prayer times worked out on the phone (no internet): Fajr, Dhuhr, Asr, Maghrib, Isha, sunrise

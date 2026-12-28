@@ -210,7 +210,7 @@ private fun DuaHome(p: Pal, ready: Boolean, bottomPad: Int, tick: Int, onNames: 
                         }
                     }
                 } else {
-                    if (results.isEmpty()) item(key = "none") { Txt("No dua matches \"$q\"", 14, 500, mut, Modifier.padding(horizontal = 24.dp, vertical = 20.dp)) }
+                    if (results.isEmpty()) item(key = "none") { Txt("No dua matches \"$q\"", 14, 500, mut, Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), TextAlign.Center) }
                     items(results, key = { it.number }) { d ->
                         Column(
                             Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
@@ -316,7 +316,7 @@ private fun DuaChapterList(p: Pal, list: List<Dua>, saved: Set<String>, onOpen: 
     val shown = remember(list, q) { list.withIndex().filter { v -> q.isEmpty() || (v.value.title + " " + v.value.haystack).lowercase().contains(q) } }
     Column(Modifier.fillMaxSize()) {
         ChipSearch(query, { query = it }, "Search this list", p, compact = true) { shown.firstOrNull()?.let { onOpen(it.index) } }
-        if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, Color(p.mut), Modifier.padding(horizontal = 24.dp, vertical = 20.dp))
+        if (shown.isEmpty()) Txt("No dua here matches \"$query\"", 14, 500, Color(p.mut), Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp), TextAlign.Center)
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 10.dp, bottom = 28.dp)) {
             itemsIndexed(shown, key = { _, v -> v.value.number }) { n, v ->
                 val d = v.value

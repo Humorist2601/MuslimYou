@@ -193,7 +193,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                     item(key = "source") {
                         Txt(if (urdu) "Tafseer Ibn Kathir (Urdu)" else "Tafsir Ibn Kathir (abridged)", 12, 600, mut, Modifier.padding(top = 16.dp, bottom = 6.dp))
                     }
-                    if (blocks.isEmpty() && loaded != null) item(key = "none") { Txt("There is no tafseer for this ayah.", 16, 500, mut, Modifier.padding(top = 24.dp)) }
+                    if (blocks.isEmpty() && loaded != null) item(key = "none") { Txt("There is no tafseer for this ayah.", 16, 500, mut, Modifier.fillMaxWidth().padding(top = 24.dp), TextAlign.Center) }
                     items(blocks.size, key = { "b$it$lang$s$a" }) { i ->
                         val b = blocks[i]
                         when (b.kind) {
