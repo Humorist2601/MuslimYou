@@ -78,6 +78,8 @@ fun vibeSamples(): List<VibeSample> {
         VibeSample("The one you liked", "Three swells, as now") {
             VibrationEffect.createWaveform(longArrayOf(120, 130, 250, 300, 120, 130, 250, 300, 150, 200, 600), intArrayOf(90, 170, 255, 0, 90, 170, 255, 0, 90, 170, 255), -1)
         },
+        curve("Tide and land, smooth", "Three waves, each higher, then a tap", 0.4f to 220, 0.05f to 200, 0.7f to 250, 0.05f to 200, 1f to 420, 0f to 40, 0f to 60, 1f to 20, 1f to 20, 0f to 20),
+        comp("Tide and land, crisp", "Three rises, each stronger, then a click", Hit1(rise, 0.4f), Hit1(rise, 0.7f, 150), Hit1(rise, 1f, 150), Hit1(click, 1f, 60)),
     )
 }
 

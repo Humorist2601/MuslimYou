@@ -137,5 +137,5 @@
 - Reminders and cards has a card-only Zakat row for the Ramadan card.
 - Vibrate alerts: at prayer time three rising swells, the last one longer (strengths from Android 15); the early warning uses the phone's normal vibration.
 - Quran reader: the page bar follows the accent colour in Light, Dark and AMOLED; the لا stop sign stays on quarter-marked circles, with ¼ ½ ¾ beside it.
-- Temporary: App settings, Try vibrations has 20 samples (Android 13 or later) for choosing the prayer-time vibration.
+- Temporary: App settings, Try vibrations has 22 samples (Android 13 or later) for choosing the prayer-time vibration.
 - Daily verse and hadith: 365 of each, one a day for a year. The added hadith are Bukhari and Muslim only (Riyad as-Salihin and Nawawi's Forty).

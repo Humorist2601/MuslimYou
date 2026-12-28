@@ -323,3 +323,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Repeats (owner: "no duplicates"): 39 hadith and 8 verses that said the same as another entry were replaced, some from the older list. Check new entries by meaning, not only identical Arabic. Riyad 360's English was completed by hand to match its Arabic.
 - Status bar icons are set in one place (`StatusIcons.kt`); only the Quran and Hadith readers set their own. List pages must not, since the pager keeps them alive off screen.
 - Press highlight: a card row passes its shape to `pressClick(shape = ...)` before drawing its fill; `JoinedGroup` clips its rows, so those don't squeeze.
+- 28 Dec 2026: owner asked for a mix of "Tide" and "Rise and land": samples 21 (stepped waveform, smooth) and 22 (primitives, crisp) added to the tester. Pick pending.
