@@ -109,10 +109,10 @@ object PrayerAlerts {
 
     /** One channel for each way of alerting (a channel's sound and vibration cannot be changed once it exists). */
     private fun channel(c: Context, mode: Int, name: String): String {
-        val id = when (mode) { 0 -> "prayer_azaan"; 1 -> "prayer_vibrate2"; EARLY -> "prayer_early2"; else -> "prayer_silent" }
+        val id = when (mode) { 0 -> "prayer_azaan"; 1 -> "prayer_vibrate3"; EARLY -> "prayer_early2"; else -> "prayer_silent" }
         val nm = c.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(id) == null) {
-            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate2" -> "Prayer reminders, vibrate"; "prayer_early2" -> "Prayer reminders, early"; else -> "Prayer reminders, silent" }
+            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate3" -> "Prayer reminders, vibrate"; "prayer_early2" -> "Prayer reminders, early"; else -> "Prayer reminders, silent" }
             val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_DEFAULT)
             ch.description = if (mode == EARLY) "One vibration before the time of prayer" else "A notification at the time of prayer"
             when (mode) {
@@ -123,13 +123,9 @@ object PrayerAlerts {
                 }
                 1 -> {
                     ch.setSound(null, null); ch.enableVibration(true)
-                    // Three swells, the last one longer: each rises instead of hitting at once, and it is unlike an ordinary notification.
-                    // Strengths need Android 15 on a channel; before that the same timing at one strength.
-                    if (Build.VERSION.SDK_INT >= 35) ch.vibrationEffect = VibrationEffect.createWaveform(
-                        longArrayOf(120, 130, 250, 300, 120, 130, 250, 300, 150, 200, 600),
-                        intArrayOf(90, 170, 255, 0, 90, 170, 255, 0, 90, 170, 255), -1,
-                    )
-                    else ch.vibrationPattern = longArrayOf(0, 500, 300, 500, 300, 950)
+                    // Three waves, each higher, then a tap. Strengths need Android 15 on a channel; before that, on and off only.
+                    if (Build.VERSION.SDK_INT >= 35) ch.vibrationEffect = tideAndLand()
+                    else ch.vibrationPattern = longArrayOf(0, 220, 200, 250, 200, 420, 100, 60)
                 }
                 // no pattern set: the phone's own notification vibration
                 EARLY -> { ch.setSound(null, null); ch.enableVibration(true) }
@@ -137,10 +133,27 @@ object PrayerAlerts {
             }
             nm.createNotificationChannel(ch)
             // the channels with the earlier patterns: a pattern cannot be changed, so they were replaced
-            if (mode == 1) nm.deleteNotificationChannel("prayer_vibrate")
+            if (mode == 1) { nm.deleteNotificationChannel("prayer_vibrate"); nm.deleteNotificationChannel("prayer_vibrate2") }
             if (mode == EARLY) nm.deleteNotificationChannel("prayer_early")
         }
         return id
+    }
+
+    /** The prayer-time vibration, drawn as 20 ms steps of strength: each point is a strength (0 to 1) and the ms taken to reach it. */
+    private fun tideAndLand(): VibrationEffect {
+        val times = ArrayList<Long>()
+        val levels = ArrayList<Int>()
+        var from = 0f
+        for ((to, ms) in listOf(0.4f to 220, 0.05f to 200, 0.7f to 250, 0.05f to 200, 1f to 420, 0f to 40, 0f to 60, 1f to 20, 1f to 20, 0f to 20)) {
+            val steps = (ms / 20).coerceAtLeast(1)
+            for (i in 1..steps) {
+                val x = i / steps.toFloat()
+                times += (ms / steps).toLong()
+                levels += ((from + (to - from) * x * x * (3 - 2 * x)) * 255).toInt().coerceIn(0, 255)
+            }
+            from = to
+        }
+        return VibrationEffect.createWaveform(times.toLongArray(), levels.toIntArray(), -1)
     }
 
     /** The channel kind for a reminder ahead of the time: the phone's normal vibration. */

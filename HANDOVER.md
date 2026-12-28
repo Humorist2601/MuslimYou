@@ -324,3 +324,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Status bar icons are set in one place (`StatusIcons.kt`); only the Quran and Hadith readers set their own. List pages must not, since the pager keeps them alive off screen.
 - Press highlight: a card row passes its shape to `pressClick(shape = ...)` before drawing its fill; `JoinedGroup` clips its rows, so those don't squeeze.
 - 28 Dec 2026: owner asked for a mix of "Tide" and "Rise and land": samples 21 (stepped waveform, smooth) and 22 (primitives, crisp) added to the tester. Pick pending.
+- 28 Dec 2026: owner picked sample 21 ("Tide and land, smooth"). It is `tideAndLand()` in `PrayerAlerts.kt`, channel `prayer_vibrate3`. Tester and VIBRATE permission removed. Not yet confirmed on the phone that the notification channel plays the strengths as the tester did.

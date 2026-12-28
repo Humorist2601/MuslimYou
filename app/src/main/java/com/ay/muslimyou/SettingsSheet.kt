@@ -154,7 +154,7 @@ private fun Level(
 
 private fun screenTitle(name: String) = when (name) {
     "namaz" -> "Namaz"; "quran" -> "Quran"; "hadith" -> "Hadith"; "dua" -> "Dua"; "about" -> "About"; "adjust" -> "Adjust times"; "notifications" -> "Prayer alerts"; "silence" -> "Vibrate at prayer time"; "check" -> "Check that it works"; "sources" -> "Sources and licences"
-    "reminders" -> "Reminders and cards"; "app" -> "App settings"; "vibes" -> "Try vibrations"; "zakat" -> "Zakat"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
+    "reminders" -> "Reminders and cards"; "app" -> "App settings"; "zakat" -> "Zakat"; "dev" -> "Developer"; "backup" -> "Backup and reset"; else -> "Settings"
 }
 
 /** How far the big title has collapsed into the top bar: 0 at the top, 1 once scrolled 56 dp. */
@@ -198,7 +198,6 @@ private fun ScreenBody(
             "about" -> AboutSettings(p, go)
             "sources" -> SourcesSettings(p)
             "zakat" -> ZakatPage(p)
-            "vibes" -> VibePage(p)
             "dev" -> DevSettings(p, onClose)
             "backup" -> BackupSettings(p, onChange)
         }
@@ -461,18 +460,6 @@ private fun AppPage(p: Pal, s: Settings, onChange: (Settings) -> Unit, go: (Stri
     JoinedGroup(p) {
         SRow(p, MIcon.PAYMENTS, 0, 1, "Zakat calculator", "Work out what is due", { go("zakat") }) { Chevron(p) }
         SRow(p, MIcon.SHIELD, 4, 1, "Backup and reset", "Save or restore everything, or start again", { go("backup") }) { Chevron(p) }
-        if (canTryVibes) SRow(p, MIcon.TUNE, 3, 1, "Try vibrations", "Temporary: samples for the prayer-time vibration", { go("vibes") }) { Chevron(p) }
-    }
-}
-
-/** Temporary: tap a sample to feel it (VibeSamples.kt). */
-@Composable
-private fun VibePage(p: Pal) {
-    if (Build.VERSION.SDK_INT < 33) return
-    val context = LocalContext.current
-    Section("Tap to feel. Turn silent mode off.", p)
-    JoinedGroup(p) {
-        vibeSamples().forEachIndexed { i, v -> SRow(p, null, i, 1, "${i + 1}. ${v.name}", v.feel, { playVibe(context, v) }) }
     }
 }
 
