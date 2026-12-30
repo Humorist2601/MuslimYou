@@ -21,5 +21,7 @@ val SOURCES = listOf(
     Source("Tafseer Ibn Kathir", "Urdu and English, via tafsir_api", "", 1, "Packaging is MIT; the texts come from quran.com and Darussalam."),
     Source("Hadith collections", "Bukhari, Muslim, the Sunan, Muwatta, Nawawi's Forty and Hadith Qudsi, from hadith-api; grades by al-Albani", "", 1),
     Source("Riyad as-Salihin", "From the hadith-json dataset", "", 1),
+    Source("Hadith of the day", "Text, grading, lessons and English translation from HadeethEnc.com (Translation Center, Rabwah), unchanged. Retrieved 30 December 2026.", "Free with credit", 0, "Their terms: keep the text unchanged, credit them and give the date."),
+    Source("Verse of the day explanation", "Al-Mukhtasar in interpreting the Noble Quran (Tafsir Center for Quranic Studies), English, via tafsir_api. Footnote numbers removed.", "Not confirmed", 1, "Private use only: confirm it or replace it before the app is shared"),
     Source("Hisn al-Muslim", "The Hisnul Muslim app's categories, chapters, Arabic, transliteration and English, taken from that app (a compiled work, not licensed to this app)", "Not confirmed", 1, "Private use only: take it out or replace it before the app is shared"),
 )

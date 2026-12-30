@@ -10,7 +10,8 @@ Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Fle
    next prayer, a chip for the current prayer (red during makruh time), the sun or moon on an arc,
    and the city's mosque with its own backdrop.
 2. **Prayer card**: five connected tiles ("Now", "Next", past ones muted), sunrise underneath.
-3. **Verse** and **hadith** cards, same layout.
+3. **Verse** and **hadith** cards, same layout. A bulb beside Share opens a full-height-capable sheet with only the
+   explanation or lessons, in joined boxes of the card colour (approved 31 December 2026).
 4. **Continue reading**.
 5. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. Qibla opens from its button on the sky.
 

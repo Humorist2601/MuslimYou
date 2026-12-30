@@ -21,6 +21,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +81,17 @@ private fun ShareButton(color: Color, text: String, onHold: () -> Unit) {
     }
 }
 
+/** The bulb beside Share: opens the explanation or the lessons. */
+@Composable
+private fun LessonButton(color: Color, label: String, onOpen: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = label }.clickable(onClick = onOpen),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.LIGHTBULB, color) }
+    }
+}
+
 /** The verse of the day, on the sky's "container" colour. */
 @Composable
 fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
@@ -92,21 +105,27 @@ fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CapLabel("Verse of the day", on, Modifier.weight(1f))
+            var explain by remember { mutableStateOf(false) }
+            LessonButton(on, "Explanation") { explain = true }
+            if (explain) LessonSheet(
+                p, "Explanation", "Surah ${v.surahName}, ${v.ref}", v.explanation,
+                "Al-Mukhtasar in interpreting the Noble Quran, Tafsir Center for Quranic Studies.",
+            ) { explain = false }
             val context = LocalContext.current
-            ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.surah}:${v.ayah}") {
+            ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.ref}") {
                 ShareCard.share(
-                    context, v.arabic, listOf(ShareCard.Part(v.english, false)), "Surah ${v.surahName} · ${v.surah}:${v.ayah}",
+                    context, v.arabic, listOf(ShareCard.Part(v.english, false)), "Surah ${v.surahName} · ${v.ref}",
                     if (QuranData.isLoaded) QuranData.surahs.getOrNull(v.surah - 1)?.glyph else null,
                 )
             }
         }
         Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(8.dp))
-            Arabic("${v.arabic} ﴿${arabicNumber(v.ayah)}﴾", 26, on, Modifier.fillMaxWidth())
+            Arabic("${v.arabic} ﴿${arabicNumber(v.to)}﴾", 26, on, Modifier.fillMaxWidth())
             Box(Modifier.height(10.dp))
             Txt(v.english, 16, 400, on, Modifier.fillMaxWidth(), TextAlign.Center)
             Box(Modifier.height(8.dp))
-            Txt("Surah ${v.surahName}, ${v.surah}:${v.ayah}", 14, 400, on.copy(alpha = 0.8f), Modifier.fillMaxWidth(), TextAlign.Center)
+            Txt("Surah ${v.surahName}, ${v.ref}", 14, 400, on.copy(alpha = 0.8f), Modifier.fillMaxWidth(), TextAlign.Center)
         }
     }
     }
@@ -124,6 +143,10 @@ fun HadithCard(h: Hadith, p: Pal, onOpen: () -> Unit = {}) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CapLabel("Hadith of the day", Color(p.pri), Modifier.weight(1f))
+            val title = if (h.points) "Lessons" else "Explanation"
+            var learn by remember { mutableStateOf(false) }
+            LessonButton(Color(p.pri), title) { learn = true }
+            if (learn) LessonSheet(p, title, h.source, h.lessons, "From HadeethEnc.com, unchanged. Retrieved 30 December 2026.") { learn = false }
             val context = LocalContext.current
             ShareButton(Color(p.pri), "${h.arabic}\n\n${h.english}\n\n${h.source}") {
                 ShareCard.share(context, h.arabic, listOf(ShareCard.Part(h.english, false)), h.source, null)

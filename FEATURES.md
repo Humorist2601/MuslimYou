@@ -1,6 +1,8 @@
 # Features
 
 ## Done
+- New 365 daily verses (some are short passages, shown as 3:133–135) and 365 daily hadith from Bukhari and Muslim, text from HadeethEnc.com; a tap on the hadith opens it in the book
+- A bulb beside Share on the verse and hadith of the day opens a sheet with the explanation (Al-Mukhtasar) or the lessons (HadeethEnc), over the blurred page; works offline
 - Back gesture in the Quran reader like Brief You / Android's own: the page shrinks to 90%, follows the finger, rounded corners, the Quran home sits behind (smaller, dimmed) and grows back on release
 - Quran sheet bar uses the same pill bar as the bottom bar (drag, wobble, outline-to-filled icons)
 - Top and bottom fade on the Quran and Hadith pages (Brief You's S-curve)

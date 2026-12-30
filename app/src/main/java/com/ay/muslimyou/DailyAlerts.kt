@@ -66,7 +66,7 @@ object DailyAlerts {
     private fun content(c: Context, s: Settings, t: Trigger): Triple<String, String, String>? {
         val date = t.at.toLocalDate()
         return when (t.key) {
-            "verse" -> Daily.verse(c, date).let { Triple("${it.surahName} ${it.surah}:${it.ayah}", it.english, "Verse of the day") }
+            "verse" -> Daily.verse(c, date).let { Triple("${it.surahName} ${it.ref}", it.english, "Verse of the day") }
             "hadith" -> Daily.hadith(c, date).let { Triple(it.source, it.english, "Hadith of the day") }
             "friday" -> fridayFirst().let { Triple(it.title, it.note, "Friday reminder") }
             "fast" -> fastReminders(t.at.toLocalDateTime(), s.hijriShift).filter { it !in fastTips }
