@@ -23,12 +23,6 @@ Never lose it: without it, new builds cannot update installed copies.
 - The 16-line layout and the IndoPak font (from the Quran Revision Companion app, MIT code) have no stated font licence: now in use, so settle it before any sharing or release.
 - No licence file chosen for the repository yet.
 
-## The restart (owner's plan, 9 December 2026)
-Once all the baseline features are done, the app restarts from zero, as Brief You did (its HANDOVER.md, "a full restart"):
-version back to 1.0 and versionCode 1 (the CI build number restarts too), a clean first build, and a clean start for stored data
-(settings keys, any database version) so nothing from the test builds is carried over. Plan for it while building: keep stored-data
-names tidy and do not add migrations during the baseline. The owner gives the go-ahead for the restart.
-
 ## Daily content: where it comes from (Step 3)
 - Verses (`assets/verses.json`, 365): fields `s`, `a`, `n`, `ar`, `en`, and `to` on the 81 entries that are a short passage (2 to 7 ayahs). Arabic is looked up in the reader's IndoPak text (`ar` is only a fallback); English is Saheeh International. One per day by date.
 - Hadith (`assets/hadith.json`, 365): all from Sahih al-Bukhari or Sahih Muslim, graded authentic by HadeethEnc.com, under 500 characters of English so the card stays short, apart from a few well-known ones kept for their worth (longest 693). Arabic and English are HadeethEnc's, unchanged (terms: keep the text as it is, credit HadeethEnc and the publisher, give the retrieval date, 30 December 2026; listed in Licences). `ref` is one book and its number in `assets/hadith/`, so a tap opens it; the book's wording can differ from the card's, and some numbers open a long narration that holds the saying.
