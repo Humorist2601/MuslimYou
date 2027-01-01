@@ -18,6 +18,8 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoField
 
 /**
  * The daily notifications: the verse of the day (after Fajr), the hadith of the day (after Dhuhr) and a notification for each reminder card.
@@ -42,16 +44,20 @@ object DailyAlerts {
     /** Every notification that could fire in the next ten days, in the order of their keys, for the switches that are on. */
     private fun triggers(c: Context, s: Settings, from: ZonedDateTime): List<Trigger> = buildList {
         val zone = from.zone
+        fun lastThird(d: java.time.LocalDate) {
+            if (on(c, "cardLastThird")) Schedule.extras(s, d.atTime(12, 0).atZone(zone)).firstOrNull { it.label.startsWith("Tahajjud") }?.let { add(Trigger("cardLastThird", it.at)) }
+        }
+        lastThird(from.toLocalDate().minusDays(1))   // after midnight, tonight's last third belongs to yesterday's evening
         for (i in 0..9) {
             val d = from.toLocalDate().plusDays(i.toLong())
             val x = Schedule.dayFor(s, d, zone)
             fun put(key: String, at: ZonedDateTime, kind: Int = 0) { if (on(c, key)) add(Trigger(key, at, kind)) }
             put("verse", x.fajr.plusMinutes(AFTER_PRAYER))
             put("hadith", x.dhuhr.plusMinutes(AFTER_PRAYER))
-            if (d.dayOfWeek == DayOfWeek.FRIDAY) put("friday", x.sunrise.plusMinutes(s.afterSunrise.toLong() + 1))
+            if (d.dayOfWeek == DayOfWeek.FRIDAY) put("friday", x.sunrise.plusMinutes(1))   // a minute after, clear of the sunrise alert
             put("fast", x.fajr.minusMinutes(45), 0)       // before dawn, for a fast today
-            put("fast", x.isha, 1)                          // in the evening, for a fast tomorrow
-            if (on(c, "cardLastThird")) Schedule.extras(s, d.atTime(12, 0).atZone(zone)).firstOrNull { it.label.startsWith("Tahajjud") }?.let { put("cardLastThird", it.at) }
+            put("fast", x.isha.plusMinutes(1), 1)           // in the evening, for a fast tomorrow; a minute after the Isha alert
+            lastThird(d)
             put("cardDuha", x.sunrise.plusMinutes(s.afterSunrise.toLong() + 1))
             put("cardAdhkar", x.fajr.plusMinutes(15), 0)
             put("cardAdhkar", x.asr.plusMinutes(30), 1)
@@ -69,7 +75,9 @@ object DailyAlerts {
             "verse" -> Daily.verse(c, date).let { Triple("${it.surahName} ${it.ref}", it.english, "Verse of the day") }
             "hadith" -> Daily.hadith(c, date).let { Triple(it.source, it.english, "Hadith of the day") }
             "friday" -> fridayFirst().let { Triple(it.title, it.note, "Friday reminder") }
-            "fast" -> fastReminders(t.at.toLocalDateTime(), s.hijriShift).filter { it !in fastTips }
+            "fast" -> fastReminders(t.at.toLocalDateTime(), s.hijriShift, Schedule.dayFor(s, date, t.at.zone).maghrib.toLocalTime()).filter { it !in fastTips }
+                // the six days of Shawwal are told once, on the 2nd; later days keep the Monday and Thursday notices
+                .filter { it.title != "Six days of Shawwal" || HijrahDate.from(date.plusDays(s.hijriShift.toLong())).get(ChronoField.DAY_OF_MONTH) == 2 }
                 .filter { if (t.kind == 1) it.title.contains("tomorrow", true) else !it.title.contains("tomorrow", true) }
                 .firstOrNull()?.let { Triple(it.title, it.note, "Fasting reminder") }
             else -> timedCards(s, t.at, Schedule.dayFor(s, date, t.at.zone)).firstOrNull { it.pref == t.key }
@@ -85,7 +93,12 @@ object DailyAlerts {
         val s = SettingsStore.load(c)
         val now = ZonedDateTime.now()
         val floor = maxOf(now.toInstant().toEpochMilli(), prefs(c).getLong("ntLast", 0L))
-        val next = try { triggers(c, s, now).filter { it.at.toInstant().toEpochMilli() > floor }.minByOrNull { it.at } } catch (e: Exception) { null } ?: return
+        val next = try { triggers(c, s, now).filter { it.at.toInstant().toEpochMilli() > floor }.minByOrNull { it.at } } catch (e: Exception) { null }
+        if (next == null) {
+            // nothing in the next ten days (only a rare reminder is on): wake in a week, without showing anything, and look again
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000, pending(c) { putExtra("wake", true) })
+            return
+        }
         val at = next.at.toInstant().toEpochMilli()
         val pi = pending(c) { putExtra("key", next.key); putExtra("kind", next.kind); putExtra("at", at) }
         try {

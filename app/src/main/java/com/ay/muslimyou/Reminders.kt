@@ -2,6 +2,7 @@ package com.ay.muslimyou
 
 import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.chrono.HijrahDate
 import java.time.temporal.ChronoField
@@ -11,7 +12,7 @@ import java.time.temporal.ChronoField
  * Nothing shows in Ramadan, on the day of Eid, or on the days of tashreeq (11th to 13th of Dhul Hijjah), when fasting is not allowed.
  * The wording and the days follow the sunnah as commonly taught; unchecked by a scholar, see HANDOVER.md.
  */
-private fun fastDays(now: LocalDateTime, hijriShift: Int): List<Reminder> {
+private fun fastDays(now: LocalDateTime, hijriShift: Int, maghrib: LocalTime): List<Reminder> {
     if (FastTest.fast || FastTest.white) return buildList {
         if (FastTest.white) add(Reminder("A white day today", "Fasting the 13th, 14th and 15th of the month is recommended."))
         if (FastTest.fast) add(Reminder("A sunnah fast tomorrow", "Deeds are presented to Allah on Mondays and Thursdays."))
@@ -34,7 +35,7 @@ private fun fastDays(now: LocalDateTime, hijriShift: Int): List<Reminder> {
         if (month(hToday) == 10 && day(hToday) in 2..24) add(Reminder("Six days of Shawwal", "Fasting six days in Shawwal after Ramadan is recommended; they need not be in a row."))
         val dow = now.dayOfWeek
         val monThu = { d: DayOfWeek -> d == DayOfWeek.MONDAY || d == DayOfWeek.THURSDAY }
-        if (monThu(dow) && allowed(hToday) && now.hour < 18) add(Reminder("A sunnah fast today", "Deeds are presented to Allah on Mondays and Thursdays."))
+        if (monThu(dow) && allowed(hToday) && now.toLocalTime().isBefore(maghrib)) add(Reminder("A sunnah fast today", "Deeds are presented to Allah on Mondays and Thursdays."))
         else if (monThu(dow.plus(1)) && allowed(hTomorrow) && now.hour >= 15) add(Reminder("A sunnah fast tomorrow", "Deeds are presented to Allah on Mondays and Thursdays."))
     }
 }
@@ -47,7 +48,7 @@ internal val fastTips = listOf(
 )
 
 /** The fasting card: the reminder (or reminders) of the day, then the tips. Empty when there is nothing to fast. */
-internal fun fastReminders(now: LocalDateTime, hijriShift: Int): List<Reminder> = fastDays(now, hijriShift).let { if (it.isEmpty()) it else it + fastTips }
+internal fun fastReminders(now: LocalDateTime, hijriShift: Int, maghrib: LocalTime): List<Reminder> = fastDays(now, hijriShift, maghrib).let { if (it.isEmpty()) it else it + fastTips }
 
 /** A card that shows only at certain times; [pref] is its switch in Settings, Cards on Namaz. */
 internal class TimedCard(val pref: String, val label: String, val reminders: List<Reminder>)

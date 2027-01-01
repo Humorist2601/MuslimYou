@@ -236,8 +236,8 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                 ) { detail = it }
             }
             // the reminder cards sit together like one list: a thin gap, big corners at the ends of the group, small ones where two cards meet
-            val fasts = remember(now.toLocalDate(), now.hour / 3, s.hijriShift, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift) }
-            val timed = remember(now.toLocalDate(), now.hour * 6 + now.minute / 10, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
+            val fasts = remember(now.toLocalDate(), now.hour * 60 + now.minute, s, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift, m.day.maghrib.toLocalTime()) }
+            val timed = remember(now.toLocalDate(), now.hour * 60 + now.minute, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
             val group = buildList<@Composable (androidx.compose.ui.graphics.Shape, Boolean) -> Unit> {
                 if (friday && Prefs.bool("settings", "cardFriday", true)) add { sh, pat -> FridayCard(p, sh, pat) }
                 if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) add { sh, pat -> key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts, sh, pat) } }

@@ -753,7 +753,7 @@ private val REMINDER_GROUPS = listOf(
         ReminderItem("Hadith of the day", "Opens the hadith", "20 minutes after Dhuhr", MIcon.ARTICLE, "cardHadith", "hadith"),
     )),
     ReminderGroup("Through the week", MIcon.MOSQUE, listOf(
-        ReminderItem("Friday", "Al-Kahf, getting ready, salawat, the hour of acceptance", "On Friday morning, after sunrise", MIcon.MOSQUE, "cardFriday", "friday"),
+        ReminderItem("Friday", "Al-Kahf, getting ready, salawat, the hour of acceptance", "On Friday, at sunrise", MIcon.MOSQUE, "cardFriday", "friday"),
         ReminderItem("Fasting", "Mondays and Thursdays, white days, Arafah, Ashura, Shawwal", "Before dawn, and the evening before", MIcon.BEDTIME, "cardFast", "fast"),
     )),
     ReminderGroup("Night and day", MIcon.BEDTIME, listOf(

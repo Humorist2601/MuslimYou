@@ -1,6 +1,9 @@
 # Features
 
 ## Done
+- Reminders: cards appear and leave to the minute; the "fast today" card stays until Maghrib
+- Notifications: a tap on the Friday one opens al-Kahf; Friday's Dhuhr is called Jumu'ah; al-Kahf comes a minute after sunrise; the evening fasting notice comes a minute after Isha; the six days of Shawwal are told once, on the 2nd
+- Notifications no longer missed: the last third of the night when alarms are set again after midnight, and rare reminders (Eid and the like) when no other is on
 - New 365 daily verses (some are short passages, shown as 3:133–135) and 365 daily hadith from Bukhari and Muslim, text from HadeethEnc.com; a tap on the hadith opens it in the book
 - Home on a Friday before sunrise now says "Sunrise in", not "Jumu'ah in"
 - The progress bar under a Quran page is as wide as the page's border

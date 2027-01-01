@@ -161,19 +161,23 @@ object PrayerAlerts {
     private const val NOTIF_BASE = 100
     internal fun notifId(name: String) = ALERT_TIMES.indexOf(name) + NOTIF_BASE
 
+    /** The name a time is called by: Friday's Dhuhr is Jumu'ah, as on the Namaz page. */
+    private fun shown(name: String, at: ZonedDateTime) = if (name == "Dhuhr" && at.dayOfWeek == java.time.DayOfWeek.FRIDAY) "Jumu'ah" else name
+
     /** The notification for one time. [playing] is the one the azaan service holds while the azaan sounds: it has a Stop button and stays. */
     internal fun build(c: Context, name: String, atMs: Long, lead: Int, effMode: Int, playing: Boolean, test: Boolean = false): android.app.Notification {
         val p = prefs(c)
         val fmt = DateTimeFormatter.ofPattern(if (p.getBoolean("h12", false)) "h:mm a" else "HH:mm")
         val time = ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()).format(fmt)
-        val title = (when { lead > 0 -> "$name in $lead min"; name == "Sunrise" -> "Sunrise"; else -> "It is now $name time" }).let { if (test) "Test: $it" else it }
+        val called = shown(name, ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()))
+        val title = (when { lead > 0 -> "$called in $lead min"; name == "Sunrise" -> "Sunrise"; else -> "It is now $called time" }).let { if (test) "Test: $it" else it }
         val open = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val city = SettingsStore.load(c).placeName
         // the time after this one, for the second line when the notification is opened out
         val after = Schedule.alertTimes(SettingsStore.load(c), ZonedDateTime.ofInstant(Instant.ofEpochMilli(atMs), ZoneId.systemDefault()))
             .firstOrNull { it.second.toInstant().toEpochMilli() > atMs + 60_000 }
         val line = "$time \u00B7 $city"
-        val next = if (after != null) "Next: ${after.first} at ${after.second.format(fmt)}" else null
+        val next = if (after != null) "Next: ${shown(after.first, after.second)} at ${after.second.format(fmt)}" else null
         val big = listOfNotNull(line, if (playing) "Playing the azaan" else null, next).joinToString("\n")
         val b = NotificationCompat.Builder(c, channel(c, effMode, name))
             .setGroup("prayer")
@@ -202,8 +206,8 @@ object PrayerAlerts {
         val now = ZonedDateTime.now()
         return Schedule.alertTimes(SettingsStore.load(c), now).filter { on(it.first, c) }.flatMap { (n, t) ->
             buildList {
-                if (lead > 0) add(t.minusMinutes(lead.toLong()) to "$n in $lead min")
-                if (lead == 0 || n != "Sunrise") add(t to (if (n == "Sunrise") "Sunrise" else "$n time"))
+                if (lead > 0) add(t.minusMinutes(lead.toLong()) to "${shown(n, t)} in $lead min")
+                if (lead == 0 || n != "Sunrise") add(t to (if (n == "Sunrise") "Sunrise" else "${shown(n, t)} time"))
             }
         }.filter { it.first.isAfter(now) }.minByOrNull { it.first }
     }

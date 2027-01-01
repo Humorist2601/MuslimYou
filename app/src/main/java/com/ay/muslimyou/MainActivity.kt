@@ -44,6 +44,11 @@ class MainActivity : ComponentActivity() {
                 val idx = QuranData.surahs[v.surah - 1].start + v.ayah - 1
                 QuranOpen.pendingAyah = idx; QuranOpen.pendingVerse = true; QuranOpen.pending = QuranData.pageOfAyah(idx)
             }
+            "friday" -> fridayFirst().surah?.let {
+                QuranData.load(this)   // not loaded yet when the tap starts the app
+                val s = QuranData.surahs[it]
+                QuranOpen.pendingAyah = s.start; QuranOpen.pending = s.page
+            }
             "hadith" -> HadithOpen.pending = Daily.hadith(this, date).source
             "cardAdhkar" -> AdhkarOpen.pending = true
         }
