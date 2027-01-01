@@ -9,7 +9,7 @@
 3. Keep FEATURES.md updated in the same commit.
 4. Watch every build to the end; on "commit and build", send the APK and list what to test.
 5. Plain language.
-6. Experiments go on a test branch (builds a Nightly); merging to `main` makes a release.
+6. Experiments go on a test branch (builds a Nightly); merging to `main` makes a release. Raise `versionName` in app/build.gradle.kts first: the release is tagged with it as written (0.2.0, no build number), and publishing fails if that tag exists. Nightlies add the build number.
 7. If something causes more issues, remove it entirely.
 
 ## Builds
@@ -336,3 +336,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 28 Dec 2026: alignment (owner): hadith of the day translation and the empty / no-result messages centred. Long reading text on the dua, hadith, ayah and tafseer pages stays left (English) and right (Urdu). Released as 0.1.6.
 - Countdown (Morph.kt): RollingTime/RollingDigit draw it at every size. Digits are proportional (no tnum) so the line centres; the roll is hand-built because AnimatedContent's size animation lags while the text shrinks on scroll. Do not swap back to one Text. Not yet seen on a device.
 - Home.kt: the Jumu'ah cell uses jumuahCell (tomorrow's weekday after Isha); the Friday card uses fridayCard (ends at Maghrib). The countdown label still uses friday. The Developer 'Pretend it is Friday' switch forces both.
+- 1 January 2027: released 0.2.0 (owner: "release the main build but name it 0.2.0"). daily-365 went into main; start new work on a new branch from main.

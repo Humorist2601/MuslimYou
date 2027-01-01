@@ -13,7 +13,7 @@ Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Fle
 3. **Verse** and **hadith** cards, same layout. A bulb beside Share opens a full-height-capable sheet with only the
    explanation or lessons, in joined boxes of the card colour (approved 31 December 2026).
 4. **Continue reading**.
-5. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. Qibla opens from its button on the sky.
+5. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. The countdown's digits are proportional so it centres, and a changed digit rolls. Qibla opens from its button on the sky.
 
 ## Colours
 By default the whole screen follows the sky; a setting follows the phone's light or dark instead.

@@ -19,12 +19,12 @@ android {
         applicationId = "com.ay.muslimyou"
         minSdk = 26
         targetSdk = 37
-        versionName = "0.1" // CI adds the build number: 0.1.N
+        versionName = "0.2.0" // raise this for every release; Nightly builds add the build number
         versionCode = 1
-        // CI builds get a rising version, so each one installs as an update.
+        // CI builds get a rising versionCode, so each one installs as an update.
         System.getenv("CI_BUILD_NUMBER")?.toIntOrNull()?.let { build ->
             versionCode = build
-            versionNameSuffix = ".$build"
+            if (System.getenv("VARIANT") == "nightly") versionNameSuffix = ".$build"
         }
     }
 

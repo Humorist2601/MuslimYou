@@ -193,7 +193,7 @@ SECTIONS = [
         ("Times", "Worked out on the phone; choose the city, method and Asr rule."),
         ("Reminders", "Notifications and an azaan, a few minutes early if you like."),
         ("Calendar", "Hijri date and month view."),
-        ("Daily", "A verse and a hadith of the day, and reminder cards."),
+        ("Daily", "A verse and a hadith for each day of the year, with explanations and lessons."),
     ]),
     ("reading", "Reading", "menu_book", "square", "s", [
         ("Quran", "IndoPak script, Urdu and English, Ibn Kathir tafseer, bookmarks."),

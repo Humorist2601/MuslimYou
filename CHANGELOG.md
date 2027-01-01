@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.0 (1 January 2027)
+
+### Daily verse and hadith
+- A new set of 365 verses and 365 hadith (Bukhari and Muslim, text from HadeethEnc.com)
+- A bulb beside Share opens the explanation of the verse or the lessons of the hadith, offline
+- A shared or copied verse keeps its ayah number
+
+### Home
+- The countdown sits in the centre, and a digit that changes rolls to the new one
+- On Friday night the prayer box reads Dhuhr again after Isha, and the Friday card goes away at Maghrib
+- Before sunrise on a Friday the countdown says Sunrise, not Jumu'ah
+
+### Reminders and notifications
+- Reminder cards appear and leave on time; the fasting card stays until Maghrib
+- Tapping the Friday notification opens al-Kahf, and it arrives a minute after sunrise
+- Fixed notifications that could be missed, and the six days of Shawwal are told once
+
+### App
+- About 1.1 MB smaller
+
 ## 0.1.6 (28 December 2026)
 
 ### Layout
