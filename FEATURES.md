@@ -48,6 +48,7 @@ The app works offline and has no internet permission. Four pages you swipe betwe
 ## Settings and look
 - Colours follow the sky or the phone, or stay light or dark
 - 12 or 24 hour clock, text sizes, haptics, keep the screen on while reading
+- Scrolling screenshots follow the page on top (Settings and the readers)
 - Settings search, and backup and restore to one file
 - Zakat calculator
 - Nightly test builds install next to the release as a separate app

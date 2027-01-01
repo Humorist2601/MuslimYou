@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -105,6 +106,8 @@ fun ReaderHost(
     ) {
         Box(
             Modifier.fillMaxSize()
+                // a covered page is not there for screen readers, nor for the scrolling screenshot, which would otherwise scroll it instead of the page on top
+                .then(if (readerOpen) Modifier.clearAndSetSemantics {} else Modifier)
                 .graphicsLayer {
                     if (phase != BACK_IDLE) {
                         val pl = backPlace(phase, true, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)

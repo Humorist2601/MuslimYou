@@ -91,6 +91,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
@@ -264,6 +265,8 @@ fun QuranSection(base: Pal, embedded: Boolean = false, bottomPad: Int = 0, onRea
         // the screen behind (the Quran home): 96 dp to the left, as small as the page you leave, dimmed, growing back when you let go
         Box(
             Modifier.fillMaxSize()
+                // a covered page is not there for screen readers, nor for the scrolling screenshot, which would otherwise scroll it instead of the page on top
+                .then(if (reader != null) Modifier.clearAndSetSemantics {} else Modifier)
                 .graphicsLayer {
                     if (phase != BACK_IDLE) {
                         val pl = backPlace(phase, true, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
