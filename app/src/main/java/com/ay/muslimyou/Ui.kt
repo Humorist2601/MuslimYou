@@ -56,7 +56,7 @@ fun Txt(
     ),
 )
 
-private val SkyShadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 3f), 14f)
+internal val SkyShadow = Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 3f), 14f)
 
 @Composable
 fun Txt(text: AnnotatedString, size: Int, weight: Int = 400, color: Color, modifier: Modifier = Modifier, align: TextAlign? = null, shadow: Boolean = false, wide: Boolean = false) = Text(
