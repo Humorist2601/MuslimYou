@@ -6,30 +6,20 @@ Approved mock-up: "Muslim You Home" (design canvas). Ask before changing anythin
 Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Flex.
 
 ## Home, top to bottom
-1. **Sky** (full width): settings and calendar buttons, city and Hijri date, the countdown to the
-   next prayer, a chip for the current prayer (red during makruh time), the sun or moon on an arc,
-   and the city's mosque with its own backdrop.
-2. **Prayer card**: five connected tiles ("Now", "Next", past ones muted), sunrise underneath.
+1. **Sky** (full width): Qibla and settings buttons, city and Hijri date (tap the date for the calendar),
+   the countdown to the next prayer or sunrise, a chip only during makruh time, and the living sky with
+   the sun or moon and one mosque.
+2. **Prayer card**: a sunrise chip just above it, five connected tiles ("Now", "Next", past ones muted)
+   and "More times". Reminder cards sit under it as one joined group.
 3. **Verse** and **hadith** cards, same layout. A bulb beside Share opens a full-height-capable sheet with only the
    explanation or lessons, in joined boxes of the card colour (approved 31 December 2026).
-4. **Continue reading**.
-5. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. The countdown's digits are proportional so it centres, and a changed digit rolls. Qibla opens from its button on the sky.
+4. Floating pill bar: Home, Quran, Hadith, Dua. On scroll, a compact header with the countdown. The countdown's digits are proportional so it centres, and a changed digit rolls.
 
 ## Colours
-By default the whole screen follows the sky; a setting follows the phone's light or dark instead.
+By default the whole screen follows the sky; a setting follows the phone, or stays light or dark. The roles are under "Colour (Material 3)" below.
 
-| Part of day | Page | Card | Accent |
-|---|---|---|---|
-| Night (Isha to Fajr) | #0c1024 | #171c36 | #bcc5ff |
-| Fajr | #17122b | #251e40 | #f3b9c9 |
-| Sunrise to Asr | #f3f8fd | #e5eef8 | #14609d |
-| Asr to Maghrib | #fdf6ea | #f5e9d4 | #87560a |
-| Maghrib to Isha | #211320 | #32202f | #ffb597 |
-
-## City scenes
-Faisal (Islamabad, Rawalpindi), Badshahi (Lahore), Tooba (Karachi), Mahabat Khan (Peshawar),
-Shahi Eid Gah (Multan), Jamia Masjid (Quetta), Al-Sadiq (Bahawalpur), a general mosque elsewhere.
-The drawings were made from written descriptions and still need checking against photos.
+## Mosque
+Every city shows the same mosque. A different one for each city is not built.
 
 ## Shape
 Corners 6 / 16 / 24 / 28 / 32; connected groups 24 outer, 6 inner, 3 dp gap; pills fully round.
