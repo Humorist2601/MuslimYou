@@ -195,7 +195,7 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
 private fun verseShare(context: Context, s: Int, a: Int, urdu: Boolean, english: Boolean): String {
     val abs = QuranData.surahs[s].start + a
     return buildString {
-        append(QuranData.ayahText(s + 1, a + 1) ?: "")
+        append(QuranData.ayahText(s + 1, a + 1)?.let { "$it \uFD3F${arabicNumber(a + 1)}\uFD3E" } ?: "")
         if (urdu) QuranData.translation(context, abs)?.let { append("\n\n").append(it) }
         if (english) QuranData.english(context, abs)?.let { append("\n\n").append(it) }
         append("\n\n— ${QuranData.surahs[s].en} ${s + 1}:${a + 1}")
@@ -236,7 +236,7 @@ private fun VerseCard(p: Pal, s: Int, a: Int, arSize: Int, showUrdu: Boolean, sh
                         if (showU) add(ShareCard.Part(urdu!!, true))
                         if (showE) add(ShareCard.Part(english!!, false))
                     }
-                    ShareCard.share(context, arabic, parts, "${QuranData.surahs[s].en} · ${s + 1}:${a + 1}", QuranData.surahs[s].glyph)
+                    ShareCard.share(context, "$arabic \uFD3F${arabicNumber(a + 1)}\uFD3E", parts, "${QuranData.surahs[s].en} · ${s + 1}:${a + 1}", QuranData.surahs[s].glyph)
                 })
             }
         }

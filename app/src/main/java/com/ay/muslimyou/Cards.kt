@@ -112,16 +112,17 @@ fun VerseCard(v: Verse, p: Pal, onOpen: () -> Unit = {}) {
                 "Al-Mukhtasar in interpreting the Noble Quran, Tafsir Center for Quranic Studies.",
             ) { explain = false }
             val context = LocalContext.current
-            ShareButton(on, "${v.arabic}\n\n${v.english}\n\nSurah ${v.surahName}, ${v.ref}") {
+            val arabic = "${v.arabic} \uFD3F${arabicNumber(v.to)}\uFD3E"   // with the last ayah's number, for the card and for sharing
+            ShareButton(on, "$arabic\n\n${v.english}\n\nSurah ${v.surahName}, ${v.ref}") {
                 ShareCard.share(
-                    context, v.arabic, listOf(ShareCard.Part(v.english, false)), "Surah ${v.surahName} · ${v.ref}",
+                    context, arabic, listOf(ShareCard.Part(v.english, false)), "Surah ${v.surahName} · ${v.ref}",
                     if (QuranData.isLoaded) QuranData.surahs.getOrNull(v.surah - 1)?.glyph else null,
                 )
             }
         }
         Column(Modifier.padding(end = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(8.dp))
-            Arabic("${v.arabic} ﴿${arabicNumber(v.to)}﴾", 26, on, Modifier.fillMaxWidth())
+            Arabic("${v.arabic} \uFD3F${arabicNumber(v.to)}\uFD3E", 26, on, Modifier.fillMaxWidth())
             Box(Modifier.height(10.dp))
             Txt(v.english, 16, 400, on, Modifier.fillMaxWidth(), TextAlign.Center)
             Box(Modifier.height(8.dp))
