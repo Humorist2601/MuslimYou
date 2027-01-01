@@ -1,6 +1,7 @@
 # Features
 
 ## Done
+- Smaller app: the main font is trimmed to the styles the app uses (about 1.1 MB less)
 - Sharing or copying a verse keeps the ayah number at the end of the Arabic
 - Reminders: cards appear and leave to the minute; the "fast today" card stays until Maghrib
 - Notifications: a tap on the Friday one opens al-Kahf; Friday's Dhuhr is called Jumu'ah; al-Kahf comes a minute after sunrise; the evening fasting notice comes a minute after Isha; the six days of Shawwal are told once, on the 2nd

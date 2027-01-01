@@ -159,6 +159,7 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - Dua list first: `DuaOpen.start == -1` means list page (`DuaListFirst` in DuaPage.kt, reuses `DuaListTab`); a tapped row sets `chosen` and shows `DuaReader`; an inner `BackHandler` returns to the list. Search results and in-reader category switches pass start >= 0 and open the reader directly.
 
 ## 0.1.75 notes
+- `res/font/google_sans_flex.ttf` is trimmed: the `opsz` and `slnt` axes are pinned at their defaults (fontTools instancer); `wght`, `wdth`, `ROND` and all glyphs are kept. If a style ever needs optical size or slant, restore the full font from git history.
 - Verse sharing: the daily verse (text, picture) and the verse reader (text, copy, picture) add the closing ayah number themselves, as `QuranData.ayahText` leaves out the page marker.
 - The Quran progress bar is back to 20 dp side margins (the owner asked for the old size after trying the page-wide one).
 - Reminder timing fixes (January 2027): Home recomputes the cards every minute; the Friday notification is at sunrise + 1 min and the evening fasting one at Isha + 1 min (so neither shares a moment with a prayer alarm; the clash was never seen, a precaution); `DailyAlerts.triggers` also takes yesterday's evening for the last third; with nothing due in ten days `reschedule` sets a silent wake a week on; the Shawwal notification goes only on 2 Shawwal (the card still shows 2nd to 24th); `openFrom` handles `friday` (loads QuranData first); `PrayerAlerts` calls Friday's Dhuhr Jumu'ah. Not tried on a phone.
