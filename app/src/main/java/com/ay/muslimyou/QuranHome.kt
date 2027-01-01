@@ -425,9 +425,13 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                     Prayer.entries.any { pr -> val t = m.at(pr); !t.isAfter(zn) && Duration.between(t, zn).toMinutes() < 30 }
                 }
             }
+            // Al-Kahf is for Friday, which ends at Maghrib
+            val friday = remember(pageActive, readerOpen) {
+                FastTest.friday || (now.dayOfWeek == DayOfWeek.FRIDAY && ZonedDateTime.now().let { it.isBefore(Schedule.moment(SettingsStore.load(context), it).day.maghrib) })
+            }
             val suggestions = buildList {
                 fun ayah(name: String, label: String, s: Int, a: Int) = Suggest(label, name, QuranData.surahs[s - 1].start + a - 1, null)
-                if (FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY) add(Suggest("Friday", "Al-Kahf", QuranData.surahs[17].start, QuranData.surahs[17].glyph))
+                if (friday) add(Suggest("Friday", "Al-Kahf", QuranData.surahs[17].start, QuranData.surahs[17].glyph))
                 if (afterPrayer && Prefs.bool("quran", "tileKursi", true)) add(ayah("Ayat al-Kursi", "After prayer", 2, 255))
                 if ((FastTest.night || now.hour >= 20 || now.hour < 4) && Prefs.bool("quran", "tileNight", true)) {
                     add(Suggest("Before sleep", "Al-Mulk", QuranData.surahs[66].start, QuranData.surahs[66].glyph))

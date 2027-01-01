@@ -10,7 +10,7 @@ The app works offline and has no internet permission. Four pages you swipe betwe
 - A countdown to the next prayer or sunrise: centred, its digits roll as they change, and it shrinks into the header as you scroll
 - Five prayer boxes (Passed, Now, Next or time left), a sunrise chip and a makruh warning
 - More times: last third of the night, Ishraq, Duha, Zawal, Awwabin and Islamic midnight, each with its meaning, and an Open clock button
-- Fridays: Dhuhr becomes Jumu'ah, with a Friday card that goes away at Maghrib. Ramadan: Fajr and Maghrib become Sehri and Iftar
+- Fridays: Dhuhr becomes Jumu'ah, with a Friday card and an Al-Kahf tile on the Quran page that go away at Maghrib. Ramadan: Fajr and Maghrib become Sehri and Iftar
 - A living sky with a mosque, sun, moon and its phase, stars and clouds, timed to the real prayer times (Full, Battery saver or Still)
 - Hijri calendar with sunnah fast days, white days and Fridays, and each month's prayer times to share
 - Qibla compass with bearing and distance
