@@ -276,9 +276,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     val chip = m.makruhUntil?.let { "Makruh time until ${it.format(clock)}" }
     CountdownMorph(
         "${when {
-            ramadan && m.nextPrayer == Prayer.Fajr -> "Sehri ends"
-            ramadan && m.nextPrayer == Prayer.Maghrib -> "Iftar"
-            friday && m.nextPrayer == Prayer.Dhuhr -> "Jumu'ah"
+            ramadan && m.nextName == "Fajr" -> "Sehri ends"
+            ramadan && m.nextName == "Maghrib" -> "Iftar"
+            friday && m.nextName == "Dhuhr" -> "Jumu'ah"
             else -> m.nextName
         }} in", left, chip,
         ff, lerp(white, Color(p.on), FastOutSlowInEasing.transform(ff)), statusTop,

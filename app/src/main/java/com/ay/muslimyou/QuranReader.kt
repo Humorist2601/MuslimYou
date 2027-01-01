@@ -454,17 +454,18 @@ internal fun LightStatusBar(light: Boolean) {
 private fun ProgressStrip(page: Int, accent: Color, on: Color, onClick: () -> Unit) {
     val paras = QuranData.paras
     Canvas(
-        Modifier.fillMaxWidth().height(30.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 11.dp)
+        Modifier.fillMaxWidth().height(30.dp).clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 11.dp)
             .semantics { contentDescription = "Quran progress. Open surahs, paras, bookmarks and settings" },
     ) {
         val total = QuranData.PAGES
         val gap = 2.dp.toPx()
-        val w = size.width
+        // one gap wider than the canvas, so the first and last segments end exactly on the page's border
+        val w = size.width + gap
         for (i in paras.indices) {
             val start = paras[i].page
             val next = paras.getOrNull(i + 1)?.page ?: (total + 1)
-            val right = w - w * (start - 1) / total - gap / 2f
-            val left = w - w * (next - 1) / total + gap / 2f
+            val right = w - w * (start - 1) / total - gap
+            val left = w - w * (next - 1) / total
             val current = page in start until next
             val th = 2.dp.toPx()
             val top = (size.height - th) / 2f
