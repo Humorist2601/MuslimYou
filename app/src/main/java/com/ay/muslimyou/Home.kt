@@ -89,6 +89,9 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
     // Ramadan (Hijri month 9) and Fridays get tags on their cells; the switches in Settings pretend for testing
     val ramadan = FastTest.ramadan || HijrahDate.from(now.toLocalDate().plusDays(s.hijriShift.toLong())).get(ChronoField.MONTH_OF_YEAR) == 9
     val friday = FastTest.friday || now.dayOfWeek == DayOfWeek.FRIDAY
+    // After Isha the five cells count to tomorrow's prayers, so the Jumu'ah cell goes by tomorrow; the Friday card ends at Maghrib, as Friday does.
+    val jumuahCell = FastTest.friday || now.toLocalDate().plusDays(if (now.isBefore(m.day.isha)) 0L else 1L).dayOfWeek == DayOfWeek.FRIDAY
+    val fridayCard = FastTest.friday || (friday && now.isBefore(m.day.maghrib))
     // Colours follow the time of day; with "phone's light or dark" they keep the phone's mode but still change with the day.
     val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(m.day, now)
     val p = palAt(skyMin, s.forcedDark(phoneIsDark))
@@ -194,12 +197,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                             topEnd = if (i == 4) 22.dp else 6.dp, bottomEnd = if (i == 4) 22.dp else 6.dp,
                         )
                         // Friday's Jumu'ah cell takes the reminder card's colour, except while it is the current or the next prayer
-                        val jumuah = friday && pr == Prayer.Dhuhr
+                        val jumuah = jumuahCell && pr == Prayer.Dhuhr
                         val fg = if (isNext) p.heroOn() else Color(if (isNow) p.onCont else if (jumuah) p.onRem else if (past) p.mut else p.on)
                         // Ramadan and Friday rename and tint the cells they concern: Sehri (Fajr), Jumu'ah (Dhuhr), Iftar (Maghrib)
                         val special: Triple<String, Color, Int>? = when {
                             ramadan && pr == Prayer.Fajr -> Triple("Sehri", Color(0xFFC9B8FF), 0)
-                            friday && pr == Prayer.Dhuhr -> Triple("Jumu'ah", Color(p.rem), 1)
+                            jumuahCell && pr == Prayer.Dhuhr -> Triple("Jumu'ah", Color(p.rem), 1)
                             ramadan && pr == Prayer.Maghrib -> Triple("Iftar", Color(0xFFFFB48A), 2)
                             else -> null
                         }
@@ -239,7 +242,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
             val fasts = remember(now.toLocalDate(), now.hour * 60 + now.minute, s, FastTest.fast, FastTest.white) { fastReminders(now.toLocalDateTime(), s.hijriShift, m.day.maghrib.toLocalTime()) }
             val timed = remember(now.toLocalDate(), now.hour * 60 + now.minute, s, FastTest.force.toMap()) { timedCards(s, now, m.day) }
             val group = buildList<@Composable (androidx.compose.ui.graphics.Shape, Boolean) -> Unit> {
-                if (friday && Prefs.bool("settings", "cardFriday", true)) add { sh, pat -> FridayCard(p, sh, pat) }
+                if (fridayCard && Prefs.bool("settings", "cardFriday", true)) add { sh, pat -> FridayCard(p, sh, pat) }
                 if (fasts.isNotEmpty() && Prefs.bool("settings", "cardFast", true)) add { sh, pat -> key(fasts.map { it.title }) { ReminderCard(p, "Fasting reminder", fasts, sh, pat) } }
                 for (c in timed) if (Prefs.bool("settings", c.pref, true)) add { sh, pat -> key(c.pref, c.reminders[0].title) { ReminderCard(p, c.label, c.reminders, sh, pat) } }
             }

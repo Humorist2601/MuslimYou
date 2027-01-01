@@ -335,3 +335,4 @@ names tidy and do not add migrations during the baseline. The owner gives the go
 - 28 Dec 2026: released 0.1.5 (owner: "merge and clean"). reader-fixes merged into main; start new work on a new branch from main.
 - 28 Dec 2026: alignment (owner): hadith of the day translation and the empty / no-result messages centred. Long reading text on the dua, hadith, ayah and tafseer pages stays left (English) and right (Urdu). Released as 0.1.6.
 - Countdown (Morph.kt): RollingTime/RollingDigit draw it at every size. Digits are proportional (no tnum) so the line centres; the roll is hand-built because AnimatedContent's size animation lags while the text shrinks on scroll. Do not swap back to one Text. Not yet seen on a device.
+- Home.kt: the Jumu'ah cell uses jumuahCell (tomorrow's weekday after Isha); the Friday card uses fridayCard (ends at Maghrib). The countdown label still uses friday. The Developer 'Pretend it is Friday' switch forces both.

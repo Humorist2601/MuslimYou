@@ -26,6 +26,7 @@
 - The live sky, from the sky viewer: the 25th Hour landscape (60 frames) with a mosque, sun, moon with its real phase and face, twinkling stars, shooting stars, drifting clouds, mist across the landscape, midday lens flare, lit windows at night and the lake's reflections, timed to the real prayer times
 - Header collapse: as you scroll, the big countdown shrinks and slides into a compact header line (it morphs, not fades); the sky stays put
 - Countdown digits keep their natural widths, so the time sits in the centre; a digit that changes rolls to the new one (like Brief You's hero card), in the big countdown, while it shrinks and in the header
+- Friday: after Isha the prayer boxes go by tomorrow (Dhuhr again on Friday night, Jumu'ah on Thursday night), and the Friday card goes away at Maghrib
 - "Phone's light or dark" colours still change with the time of day (light and dark versions of each part of the day)
 - About in Settings: credits for the landscape (Louis Coyle), verses, hadith and the Arabic font
 
