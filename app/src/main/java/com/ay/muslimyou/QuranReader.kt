@@ -1,5 +1,11 @@
 package com.ay.muslimyou
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.pager.PagerState
+import android.content.res.Configuration
 import android.app.Activity
 import android.content.Context
 import androidx.compose.foundation.Canvas
@@ -27,7 +33,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -107,8 +112,14 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             return@Box
         }
         val prefs = remember { context.getSharedPreferences("quran", Context.MODE_PRIVATE) }
-        val pager = rememberPagerState(initialPage = (if (startPage > 0) startPage else prefs.getInt("page", 1)).minus(1).coerceIn(0, QuranData.PAGES - 1)) { QuranData.PAGES }
-        LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { prefs.edit().putInt("page", it + 1).apply(); onPage(it + 1) } }
+        // sideways, two pages are open side by side as in the book: page 1 and 2, then 3 and 4, the odd one on the right
+        val land = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+        // the page you are on, kept across a turn of the phone: sideways it stays the one you held upright until you swipe away from its pair
+        var at by remember { mutableIntStateOf((if (startPage > 0) startPage else prefs.getInt("page", 1)).coerceIn(1, QuranData.PAGES)) }
+        fun indexOf(page: Int) = if (land) (page - 1) / 2 else page - 1
+        val pager = remember(land) { PagerState(currentPage = indexOf(at)) { if (land) (QuranData.PAGES + 1) / 2 else QuranData.PAGES } }
+        fun pageAt(index: Int) = if (!land) index + 1 else if (indexOf(at) == index) at else index * 2 + 1
+        LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { at = pageAt(it); prefs.edit().putInt("page", at).apply(); onPage(at) } }
         var sheet by remember { mutableStateOf<SheetReq?>(null) }
         var tafsirAyah by remember { mutableStateOf<Int?>(null) }
         var tafsirShown by remember { mutableStateOf(false) }
@@ -121,7 +132,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
         val follow = remember { SheetFollow(scope) }
         fun openSheet(r: SheetReq) { sheet = r; follow.animateTo(1f, 320) }
         fun closeSheet(then: () -> Unit = {}) { follow.animateTo(0f, 240) { sheet = null; then() } }
-        val shown = pager.currentPage + 1
+        val shown = pageAt(pager.currentPage)
         val info = remember(shown) { QuranData.pageInfo(shown) }
         val fontDp = (if (LocalConfiguration.current.smallestScreenWidthDp > 550) 34f else 25f) * floatArrayOf(0.9f, 1f, 1.08f)[Prefs.int("quran", "mushafSize", 1).coerceIn(0, 2)]
 
@@ -139,6 +150,18 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             onDispose { view.keepScreenOn = false }
         }
 
+        val hideBars = land && !tafsirShown
+        DisposableEffect(hideBars) {
+            var ctx: Context? = view.context
+            while (ctx is android.content.ContextWrapper && ctx !is Activity) ctx = ctx.baseContext
+            val bars = (ctx as? Activity)?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, view) }
+            if (hideBars && bars != null) {
+                bars.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                bars.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            }
+            onDispose { if (hideBars) bars?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
+        }
+
         // no bar on top: the strip above the page already names the surah, the page and the para. Back closes; the pill below, or any ayah, opens the sheet.
         // swiping up anywhere on the page opens the sheet, as the pill below does (the page has no vertical scroll of its own)
         val swipeUpPx = with(LocalDensity.current) { 56.dp.toPx() }
@@ -146,7 +169,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             base = p, readerOpen = tafsirShown, onBarHidden = {}, onClosed = { tafsirShown = false },
             home = {
         Column(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+            Modifier.fillMaxSize().then(if (land) Modifier.displayCutoutPadding() else Modifier.statusBarsPadding().navigationBarsPadding())
                 .graphicsLayer {
                     // the page blurs as the sheet comes up (Android 12 and up; the dim alone before)
                     if (android.os.Build.VERSION.SDK_INT >= 31 && follow.progress > 0.02f) {
@@ -166,25 +189,40 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
                 ),
         ) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
+                @Composable fun page(n: Int, font: Float, modifier: Modifier) = MushafPage(
+                    page = n, p = p, fontDp = font, highlight = sheet?.ayah ?: -1, opts = opts,
+                    bookmarked = n in bookmarks, onToggleBookmark = { toggleBookmark(n) },
+                    onTapAyah = { a -> openSheet(SheetReq(0, a)) },
+                    modifier = modifier,
+                )
                 HorizontalPager(state = pager, reverseLayout = true, modifier = Modifier.fillMaxSize()) { i ->
-                    MushafPage(
-                        page = i + 1, p = p, fontDp = fontDp, highlight = sheet?.ayah ?: -1, opts = opts,
-                        bookmarked = (i + 1) in bookmarks, onToggleBookmark = { toggleBookmark(i + 1) },
-                        onTapAyah = { a -> openSheet(SheetReq(0, a)) },
-                        modifier = Modifier.fillMaxSize(),
-                    )
+                    if (!land) page(i + 1, fontDp, Modifier.fillMaxSize())
+                    else BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        // a whole page has to fit the short side, so the letters follow the height of a row, and the page is only as wide as
+                        // suits them (a page stretched across half the screen has holes between its words)
+                        val rowH = (maxHeight.value - 46f) / 16f
+                        val size = floatArrayOf(0.94f, 1f, 1.05f)[Prefs.int("quran", "mushafSize", 1).coerceIn(0, 2)]
+                        val font = min(fontDp, rowH * 0.69f * size)
+                        val wide = min(font * 20.6f, (maxWidth.value - 29f) / 2f).dp
+                        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
+                            val left = i * 2 + 2
+                            if (left <= QuranData.PAGES) page(left, font, Modifier.width(wide).fillMaxHeight()) else Spacer(Modifier.width(wide))
+                            Box(Modifier.padding(horizontal = 14.dp).width(1.dp).fillMaxHeight().background(on.copy(alpha = 0.2f)))
+                            page(i * 2 + 1, font, Modifier.width(wide).fillMaxHeight())
+                        }
+                    }
                 }
             }
             // a very slight progress line: one segment per para (as long as the para), filling from the right as the pages go, the para you are in brighter (the same thickness).
             // It is also the way into the sheet (tap it, or swipe up anywhere), so there is no separate pill
-            ProgressStrip(shown, Color(p.pri), on, onClick = { openSheet(SheetReq(1, null)) })
+            if (!land) ProgressStrip(shown, Color(p.pri), on, onClick = { openSheet(SheetReq(1, null)) })
         }
         sheet?.let { req ->
             QuranSheet(
-                p = p, follow = follow, startTab = req.tab, ayah = req.ayah, page = shown, bookmarks = bookmarks,
+                p = p, follow = follow, startTab = req.tab, ayah = req.ayah, page = req.ayah?.let { QuranData.pageOfAyah(it) } ?: shown, bookmarks = bookmarks,
                 opts = opts, onOpts = { setOpts(it) }, onClearRecent = { prefs.edit().remove("recent").apply() },
                 onToggleBookmark = { toggleBookmark(it) },
-                onGo = { page -> closeSheet(); scope.launch { pager.scrollToPage(page - 1) } },
+                onGo = { page -> closeSheet(); at = page; scope.launch { pager.scrollToPage(indexOf(page)); prefs.edit().putInt("page", page).apply(); onPage(page) } },
                 onClose = { sheet = null },
                 onTafsir = { a -> closeSheet { tafsirAyah = a; tafsirShown = true } },
             )

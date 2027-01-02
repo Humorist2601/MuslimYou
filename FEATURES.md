@@ -32,6 +32,7 @@ The app works offline and has no internet permission. Four pages you swipe betwe
 
 ## Quran
 - 16-line IndoPak mushaf (548 pages) with surah banners, ruku and quarter marks, and page colours (App, Light, Dark, Sepia, Sepia dark, AMOLED)
+- Page by page in landscape: two pages side by side, as in an open Quran. Turning the phone keeps your place.
 - Verse by verse with Urdu, English (Saheeh International) or both
 - Ibn Kathir tafseer in Urdu and English
 - Search, go to a surah, page or ayah, the 30 paras, bookmarks, recent pages and Continue reading

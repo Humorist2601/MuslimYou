@@ -43,6 +43,9 @@ Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset u
 - Tasbih: counted beads in the accent, waiting ones in the container colour, a slim divider after each 33, and the string fades at both edges.
 - Qibla: a scalloped dial that becomes a smooth disc in the accent with a tick when you face the Qibla. A dot marks where the phone points, and a line runs from it to the Kaaba.
 
+## Page by page, sideways
+Two whole pages side by side, odd page on the right, no scrolling. The letters follow the row height and each page is only as wide as suits them. The system bars and the progress line are hidden (swipe up still opens the sheet). A turn of the phone keeps your page.
+
 ## Readers (Dua, Hadith, Verse by verse, Names)
 - The title sits on the page (20 sp, weight 700), then one 28 dp card for each thing you read (22 dp across, 20 dp down, 10 dp between cards, 16 dp from the screen edge): the Arabic, a thin 10% line, then the translation(s), all in the same card; a dua with several parts has one card per part. Save, Copy and Share sit at the foot of the card. Tafseer is its own card after it.
 - The header holds the list's name (20, 600), "n of N" (12) and a 3 dp progress line. It does not change height while you swipe.
