@@ -157,11 +157,8 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
         ) {
             Crossfade(aligned, animationSpec = tween(300), label = "middle") { facing ->
                 Box(Modifier.height(80.dp).widthIn(min = 120.dp), contentAlignment = Alignment.Center) {
-                    if (facing) Canvas(Modifier.size(60.dp)) {
-                        val w = size.width
-                        val tick = Path().apply { moveTo(w * 0.14f, w * 0.53f); lineTo(w * 0.39f, w * 0.77f); lineTo(w * 0.86f, w * 0.27f) }
-                        drawPath(tick, ink, style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                    } else {
+                    if (facing) Canvas(Modifier.size(80.dp)) { drawMIcon(MIcon.CHECK, ink) }
+                    else {
                         val left = if (hr == null) bearing.toFloat() else abs(off).toFloat()
                         GlideNumber(left, if (left.roundToInt() >= 100) 48 else 64, ink) // three digits would reach the letters
                     }

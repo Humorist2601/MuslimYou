@@ -25,6 +25,7 @@ The app works offline and has no internet permission. Four pages you swipe betwe
 
 ## Prayer alerts
 - Each prayer (and sunrise) can have the azaan, the azaan even on silent, a vibration, or a silent notification
+- In vibrate mode: three long pulses at prayer time, and your phone's short two-pulse buzz before it
 - An early reminder with a live countdown and Snooze
 - Vibrate mode at prayer time, with separate timing for Jumu'ah
 - A page to check alerts work: next notification, test, and the battery setting

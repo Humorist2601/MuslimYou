@@ -22,7 +22,6 @@ import android.os.IBinder
 import androidx.core.app.ServiceCompat
 import android.net.Uri
 import android.os.Build
-import android.os.VibrationEffect
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -109,12 +108,12 @@ object PrayerAlerts {
 
     /** One channel for each way of alerting (a channel's sound and vibration cannot be changed once it exists). */
     private fun channel(c: Context, mode: Int, name: String): String {
-        val id = when (mode) { 0 -> "prayer_azaan"; 1 -> "prayer_vibrate3"; EARLY -> "prayer_early2"; else -> "prayer_silent" }
+        val id = when (mode) { 0 -> "prayer_azaan"; 1 -> "prayer_vibrate4"; EARLY -> "prayer_early3"; else -> "prayer_silent" }
         val nm = c.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(id) == null) {
-            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate3" -> "Prayer reminders, vibrate"; "prayer_early2" -> "Prayer reminders, early"; else -> "Prayer reminders, silent" }
+            val label = when (id) { "prayer_azaan" -> "Prayer reminders, azaan"; "prayer_vibrate4" -> "Prayer reminders, vibrate"; "prayer_early3" -> "Prayer reminders, early"; else -> "Prayer reminders, silent" }
             val ch = NotificationChannel(id, label, NotificationManager.IMPORTANCE_DEFAULT)
-            ch.description = if (mode == EARLY) "One vibration before the time of prayer" else "A notification at the time of prayer"
+            ch.description = if (mode == EARLY) "A short buzz before the time of prayer" else "A notification at the time of prayer"
             when (mode) {
                 0 -> {
                     val raw = rawId(c, "azaan")
@@ -123,40 +122,37 @@ object PrayerAlerts {
                 }
                 1 -> {
                     ch.setSound(null, null); ch.enableVibration(true)
-                    // Three waves, each higher, then a tap. Strengths need Android 15 on a channel; before that, on and off only.
-                    if (Build.VERSION.SDK_INT >= 35) ch.vibrationEffect = tideAndLand()
-                    else ch.vibrationPattern = longArrayOf(0, 220, 200, 250, 200, 420, 100, 60)
+                    // the phone's own long notification pulse, three times instead of its two, so a prayer is known without looking
+                    ch.vibrationPattern = threeLong()
                 }
-                // no pattern set: the phone's own notification vibration
-                EARLY -> { ch.setSound(null, null); ch.enableVibration(true) }
+                // the short one the phone gives a notification with sound when it is on vibrate, as Brief You's articles get
+                EARLY -> { ch.setSound(null, null); ch.enableVibration(true); ch.vibrationPattern = shortBuzz() }
                 else -> { ch.setSound(null, null); ch.enableVibration(false) }
             }
             nm.createNotificationChannel(ch)
             // the channels with the earlier patterns: a pattern cannot be changed, so they were replaced
-            if (mode == 1) { nm.deleteNotificationChannel("prayer_vibrate"); nm.deleteNotificationChannel("prayer_vibrate2") }
-            if (mode == EARLY) nm.deleteNotificationChannel("prayer_early")
+            if (mode == 1) { nm.deleteNotificationChannel("prayer_vibrate"); nm.deleteNotificationChannel("prayer_vibrate2"); nm.deleteNotificationChannel("prayer_vibrate3") }
+            if (mode == EARLY) { nm.deleteNotificationChannel("prayer_early"); nm.deleteNotificationChannel("prayer_early2") }
         }
         return id
     }
 
-    /** The prayer-time vibration, drawn as 20 ms steps of strength: each point is a strength (0 to 1) and the ms taken to reach it. */
-    private fun tideAndLand(): VibrationEffect {
-        val times = ArrayList<Long>()
-        val levels = ArrayList<Int>()
-        var from = 0f
-        for ((to, ms) in listOf(0.4f to 220, 0.05f to 200, 0.7f to 250, 0.05f to 200, 1f to 420, 0f to 40, 0f to 60, 1f to 20, 1f to 20, 0f to 20)) {
-            val steps = (ms / 20).coerceAtLeast(1)
-            for (i in 1..steps) {
-                val x = i / steps.toFloat()
-                times += (ms / steps).toLong()
-                levels += ((from + (to - from) * x * x * (3 - 2 * x)) * 255).toInt().coerceIn(0, 255)
-            }
-            from = to
-        }
-        return VibrationEffect.createWaveform(times.toLongArray(), levels.toIntArray(), -1)
+    /** Android's fallback notification vibration (two short pulses). */
+    private fun shortBuzz() = systemPattern("config_notificationFallbackVibePattern", longArrayOf(0, 100, 150, 100))
+
+    /** Android's default notification vibration with its last pause and pulse once more. */
+    private fun threeLong() = systemPattern("config_defaultNotificationVibePattern", longArrayOf(0, 350, 250, 350)).let { it + it.takeLast(2).toLongArray() }
+
+    /** A vibration pattern read from the phone itself; plain Android's values if it will not say. */
+    @SuppressLint("DiscouragedApi")
+    private fun systemPattern(resource: String, plain: LongArray): LongArray {
+        val res = android.content.res.Resources.getSystem()
+        val id = res.getIdentifier(resource, "array", "android")
+        val read = if (id == 0) null else runCatching { res.getIntArray(id).map { it.toLong() }.toLongArray() }.getOrNull()
+        return if (read != null && read.size >= 4) read else plain
     }
 
-    /** The channel kind for a reminder ahead of the time: the phone's normal vibration. */
+    /** The channel kind for a reminder ahead of the time: one short buzz. */
     private const val EARLY = 3
     private const val NOTIF_BASE = 100
     internal fun notifId(name: String) = ALERT_TIMES.indexOf(name) + NOTIF_BASE
