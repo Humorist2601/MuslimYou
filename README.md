@@ -21,7 +21,7 @@
 
 Muslim You is an Islamic app for Android that works **offline**: prayer times are calculated on your phone, and the Quran, Hadith and Duas are stored in the app. It has no internet permission. It is designed with Material 3 Expressive, and its colours follow the sky through the day.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots-dark.png"><img alt="Muslim You screenshots: Namaz, Quran, Hadith and Dua" src=".github/assets/screenshots.png" width="100%"></picture></p>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/screenshots-dark.png"><img alt="Muslim You screenshots: Namaz, Quran, Hadith, Dua, Tasbih and Qibla" src=".github/assets/screenshots.png" width="100%"></picture></p>
 
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/h-install-dark.svg"><img alt="Install" src=".github/assets/readme/h-install-light.svg" width="100%"></picture></p>
