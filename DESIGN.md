@@ -6,7 +6,7 @@ Approved mock-up: "Muslim You Home" (design canvas). Ask before changing anythin
 Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Flex.
 
 ## Home, top to bottom
-1. **Sky** (full width): Qibla and settings buttons, city and Hijri date (tap the date for the calendar),
+1. **Sky** (full width): settings (a gear) alone on the left, tasbih and Qibla joined into one pill on the right as in Brief You, city and Hijri date (tap the date for the calendar),
    the countdown to the next prayer or sunrise, a chip only during makruh time, and the living sky with
    the sun or moon and one mosque.
 2. **Prayer card**: a sunrise chip just above it, five connected tiles ("Now", "Next", past ones muted)
@@ -36,6 +36,12 @@ Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset u
 - Round buttons are 44 dp. Side margins are 16 dp on every screen (the Brief You rule); text that lines up with a card's text sits 4 to 8 dp in from that.
 - Press: `pressClick` squeezes to 0.9 on round buttons and 0.96-0.98 on rows.
 - Settings rows: icon on a cookie shape (accent, neutral or reminder tint), 16 sp title, 14 sp live line.
+
+## Object sheets: tasbih and Qibla (approved 2 January 2027)
+- On the plain page colour, with one object, one big number and joined chips at the foot. No hero card, no live sky (Home already has it), nothing shiny or metallic.
+- The title is 20 sp at the left, with a pill or the city at the right. Chips are 64 dp high and fill completely with the accent from the left.
+- Tasbih: counted beads in the accent, waiting ones in the container colour, a slim divider after each 33, and the string fades at both edges.
+- Qibla: a scalloped dial that becomes a smooth disc in the accent with a tick when you face the Qibla. A dot marks where the phone points, and a line runs from it to the Kaaba.
 
 ## Readers (Dua, Hadith, Verse by verse, Names)
 - The title sits on the page (20 sp, weight 700), then one 28 dp card for each thing you read (22 dp across, 20 dp down, 10 dp between cards, 16 dp from the screen edge): the Arabic, a thin 10% line, then the translation(s), all in the same card; a dua with several parts has one card per part. Save, Copy and Share sit at the foot of the card. Tafseer is its own card after it.

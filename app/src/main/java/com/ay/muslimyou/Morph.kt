@@ -126,6 +126,19 @@ private fun RollingTime(minutesLeft: Long, digitSize: Float, unitSize: Float, co
     }
 }
 
+/** A whole number, rolling digit by digit like the countdown (the tasbih's count). */
+@Composable
+internal fun RollingCount(value: Int, size: Float, color: Color) {
+    val last = remember { mutableLongStateOf(value.toLong()) }
+    val up = value > last.longValue
+    SideEffect { last.longValue = value.toLong() }
+    val style = TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight(800), fontFamily = SansWide)
+    Row {
+        val text = value.toString().padStart(4, ' ')
+        text.forEachIndexed { i, ch -> key(text.length - i) { RollingDigit(ch, up, style, Modifier.alignByBaseline()) } }
+    }
+}
+
 /**
  * One place of the countdown. A new digit slides in from above as the old one leaves downwards (the other way when the count goes up), and
  * the place's width glides to the new digit's. Hand-built rather than AnimatedContent, whose size animation would lag behind while the

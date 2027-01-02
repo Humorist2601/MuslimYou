@@ -11,19 +11,15 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.compose.foundation.Canvas
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +30,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +43,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -121,11 +115,9 @@ private fun rememberHeading(lat: Double, lng: Double, enabled: Boolean = true): 
     return heading to reliable
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The Qibla: a compass whose whole dial fills with the accent, and shows a tick, when you face it. */
 @Composable
 fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
-    val on = Color(p.on); val mut = Color(p.mut)
-    val light = Color(p.bg).luminance() > 0.5f
     val bearing = remember(s.lat, s.lng) { Qibla.bearing(s.lat, s.lng) }
     val km = remember(s.lat, s.lng) { Qibla.distanceKm(s.lat, s.lng) }
     val hr = rememberHeading(s.lat, s.lng)
@@ -149,132 +141,125 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
     }
 
     val go by animateFloatAsState(if (aligned) 1f else 0f, tween(500), label = "go")
-    val warm by animateFloatAsState(if (near) 1f else 0f, tween(400), label = "warm")
-    val green = if (light) Color(0xFF1B7A48) else Color(0xFF7FE0A8)
-    val gold = if (light) Color(0xFFB07A00) else Color(0xFFF1D9A8)
-    val accent = lerp(lerp(Color(p.pri), gold, warm), green, go)
-    val flood = if (light) Color(0xFFD3F2E0) else Color(0xFF0B2A22)
-    val sheetBg = lerp(Color(p.bg), flood, go)
-    val wobble by animateFloatAsState(if (aligned) 0f else if (near) 0.012f else 0.034f, tween(600), label = "wobble")
+    val wobble by animateFloatAsState(if (aligned) 0f else if (near) 0.01f else 0.026f, tween(600), label = "wobble")
 
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        shape = SheetShape,
-        sheetState = rememberFullSheetState(),
-        containerColor = sheetBg, contentColor = on,
-    ) {
+    ObjectSheet(p, onClose) {
+        Dial(heading, bearing.toFloat(), off.toFloat(), p, go, wobble, hr != null, Modifier.matchParentSize())
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 22.dp, top = 26.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt("Qibla", 20, 600, Color(p.on), Modifier.weight(1f))
+            Txt(s.placeName, 14, 600, Color(p.mut))
+        }
+        // in the middle of the dial
+        val ink = lerp(Color(p.on), Color(p.onPri), go)
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier.align(Alignment.TopCenter).padding(top = (DIAL_Y - 62f).dp).height(124.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Txt("Qibla", 20, 600, on, Modifier.weight(1f))
-                Txt(s.placeName, 14, 600, mut)
-            }
-            Box(Modifier.widthIn(max = 390.dp).fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
-                Dial(heading, bearing.toFloat(), accent, go, wobble, p, Modifier.fillMaxSize())
-                MosqueIcon(accent, 28.dp)
-            }
-            // one fixed-height block so the sheet never changes size as the state changes
-            Column(Modifier.fillMaxWidth().height(124.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                when {
-                    hr == null -> {
-                        Txt("${bearing.roundToInt()}° ${Qibla.name(bearing)}", 44, 800, on)
-                        Txt("This phone has no compass sensor. Use this bearing with a compass.", 14, 500, mut, align = TextAlign.Center)
-                    }
-                    aligned -> {
-                        Txt("Facing the Qibla", 44, 800, accent, align = TextAlign.Center)
-                        Txt("Stay as you are to pray", 16, 600, accent)
-                    }
-                    else -> {
-                        GlideNumber(abs(off).toFloat(), 64, on)
-                        Txt(if (near) "a little more" else if (off < 0) "turn left" else "turn right", 16, 600, accent)
+            Crossfade(aligned, animationSpec = tween(300), label = "middle") { facing ->
+                Box(Modifier.height(80.dp).widthIn(min = 120.dp), contentAlignment = Alignment.Center) {
+                    if (facing) Canvas(Modifier.size(60.dp)) {
+                        val w = size.width
+                        val tick = Path().apply { moveTo(w * 0.14f, w * 0.53f); lineTo(w * 0.39f, w * 0.77f); lineTo(w * 0.86f, w * 0.27f) }
+                        drawPath(tick, ink, style = Stroke(8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    } else {
+                        val left = if (hr == null) bearing.toFloat() else abs(off).toFloat()
+                        GlideNumber(left, if (left.roundToInt() >= 100) 48 else 64, ink) // three digits would reach the letters
                     }
                 }
             }
-            Txt("Qibla ${bearing.roundToInt()}° ${Qibla.name(bearing)}  ·  ${"%,d".format(km.roundToInt())} km to Makkah", 14, 500, mut)
-            Box(Modifier.height(10.dp))
             Txt(
-                if (hr != null && !hr.second) "The compass needs calibrating. Wave the phone in a figure of 8, away from metal and magnets."
-                else "Hold the phone flat",
-                12, 400, mut.copy(alpha = 0.8f), align = TextAlign.Center,
+                when {
+                    hr == null -> "from north"
+                    aligned -> "Facing the Qibla"
+                    near -> "a little more"
+                    off < 0 -> "turn left"
+                    else -> "turn right"
+                },
+                16, 600, ink,
             )
-            Box(Modifier.height(28.dp))
         }
+        // only when there is something to say
+        if (hr == null || !hr.second) Txt(
+            if (hr == null) "This phone has no compass sensor. Use this bearing with a compass." else "The compass needs calibrating. Wave the phone in a figure of 8, away from metal.",
+            12, 600, Color(p.mut), Modifier.align(Alignment.TopCenter).padding(top = 392.dp, start = 48.dp, end = 48.dp), align = TextAlign.Center,
+        )
+        val fill = if (aligned) 1f else 0f
+        FillChips(
+            listOf(FillChip("${bearing.roundToInt()}° ${Qibla.name(bearing)}", "Qibla", fill), FillChip("${"%,d".format(km.roundToInt())} km", "to Makkah", fill)),
+            p, Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
+/** The dial's middle, in dp from the top of the sheet, and its radius. */
+private const val DIAL_Y = 246f
+private const val DIAL_R = 134f
+
 /**
- * The dial turns against the phone so north stays north. Its edge is a scalloped "cookie" that wobbles while you turn,
- * calms as you get close, and becomes a smooth circle with a green ring when you face the Qibla.
+ * The dial turns against the phone, so north stays north. It is a scalloped "cookie" in the card colour that calms as you get close and becomes a
+ * smooth disc in the accent when you face the Qibla ([go] 0 to 1). The dot at the top is where the phone points, the Kaaba rides on the edge, and
+ * the line between them is the way still to turn. What is written on the dial makes room for the Kaaba as it passes.
  */
 @Composable
-private fun Dial(heading: Float, bearing: Float, accent: Color, go: Float, wobble: Float, p: Pal, modifier: Modifier) {
+private fun Dial(heading: Float, bearing: Float, off: Float, p: Pal, go: Float, wobble: Float, turning: Boolean, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     Canvas(modifier) {
-        val u = size.minDimension / 390f
-        val c = center
-        val rr = 138f * u
-        fun pt(a: Double, r: Float) = Offset(c.x + r * sin(a).toFloat(), c.y - r * cos(a).toFloat())
-        fun poly(n: Int, r: Float, startDeg: Float) = Path().apply {
-            for (i in 0 until n) {
-                val q = pt(Math.toRadians(startDeg + 360.0 * i / n), r)
+        val u = density
+        val c = Offset(size.width / 2f, DIAL_Y * u)
+        val rr = DIAL_R * u
+        val accent = Color(p.pri); val bg = Color(p.bg)
+        val ink = lerp(Color(p.on), Color(p.onPri), go)
+        fun pt(deg: Float, r: Float): Offset {
+            val a = Math.toRadians(deg.toDouble())
+            return Offset(c.x + r * sin(a).toFloat(), c.y - r * cos(a).toFloat())
+        }
+        val cookie = Path().apply {
+            for (i in 0 until 180) {
+                val q = pt(i * 2f - heading, rr * (1f + wobble * cos(Math.toRadians(24.0 * i)).toFloat()))
                 if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y)
             }
             close()
         }
-        if (go > 0f) {
-            drawCircle(accent.copy(alpha = 0.16f * go), rr + 6 * u, c, style = Stroke(14 * u))
-            drawCircle(accent.copy(alpha = go), rr + 6 * u, c, style = Stroke(3 * u))
+        drawPath(cookie, lerp(lerp(Color(p.card), Color(p.cont), 0.35f), accent, go)) // a little above the card colour, so the shape shows on a dark page
+        // degrees on the dial between a direction and the Kaaba
+        fun fromKaaba(deg: Float): Float = abs(((deg - bearing + 540f) % 360f + 360f) % 360f - 180f)
+        for (i in 0 until 72) {
+            if (i % 18 == 0) continue // the letters stand there
+            val clear = ((fromKaaba(i * 5f) - 10f) / 4f).coerceIn(0f, 1f)
+            if (clear <= 0f) continue
+            val big = i % 6 == 0
+            val a = i * 5f - heading
+            drawLine(
+                ink.copy(alpha = (if (big) 0.7f else 0.28f) * clear), pt(a, rr - 17 * u), pt(a, rr - (if (big) 28 else 23) * u),
+                (if (big) 2.4f else 1.6f) * u, StrokeCap.Round,
+            )
         }
-        rotate(-heading, c) {
-            for (i in 0 until 36) {
-                val major = i % 9 == 0
-                rotate(i * 10f, c) {
-                    drawLine(
-                        Color(p.on).copy(alpha = if (major) 0.5f else 0.2f),
-                        Offset(c.x, c.y - rr - 20 * u), Offset(c.x, c.y - rr - (if (i % 3 == 0) 30 else 25) * u),
-                        (if (major) 2f else 1.2f) * u, StrokeCap.Round,
-                    )
-                }
-            }
-            val cookie = Path().apply {
-                val steps = 180
-                for (i in 0 until steps) {
-                    val a = 2 * Math.PI * i / steps
-                    val q = pt(a, rr * (1f + wobble * cos(12 * a).toFloat()))
-                    if (i == 0) moveTo(q.x, q.y) else lineTo(q.x, q.y)
-                }
-                close()
-            }
-            drawPath(cookie, Color(p.card))
-            drawPath(cookie, accent.copy(alpha = 0.35f), style = Stroke(1.5f * u, join = StrokeJoin.Round))
-            val st = Stroke(1.3f * u, join = StrokeJoin.Round)
-            val sc = accent.copy(alpha = 0.28f + 0.22f * go)
-            drawPath(poly(4, rr * 0.8f, 0f), sc, style = st)
-            drawPath(poly(4, rr * 0.8f, 45f), sc, style = st)
-            drawPath(poly(8, rr * 0.4f, 22.5f), sc, style = st)
-            drawCircle(sc, rr * 0.4f, c, style = st)
-            drawCircle(sc.copy(alpha = sc.alpha * 0.5f), rr * 0.8f, c, style = st)
-            val n = measurer.measure("N", TextStyle(color = Color(p.on), fontSize = 16.sp, fontWeight = FontWeight.W800))
-            drawText(n, topLeft = Offset(c.x - n.size.width / 2f, c.y - (rr - 22 * u) - n.size.height / 2f))
-            // Kaaba marker on the rim at the Qibla bearing
-            rotate(bearing, c) {
-                val k = Offset(c.x, c.y - (rr - 4 * u))
-                drawCircle(accent.copy(alpha = 0.18f), 25 * u, k)
-                drawRoundRect(accent, Offset(k.x - 15 * u, k.y - 15 * u), Size(30 * u, 30 * u), CornerRadius(7 * u))
-                drawRoundRect(Color(p.bg), Offset(k.x - 9 * u, k.y - 9 * u), Size(18 * u, 18 * u), CornerRadius(2.5f * u))
-                drawRect(accent, Offset(k.x - 9 * u, k.y - 4.5f * u), Size(18 * u, 2.6f * u))
-            }
+        listOf("N", "E", "S", "W").forEachIndexed { i, l ->
+            val north = i == 0
+            val t = measurer.measure(l, TextStyle(color = ink.copy(alpha = if (north) 1f else 0.65f), fontSize = 16.sp, fontWeight = FontWeight(if (north) 800 else 600), fontFamily = Sans))
+            val inward = 25f + 13f * ((24f - fromKaaba(i * 90f)) / 8f).coerceIn(0f, 1f)
+            val q = pt(i * 90f - heading, rr - inward * u)
+            drawText(t, topLeft = Offset(q.x - t.size.width / 2f, q.y - t.size.height / 2f))
         }
-        // fixed pointer: where the top of the phone points
-        val t = Path().apply {
-            moveTo(c.x, c.y - rr - 36 * u); lineTo(c.x + 9 * u, c.y - rr - 21 * u); lineTo(c.x - 9 * u, c.y - rr - 21 * u); close()
+        val edge = rr + u
+        if (turning && go < 1f) {
+            drawArc(
+                accent.copy(alpha = 1f - go), startAngle = -90f, sweepAngle = off, useCenter = false,
+                topLeft = Offset(c.x - edge, c.y - edge), size = Size(edge * 2, edge * 2), style = Stroke(7 * u, cap = StrokeCap.Round),
+            )
+            // where the top of the phone points
+            val top = pt(0f, edge)
+            drawCircle(bg.copy(alpha = 1f - go), 13.5f * u, top)
+            drawCircle(Color(p.on).copy(alpha = 1f - go), 8.5f * u, top)
         }
-        drawPath(t, Color(p.on))
-        // centre disc, the mosque icon is drawn over it
-        drawCircle(Color(p.bg), 46 * u, c)
-        drawCircle(accent.copy(alpha = 0.5f), 46 * u, c, style = Stroke(1.5f * u))
+        // the Kaaba, upright on its bead, cut out of the dial's edge
+        val k = pt(bearing - heading, edge)
+        drawCircle(bg, 28 * u, k)
+        drawCircle(beadBrush(p, k, 23 * u), 23 * u, k)
+        val gold = Color(0xFFE6B94F)
+        drawRoundRect(Color(0xFF15141B), Offset(k.x - 10 * u, k.y - 10 * u), Size(20 * u, 20 * u), CornerRadius(3.5f * u))
+        drawRect(gold, Offset(k.x - 10 * u, k.y - 5 * u), Size(20 * u, 3.4f * u))
+        drawRect(gold, Offset(k.x + 2.5f * u, k.y + 2.5f * u), Size(4.5f * u, 7.5f * u))
     }
 }
 
@@ -289,6 +274,6 @@ private fun GlideNumber(degrees: Float, size: Int, color: Color) {
     androidx.compose.material3.Text(
         "${shown.roundToInt()}°",
         Modifier.graphicsLayer { scaleX = swell; scaleY = swell },
-        style = TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight(800), fontFamily = Sans, fontFeatureSettings = "tnum"),
+        style = TextStyle(color = color, fontSize = size.sp, fontWeight = FontWeight(800), fontFamily = SansWide, fontFeatureSettings = "tnum", letterSpacing = (-2).sp),
     )
 }

@@ -75,6 +75,7 @@ fun ModalBottomSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     contentColor: Color = androidx.compose.material3.contentColorFor(containerColor),
     contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.modalWindowInsets },
+    dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val open = sheetState.targetValue != SheetValue.Hidden
@@ -89,6 +90,7 @@ fun ModalBottomSheet(
         containerColor = containerColor,
         contentColor = contentColor,
         contentWindowInsets = contentWindowInsets,
+        dragHandle = dragHandle,
         content = content,
     )
 }

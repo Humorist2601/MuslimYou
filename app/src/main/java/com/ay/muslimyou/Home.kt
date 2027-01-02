@@ -75,7 +75,7 @@ fun hijriDate(date: LocalDate, shift: Int): String {
 }
 
 @Composable
-fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, onOpenQuran: () -> Unit = {}, onOpenSettings: () -> Unit) {
+fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, onOpenTasbih: () -> Unit = {}, onOpenSettings: () -> Unit) {
     var now by remember { mutableStateOf(ZonedDateTime.now()) }
     val pageActive = LocalPageActive.current
     LaunchedEffect(pageActive) {
@@ -154,7 +154,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                     .graphicsLayer { alpha = (1f - scroll.value / collapsePx).coerceIn(0f, 1f) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(44.dp)) // the settings button is drawn on top, further down
+                Box(Modifier.size(102.dp, 44.dp)) // the buttons are drawn on top, further down; both sides are as wide as the joined pair, so the city stays centred
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Txt(s.placeName, 16, 700, white, shadow = true)
                     // the date opens the calendar (the tap is caught by the button drawn on top, further down); it is hidden while the calendar, which grows out of it, is open
@@ -163,7 +163,7 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
                             .padding(horizontal = 10.dp, vertical = 2.dp).graphicsLayer { alpha = if (calT > 0.02f) 0f else 1f },
                     ) { Txt(hijriDate(now.toLocalDate(), s.hijriShift), 12, 400, white, shadow = true) }
                 }
-                Box(Modifier.size(44.dp)) // keeps the city centred; the calendar button comes later
+                Box(Modifier.size(102.dp, 44.dp))
             }
     }
 
@@ -288,18 +288,18 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenQibla: () -> Unit = {}, 
         Modifier.onSizeChanged { countdownBottom = it.height.toFloat() },
         lift = (scroll.value - startPx).coerceAtLeast(0f),
     )
+    // as in Brief You: Settings alone on the left, the tasbih and the Qibla joined into one pill on the right
+    val buttonBack = lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff)
+    val buttonFore = lerp(white, Color(p.on), ff)
     Box(
-        Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp).size(44.dp)
-            .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
+        Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp).clip(CircleShape).background(buttonBack)
             .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
         contentAlignment = Alignment.Center,
-    ) { val c = lerp(white, Color(p.on), ff); Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.TUNE, c) } }
-    Box(
-        Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp)
-            .clip(CircleShape).background(lerp(Color.Black.copy(alpha = 0.28f), Color(p.card), ff))
-            .semantics { contentDescription = "Qibla" }.clickable(onClick = onOpenQibla),
-        contentAlignment = Alignment.Center,
-    ) { val c = lerp(white, Color(p.on), ff); Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.EXPLORE, c) } }
+    ) { Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.SETTINGS, buttonFore) } }
+    JoinedButtons(
+        listOf(JoinedButton("Tasbih", { drawTasbihIcon(it) }, onOpenTasbih), JoinedButton("Qibla", { drawMIcon(MIcon.EXPLORE, it) }, onOpenQibla)),
+        buttonBack, buttonFore, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp),
+    )
     // the date's own tap: the scrolling column covers the header, so, like the two buttons above, it is drawn on top of it
     dateRect?.let { r ->
         if (scroll.value < 60 && !calOpen) Box(
