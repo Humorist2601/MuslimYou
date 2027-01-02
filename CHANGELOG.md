@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1 (2 January 2027)
+
+### Tasbih and Qibla
+- A tasbih counter: tap or pull the beads, with after-prayer, Astaghfirullah, Durood, La ilaha illallah and free count
+- A new Qibla dial that fills when you face the Kaaba
+- Tasbih and Qibla sit joined at the top of Home; Settings is on the left
+
+### Prayer alerts
+- Vibrate mode uses your phone's own vibration: three long pulses at prayer time, a short buzz before it
+
+### Fixes
+- A scrolling screenshot captures the page on top, such as Settings
+- The al-Kahf tile goes away at Friday's Maghrib
+
 ## 0.2.0 (1 January 2027)
 
 ### Daily verse and hadith
