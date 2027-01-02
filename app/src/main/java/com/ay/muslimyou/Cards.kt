@@ -66,15 +66,9 @@ private fun share(context: Context, text: String) {
 @Composable
 private fun ShareButton(color: Color, text: String, onHold: () -> Unit) {
     val context = LocalContext.current
-    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     Box(
-        Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = "Share. Hold for a picture." }
-            .pointerInput(text) {
-                detectTapGestures(
-                    onTap = { share(context, text) },
-                    onLongPress = { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress); onHold() },
-                )
-            },
+        // the hold's own buzz comes with the long press
+        Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Share. Hold for a picture." }.pressClick(0.9f, onLongClick = onHold) { share(context, text) },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.SHARE, color) }
@@ -85,7 +79,7 @@ private fun ShareButton(color: Color, text: String, onHold: () -> Unit) {
 @Composable
 private fun LessonButton(color: Color, label: String, onOpen: () -> Unit) {
     Box(
-        Modifier.size(40.dp).clip(CircleShape).semantics { contentDescription = label }.clickable(onClick = onOpen),
+        Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = label }.pressClick(0.9f, onClick = onOpen),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.LIGHTBULB, color) }

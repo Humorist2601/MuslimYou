@@ -69,7 +69,7 @@ private fun ReminderPage(r: Reminder, accent: Color, live: Boolean, modifier: Mo
         if (go != null) {
             Box(
                 Modifier.padding(start = 10.dp, top = 2.dp).clip(RoundedCornerShape(50)).background(accent.copy(alpha = 0.22f))
-                    .then(if (live) Modifier.clickable { go() } else Modifier).padding(horizontal = 14.dp, vertical = 8.dp),
+                    .then(if (live) Modifier.pressClick(0.95f) { go() } else Modifier).padding(horizontal = 14.dp, vertical = 8.dp),
             ) { Txt(r.open, 14, 700, accent) }
         }
     }

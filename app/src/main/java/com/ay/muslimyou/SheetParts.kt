@@ -71,7 +71,7 @@ fun ObjectSheet(p: Pal, onClose: () -> Unit, top: @Composable () -> Unit, conten
     }
 }
 
-private val SWITCH_ROOM = 56.dp
+private val SWITCH_ROOM = 60.dp
 
 /** One of the joined chips at the foot of an [ObjectSheet]. [filled] is how much of it is filled with the accent, 0..1. */
 class FillChip(val label: String, val sub: String, val filled: Float)

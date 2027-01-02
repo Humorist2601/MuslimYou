@@ -225,7 +225,7 @@ internal fun TafsirPage(p: Pal, surah: Int, ayah: Int, onMoved: (Int, Int) -> Un
                     DuaRound(p, null, "Next explanation", canNext, true, true) { goNext() }
                     Row(
                         Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f))
-                            .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { panel = true },
+                            .semantics { contentDescription = "Go to an ayah or a surah" }.pressClick { panel = true },
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
                     ) {
                         Text(
@@ -332,8 +332,8 @@ private fun TafsirSettings(
             Txt("Text size", 16, 600, on)
             Txt("$size", 12, 500, mut)
         }
-        Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size - 2).coerceAtLeast(14)) }.padding(horizontal = 18.dp, vertical = 10.dp))
-        Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((size + 2).coerceAtMost(30)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+        Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).pressClick(0.95f) { onSize((size - 2).coerceAtLeast(14)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+        Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).pressClick(0.95f) { onSize((size + 2).coerceAtMost(30)) }.padding(horizontal = 18.dp, vertical = 10.dp))
     }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f)).padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Txt("Line spacing", 16, 600, on)

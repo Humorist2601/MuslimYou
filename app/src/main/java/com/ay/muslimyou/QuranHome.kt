@@ -518,16 +518,7 @@ private fun QuranHome(p: Pal, onClose: (() -> Unit)?, bottomPad: Int, onOpen: (I
                 }
                 item(key = "tabs") {
                     Reveal(showHome) {
-                        Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
-                            listOf("Surahs", "Paras").forEachIndexed { i, label ->
-                                val sel = tab == i
-                                val fill by animateColorAsState(if (sel) p.heroColor() else on.copy(alpha = 0.08f), tween(220), label = "tabFill")
-                                Box(
-                                    Modifier.padding(end = 8.dp).clip(RoundedCornerShape(50)).background(fill)
-                                        .clickable { tab = i }.padding(horizontal = 18.dp, vertical = 9.dp),
-                                ) { Txt(label, 14, 600, if (sel) p.heroOn() else on) }
-                            }
-                        }
+                        SlideSwitch(p, listOf("Surahs", "Paras"), tab, Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) { tab = it }
                     }
                 }
                 items(goto, key = { "go" + it.title }) { g ->
@@ -702,18 +693,14 @@ internal fun ChipSearch(value: String, onValue: (String) -> Unit, label: String,
         Box(Modifier.matchParentSize().border(ringW, ring, shape))
         Row(Modifier.fillMaxWidth().padding(start = inset, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).padding(vertical = if (compact) 12.dp else 18.dp)) {
-                BasicTextField(
-                    value = value, onValueChange = onValue, singleLine = true,
-                    textStyle = TextStyle(color = on, fontSize = if (compact) 14.sp else 16.sp, fontFamily = Sans),
-                    cursorBrush = SolidColor(Color(p.pri)),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { onGo() }),
-                    modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
+                FadingField(
+                    value, onValue, p, Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }, size = if (compact) 14 else 16,
+                    keyboard = KeyboardOptions(imeAction = ImeAction.Go), onGo = onGo,
                 )
             }
             androidx.compose.animation.AnimatedVisibility(value.isNotEmpty(), enter = fadeIn(tween(150)) + scaleIn(tween(200)), exit = fadeOut(tween(100)) + scaleOut(tween(150))) {
                 Box(
-                    Modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = "Clear" }.clickable { onValue("") },
+                    Modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = "Clear" }.pressClick(0.9f) { onValue("") },
                     contentAlignment = Alignment.Center,
                 ) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.CLOSE, Color(p.mut)) } }
             }

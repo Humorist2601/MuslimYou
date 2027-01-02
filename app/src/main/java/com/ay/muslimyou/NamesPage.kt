@@ -152,7 +152,7 @@ internal fun NamesReader(p: Pal, kind: NamesKind, start: Int) {
                 Row(
                     Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f))
                         .semantics { contentDescription = "Go to a random name" }
-                        .clickable {
+                        .pressClick {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             var r = pager.currentPage
                             while (list.size > 1 && r == pager.currentPage) r = kotlin.random.Random.nextInt(list.size)

@@ -384,7 +384,7 @@ private fun HadithReader(p: Pal, id: String, start: Int, onSwitch: (String, Int)
             ) {
                 DuaRound(p, null, "Previous hadith", page > 0, false) { scope.launch { pager.animateScrollToPage(page - 1) } }
                 val cur by produceState<HItem?>(null, c, page) { value = withContext(Dispatchers.IO) { HadithData.get(context, c, page) } }
-                Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f)).clickable { sheet = true }, contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f)).pressClick { sheet = true }, contentAlignment = Alignment.Center) {
                     Txt("No. ${cur?.number ?: ""}", 16, 700, on)
                 }
                 DuaRound(p, null, "Next hadith", page < c.count - 1, true) { scope.launch { pager.animateScrollToPage(page + 1) } }
@@ -500,7 +500,7 @@ private fun HadithSheet(p: Pal, c: HCollection, page: Int, saved: Set<String>, o
                                 )
                             }
                             if (bad) Txt("${c.name} has no hadith $num", 14, 500, mut, Modifier.padding(top = 10.dp))
-                            Box(Modifier.padding(top = 16.dp).clip(RoundedCornerShape(50)).background(p.heroColor()).clickable { go() }.padding(horizontal = 26.dp, vertical = 13.dp)) {
+                            Box(Modifier.padding(top = 16.dp).clip(RoundedCornerShape(50)).background(p.heroColor()).pressClick(0.95f) { go() }.padding(horizontal = 26.dp, vertical = 13.dp)) {
                                 Txt("Go", 16, 700, p.heroOn())
                             }
                         }

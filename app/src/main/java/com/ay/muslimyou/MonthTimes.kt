@@ -74,7 +74,7 @@ internal fun MonthTimes(p: Pal, s: Settings, ym: Pair<Int, Int>, maxHeight: Dp, 
         Txt(
             "Share as picture", 14, 700, on,
             Modifier.padding(top = 10.dp).fillMaxWidth().clip(CircleShape).background(on.copy(alpha = 0.08f))
-                .clickable { ShareCard.shareTable(context, title, "Prayer times · ${s.placeName}", COLUMNS, days.map { it.second }) }
+                .pressClick { ShareCard.shareTable(context, title, "Prayer times · ${s.placeName}", COLUMNS, days.map { it.second }) }
                 .padding(vertical = 12.dp),
             TextAlign.Center,
         )

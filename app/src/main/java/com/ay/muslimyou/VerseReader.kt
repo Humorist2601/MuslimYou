@@ -9,6 +9,7 @@ import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -168,7 +169,7 @@ private fun VerseSurah(p: Pal, s: Int, start: Int, onSwitch: (Int, Int) -> Unit,
                 }
                 Row(
                     Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.1f))
-                        .semantics { contentDescription = "Go to an ayah or a surah" }.clickable { sheet = true },
+                        .semantics { contentDescription = "Go to an ayah or a surah" }.pressClick { sheet = true },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
                 ) { Txt("${s + 1}:${pager.currentPage + 1}", 16, 700, on) }
                 DuaRound(p, null, "Previous ayah", pager.currentPage > 0, false, true) { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }
@@ -345,7 +346,7 @@ private fun VerseSheet(
                                         Txt("Ayah ${ay + 1}", 12, 500, mut)
                                     }
                                     Box(
-                                        Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Remove from saved" }.clickable { onToggleSaved("${sr + 1}:${ay + 1}") },
+                                        Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = "Remove from saved" }.pressClick(0.9f) { onToggleSaved("${sr + 1}:${ay + 1}") },
                                         contentAlignment = Alignment.Center,
                                     ) { Canvas(Modifier.size(22.dp)) { drawMIcon(MIcon.BOOKMARK, Tint.bookmark, true) } }
                                 }
@@ -361,8 +362,8 @@ private fun VerseSheet(
                                 Txt("Arabic size", 16, 600, on)
                                 Txt("$arSize", 12, 500, mut)
                             }
-                            Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
-                            Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).clickable { onSize((arSize + 2).coerceAtMost(48)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+                            Txt("A−", 16, 700, on, Modifier.clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).pressClick(0.95f) { onSize((arSize - 2).coerceAtLeast(22)) }.padding(horizontal = 18.dp, vertical = 10.dp))
+                            Txt("A+", 16, 700, on, Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.09f)).pressClick(0.95f) { onSize((arSize + 2).coerceAtMost(48)) }.padding(horizontal = 18.dp, vertical = 10.dp))
                         }
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.07f))) { MoreInSettings(p, "quran", "Urdu and English translation, text size") }
                     }
@@ -391,6 +392,7 @@ private fun VerseToggle(p: Pal, title: String, note: String, value: Boolean, onC
 @Composable
 internal fun SlideSwitch(p: Pal, labels: List<String>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
     val on = Color(p.on)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     BoxWithConstraints(modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(on.copy(alpha = 0.08f)).padding(4.dp)) {
         val w = maxWidth / labels.size
         val x by animateDpAsState(w * selected, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow), label = "switch")
@@ -398,7 +400,9 @@ internal fun SlideSwitch(p: Pal, labels: List<String>, selected: Int, modifier: 
         Row(Modifier.fillMaxWidth()) {
             labels.forEachIndexed { i, label ->
                 val c by animateColorAsState(if (i == selected) p.heroOn() else on, label = "switchText")
-                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(50)).clickable { onSelect(i) }, contentAlignment = Alignment.Center) { Txt(label, 14, 600, c) }
+                Box(Modifier.weight(1f).height(40.dp).clip(RoundedCornerShape(50)).selectable(selected = i == selected, role = androidx.compose.ui.semantics.Role.Tab) {
+                    if (i != selected) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); onSelect(i) }
+                }, contentAlignment = Alignment.Center) { Txt(label, 14, 600, c) }
             }
         }
     }

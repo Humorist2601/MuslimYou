@@ -118,7 +118,7 @@ private fun ClockButton(p: Pal) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Row(
         Modifier.fillMaxWidth().popIn(420L).padding(top = 3.dp).clip(RoundedCornerShape(50)).background(Color(p.pri).copy(alpha = 0.12f))
-            .clickable {
+            .pressClick {
                 // the alarms page first; if a clock does not offer it, the clock app itself
                 val pm = context.packageManager
                 val tries = listOf(android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS)) +

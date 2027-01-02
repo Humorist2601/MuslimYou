@@ -95,7 +95,7 @@ internal fun IconTile(p: Pal, icon: MIcon, current: Boolean = false, tint: Color
 internal fun RemoveButton(p: Pal, what: String, onClick: () -> Unit) {
     val on = Color(p.on)
     Box(
-        Modifier.size(40.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Remove $what" }.pressClick(0.9f, onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(on.copy(alpha = 0.1f)).semantics { contentDescription = "Remove $what" }.pressClick(0.9f, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.size(14.dp)) {

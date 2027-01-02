@@ -293,12 +293,12 @@ fun HomeScreen(s: Settings, phoneIsDark: Boolean, onOpenTools: () -> Unit = {}, 
     val buttonFore = lerp(white, Color(p.on), ff)
     Box(
         Modifier.statusBarsPadding().padding(start = 16.dp, top = 8.dp).size(44.dp).clip(CircleShape).background(buttonBack)
-            .semantics { contentDescription = "Settings" }.clickable(onClick = onOpenSettings),
+            .semantics { contentDescription = "Settings" }.pressClick(0.9f, onClick = onOpenSettings),
         contentAlignment = Alignment.Center,
     ) { Canvas(Modifier.size(24.dp)) { drawMIcon(MIcon.SETTINGS, buttonFore) } }
     Box(
         Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 16.dp, top = 8.dp).size(44.dp).clip(CircleShape).background(buttonBack)
-            .semantics { contentDescription = "Qibla and tasbih" }.clickable(onClick = onOpenTools),
+            .semantics { contentDescription = "Qibla and tasbih" }.pressClick(0.9f, onClick = onOpenTools),
         contentAlignment = Alignment.Center,
     ) { Canvas(Modifier.size(24.dp)) { drawQiblaTasbihIcon(buttonFore) } }
     // the date's own tap: the scrolling column covers the header, so, like the two buttons above, it is drawn on top of it

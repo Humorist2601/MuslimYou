@@ -206,10 +206,7 @@ fun CityDialog(p: Pal, s: Settings, message: String?, locationOff: Boolean, onCh
         DialogHeader(p, MIcon.EXPLORE, "City", "Prayer times are worked out for it.")
         Box(Modifier.padding(top = 14.dp, bottom = 6.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(Color(p.on).copy(alpha = 0.08f)).padding(horizontal = 24.dp, vertical = 14.dp)) {
             if (query.isEmpty()) Txt("Search ${Cities.all.size} cities", 16, 400, Color(p.mut))
-            BasicTextField(
-                value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                textStyle = TextStyle(color = Color(p.on), fontSize = 16.sp, fontFamily = Sans), cursorBrush = SolidColor(Color(p.pri)),
-            )
+            FadingField(query, { query = it }, p, Modifier.fillMaxWidth())
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val cityList = androidx.compose.foundation.lazy.rememberLazyListState()

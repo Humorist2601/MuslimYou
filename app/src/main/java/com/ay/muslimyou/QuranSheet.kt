@@ -220,16 +220,7 @@ private fun SettingsTab(p: Pal, o: QOpts, onOpts: (QOpts) -> Unit, onClearRecent
             }
         }
         Group("Translation size", p) {
-            Row(Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(24.dp)).background(on.copy(alpha = 0.06f)).padding(4.dp)) {
-                listOf("Small", "Medium", "Large").forEachIndexed { i, label ->
-                    val sel = o.trans == i
-                    Box(
-                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (sel) p.heroColor() else Color.Transparent)
-                            .clickable { onOpts(o.copy(trans = i)) }.padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center,
-                    ) { Txt(label, 14, 600, if (sel) p.heroOn() else on) }
-                }
-            }
+            SlideSwitch(p, listOf("Small", "Medium", "Large"), o.trans, Modifier.padding(10.dp)) { onOpts(o.copy(trans = it)) }
         }
         Group("Reading history", p) {
             Row(

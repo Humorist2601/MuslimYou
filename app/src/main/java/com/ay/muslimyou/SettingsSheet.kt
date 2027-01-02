@@ -225,10 +225,7 @@ private fun SearchField(p: Pal, query: String, onChange: (String) -> Unit) {
     LaunchedEffect(Unit) { focus.requestFocus() }
     Box(Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(50)).border(1.5.dp, Color(p.pri), RoundedCornerShape(50)).padding(horizontal = 24.dp, vertical = 16.dp)) {
         if (query.isEmpty()) Txt("Search settings", 16, 400, Color(p.mut))
-        BasicTextField(
-            value = query, onValueChange = onChange, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(focus),
-            textStyle = TextStyle(color = Color(p.on), fontSize = 16.sp, fontFamily = Sans), cursorBrush = SolidColor(Color(p.pri)),
-        )
+        FadingField(query, onChange, p, Modifier.fillMaxWidth().focusRequester(focus))
     }
 }
 
@@ -380,8 +377,7 @@ private fun SChoice(p: Pal, icon: MIcon, index: Int, tone: Int, title: String, d
                 if (desc != null) Txt(desc, 14, 400, Color(p.mut), Modifier.padding(top = 1.dp))
             }
         }
-        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-        SlideSwitch(p, labels, selected, Modifier.padding(top = 12.dp)) { haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove); onSelect(it) }
+        SlideSwitch(p, labels, selected, Modifier.padding(top = 12.dp)) { onSelect(it) }
     }
 }
 

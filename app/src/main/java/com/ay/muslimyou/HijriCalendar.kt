@@ -264,8 +264,8 @@ private fun CalendarBody(
         val todayBack by androidx.compose.animation.animateColorAsState(if (here) on.copy(alpha = 0.08f) else fill, tween(220), label = "today")
         val todayInk by androidx.compose.animation.animateColorAsState(if (here) mut else onPri, tween(220), label = "todayInk")
         Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Txt("Today", 14, 700, todayInk, Modifier.weight(1f).clip(RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 6.dp, bottomEnd = 6.dp)).background(todayBack).clickable(enabled = !here, onClick = onToday).padding(vertical = 12.dp), TextAlign.Center)
-            Txt("Prayer times", 14, 700, on, Modifier.weight(1f).clip(RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 24.dp, bottomEnd = 24.dp)).background(on.copy(alpha = 0.08f)).clickable(onClick = onTimes).padding(vertical = 12.dp), TextAlign.Center)
+            Txt("Today", 14, 700, todayInk, Modifier.weight(1f).clip(RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 6.dp, bottomEnd = 6.dp)).background(todayBack).pressClick(0.96f, enabled = !here, onClick = onToday).padding(vertical = 12.dp), TextAlign.Center)
+            Txt("Prayer times", 14, 700, on, Modifier.weight(1f).clip(RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 24.dp, bottomEnd = 24.dp)).background(on.copy(alpha = 0.08f)).pressClick(0.96f, onClick = onTimes).padding(vertical = 12.dp), TextAlign.Center)
         }
     }
 }

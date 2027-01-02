@@ -110,7 +110,7 @@ fun Stepper(label: String, value: String, color: Color, accent: Color, onMinus: 
 @Composable
 private fun StepButton(sign: String, accent: Color, color: Color, onClick: () -> Unit) {
     Box(
-        Modifier.size(44.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).semantics { contentDescription = if (sign == "+") "More" else "Less" }.clickable(onClick = onClick),
+        Modifier.size(44.dp).clip(CircleShape).background(accent.copy(alpha = 0.18f)).semantics { contentDescription = if (sign == "+") "More" else "Less" }.pressClick(0.9f, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Txt(sign, 20, 700, color) }
 }
