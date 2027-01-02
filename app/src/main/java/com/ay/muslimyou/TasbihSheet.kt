@@ -1,7 +1,5 @@
 package com.ay.muslimyou
 
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -54,7 +52,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -106,8 +103,6 @@ private val TASBIHS = listOf(
 fun TasbihSheet(p: Pal, onClose: () -> Unit) {
     val fore = Color(p.on); val mut = Color(p.mut)
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
-    val vibrator = remember { context.getSystemService(Vibrator::class.java) }
     val scope = rememberCoroutineScope()
     var picking by remember { mutableStateOf(false) }
     val set = TASBIHS[Prefs.int("dua", "tasbihSet", 0).coerceIn(TASBIHS.indices)]
@@ -134,9 +129,8 @@ fun TasbihSheet(p: Pal, onClose: () -> Unit) {
         Prefs.setInt("dua", key, n + 1)
         before = 0
         val ends = if (set.end == 0) (n + 1) % 100 == 0 else set.steps.indices.any { set.startOf(it + 1) == n + 1 }
-        // the system's ticks all feel alike, so the end of a phrase gets a real buzz
-        if (!ends) haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
-        else if (Prefs.bool("settings", "haptics", true)) vibrator?.vibrate(VibrationEffect.createOneShot(250L, 255))
+        // the end of a phrase gets the buzz of a long press, as holding a verse does
+        haptic.performHapticFeedback(if (ends) HapticFeedbackType.LongPress else HapticFeedbackType.ContextClick)
         return true
     }
 

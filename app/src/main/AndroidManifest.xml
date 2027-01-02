@@ -3,8 +3,6 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Prayer reminders: the notification itself, an alarm at the exact minute, and putting the alarm back after a restart. No internet. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- The buzz at the end of each phrase on the tasbih. -->
-    <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
