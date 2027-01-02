@@ -100,7 +100,7 @@ private val TASBIHS = listOf(
  * keeps its own count when the sheet is closed (a finished one starts again the next time).
  */
 @Composable
-fun TasbihSheet(p: Pal, onClose: () -> Unit) {
+fun BoxScope.TasbihPage(p: Pal) {
     val fore = Color(p.on); val mut = Color(p.mut)
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -144,109 +144,107 @@ fun TasbihSheet(p: Pal, onClose: () -> Unit) {
     // the list of tasbihs takes the place of the number and the string
     val shown by animateFloatAsState(if (picking) 0f else 1f, tween(180), label = "shown")
 
-    ObjectSheet(p, onClose) {
-        BeadString(
-            { if (pulling) Prefs.int("dua", key, 0) + pull else string.value }, if (set.end == 0) Int.MAX_VALUE else set.end,
-            set.steps.indices.drop(1).map { set.startOf(it) }, { close }, p, Modifier.graphicsLayer { alpha = shown },
-        )
-        // everything above the chips counts
-        Box(
-            Modifier.fillMaxWidth().padding(top = 76.dp).height(340.dp)
-                .semantics { contentDescription = "${set.steps[step].name}, $total counted"; onClick("Count") { count() } }
-                .pointerInput(set.id) { detectTapGestures { if (picking) { picking = false } else { count() } } }
-                .pointerInput(set.id) {
-                    val one = 84.dp.toPx() // how far a pull is for one bead
-                    fun letGo() {
-                        val at = Prefs.int("dua", key, 0) + pull
-                        if (pull > 0.35f) count()
-                        pull = 0f
-                        scope.launch { string.snapTo(at); pulling = false }
-                    }
-                    detectHorizontalDragGestures(
-                        onDragStart = { pull = 0f; pulling = true },
-                        onDragEnd = { letGo() }, onDragCancel = { letGo() },
-                    ) { change, dx ->
-                        change.consume()
-                        val n = Prefs.int("dua", key, 0)
-                        pull = if (set.end > 0 && n >= set.end) 0f else (pull - dx / one).coerceAtLeast(0f)
-                        while (pull >= 1f) { if (!count()) { pull = 0f; break }; pull -= 1f }
-                    }
-                },
-        )
-        Column(Modifier.fillMaxWidth().padding(top = 76.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Crossfade(set.steps[step], animationSpec = tween(260), label = "phrase") { st ->
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
-                        if (st.arabic.isNotEmpty()) Text(
-                            st.arabic,
-                            style = TextStyle(
-                                color = fore, fontSize = 40.sp, lineHeight = 70.sp, fontFamily = IndoPak,
-                                textAlign = TextAlign.Center, textDirection = TextDirection.Rtl,
-                            ),
-                            maxLines = 1,
-                        )
-                    }
-                    Txt(if (done) "May Allah accept it" else st.meaning, 14, 600, mut)
+    BeadString(
+        { if (pulling) Prefs.int("dua", key, 0) + pull else string.value }, if (set.end == 0) Int.MAX_VALUE else set.end,
+        set.steps.indices.drop(1).map { set.startOf(it) }, { close }, p, Modifier.graphicsLayer { alpha = shown },
+    )
+    // everything above the chips counts
+    Box(
+        Modifier.fillMaxWidth().padding(top = 76.dp).height(340.dp)
+            .semantics { contentDescription = "${set.steps[step].name}, $total counted"; onClick("Count") { count() } }
+            .pointerInput(set.id) { detectTapGestures { if (picking) { picking = false } else { count() } } }
+            .pointerInput(set.id) {
+                val one = 84.dp.toPx() // how far a pull is for one bead
+                fun letGo() {
+                    val at = Prefs.int("dua", key, 0) + pull
+                    if (pull > 0.35f) count()
+                    pull = 0f
+                    scope.launch { string.snapTo(at); pulling = false }
                 }
+                detectHorizontalDragGestures(
+                    onDragStart = { pull = 0f; pulling = true },
+                    onDragEnd = { letGo() }, onDragCancel = { letGo() },
+                ) { change, dx ->
+                    change.consume()
+                    val n = Prefs.int("dua", key, 0)
+                    pull = if (set.end > 0 && n >= set.end) 0f else (pull - dx / one).coerceAtLeast(0f)
+                    while (pull >= 1f) { if (!count()) { pull = 0f; break }; pull -= 1f }
+                }
+            },
+    )
+    Column(Modifier.fillMaxWidth().padding(top = 76.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Crossfade(set.steps[step], animationSpec = tween(260), label = "phrase") { st ->
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.height(72.dp), contentAlignment = Alignment.Center) {
+                    if (st.arabic.isNotEmpty()) Text(
+                        st.arabic,
+                        style = TextStyle(
+                            color = fore, fontSize = 40.sp, lineHeight = 70.sp, fontFamily = IndoPak,
+                            textAlign = TextAlign.Center, textDirection = TextDirection.Rtl,
+                        ),
+                        maxLines = 1,
+                    )
+                }
+                Txt(if (done) "May Allah accept it" else st.meaning, 14, 600, mut)
             }
-            Box(Modifier.graphicsLayer { alpha = shown }) { RollingCount(if (done) set.end else total - (if (set.end == 0) 0 else set.startOf(step)), 88f, fore) }
         }
+        Box(Modifier.graphicsLayer { alpha = shown }) { RollingCount(if (done) set.end else total - (if (set.end == 0) 0 else set.startOf(step)), 88f, fore) }
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 26.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        val turn by animateFloatAsState(if (picking) 180f else 0f, label = "turn")
         Row(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 16.dp, top = 26.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+            Modifier.height(44.dp).clip(RoundedCornerShape(50)).semantics { contentDescription = "${set.name}. Choose a tasbih" }
+                .clickable { picking = !picking }.padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            val turn by animateFloatAsState(if (picking) 180f else 0f, label = "turn")
-            Row(
-                Modifier.height(44.dp).clip(RoundedCornerShape(50)).semantics { contentDescription = "${set.name}. Choose a tasbih" }
-                    .clickable { picking = !picking }.padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Txt(set.name, 20, 600, fore)
-                Canvas(Modifier.size(22.dp).graphicsLayer { rotationZ = turn }) { drawMIcon(MIcon.ARROW_DOWN, fore) }
-            }
-            JoinedButtons(
-                listOf(
-                    JoinedButton("Undo", { drawMIcon(MIcon.UNDO, it) }) {
-                        val n = Prefs.int("dua", key, 0)
-                        if (n == 0 && before > 0) { Prefs.setInt("dua", key, before); before = 0 } else if (n > 0) Prefs.setInt("dua", key, n - 1)
-                    },
-                    JoinedButton("Start again", { drawMIcon(MIcon.RESTART, it) }) {
-                        val n = Prefs.int("dua", key, 0)
-                        if (n > 0) { before = n; Prefs.setInt("dua", key, 0) }
-                    },
-                ),
-                Color(p.card), fore,
-            )
+            Txt(set.name, 20, 600, fore)
+            Canvas(Modifier.size(22.dp).graphicsLayer { rotationZ = turn }) { drawMIcon(MIcon.ARROW_DOWN, fore) }
         }
-        val rise = spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.85f, stiffness = 420f)
-        AnimatedVisibility(!picking, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
-            FillChips(
-                set.steps.mapIndexed { i, st ->
-                    val n = if (set.end == 0) total else (total - set.startOf(i)).coerceIn(0, st.times)
-                    FillChip(st.name, if (st.times == 0) "$n" else "$n / ${st.times}", if (st.times == 0) 0f else n / st.times.toFloat())
+        JoinedButtons(
+            listOf(
+                JoinedButton("Undo", { drawMIcon(MIcon.UNDO, it) }) {
+                    val n = Prefs.int("dua", key, 0)
+                    if (n == 0 && before > 0) { Prefs.setInt("dua", key, before); before = 0 } else if (n > 0) Prefs.setInt("dua", key, n - 1)
                 },
-                p,
-            )
-        }
-        AnimatedVisibility(
-            picking, Modifier.align(Alignment.BottomCenter),
-            enter = fadeIn() + slideInVertically(rise) { it / 4 }, exit = fadeOut() + slideOutVertically(rise) { it / 4 },
-        ) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                TASBIHS.forEachIndexed { i, t ->
-                    val on = t === set
-                    val up = if (i == 0) 24.dp else 6.dp
-                    val down = if (i == TASBIHS.lastIndex) 24.dp else 6.dp
-                    Row(
-                        Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(topStart = up, topEnd = up, bottomStart = down, bottomEnd = down))
-                            .background(Color(if (on) p.pri else p.card))
-                            .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); Prefs.setInt("dua", "tasbihSet", i); picking = false }
-                            .padding(horizontal = 20.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Txt(t.name, 16, 600, Color(if (on) p.onPri else p.on))
-                        Txt(t.note, 14, 600, Color(if (on) p.onPri else p.mut))
-                    }
+                JoinedButton("Start again", { drawMIcon(MIcon.RESTART, it) }) {
+                    val n = Prefs.int("dua", key, 0)
+                    if (n > 0) { before = n; Prefs.setInt("dua", key, 0) }
+                },
+            ),
+            Color(p.card), fore,
+        )
+    }
+    val rise = spring<androidx.compose.ui.unit.IntOffset>(dampingRatio = 0.85f, stiffness = 420f)
+    AnimatedVisibility(!picking, Modifier.align(Alignment.BottomCenter), enter = fadeIn(), exit = fadeOut()) {
+        FillChips(
+            set.steps.mapIndexed { i, st ->
+                val n = if (set.end == 0) total else (total - set.startOf(i)).coerceIn(0, st.times)
+                FillChip(st.name, if (st.times == 0) "$n" else "$n / ${st.times}", if (st.times == 0) 0f else n / st.times.toFloat())
+            },
+            p,
+        )
+    }
+    AnimatedVisibility(
+        picking, Modifier.align(Alignment.BottomCenter),
+        enter = fadeIn() + slideInVertically(rise) { it / 4 }, exit = fadeOut() + slideOutVertically(rise) { it / 4 },
+    ) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            TASBIHS.forEachIndexed { i, t ->
+                val on = t === set
+                val up = if (i == 0) 24.dp else 6.dp
+                val down = if (i == TASBIHS.lastIndex) 24.dp else 6.dp
+                Row(
+                    Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(topStart = up, topEnd = up, bottomStart = down, bottomEnd = down))
+                        .background(Color(if (on) p.pri else p.card))
+                        .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); Prefs.setInt("dua", "tasbihSet", i); picking = false }
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Txt(t.name, 16, 600, Color(if (on) p.onPri else p.on))
+                    Txt(t.note, 14, 600, Color(if (on) p.onPri else p.mut))
                 }
             }
         }

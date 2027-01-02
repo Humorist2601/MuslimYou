@@ -47,7 +47,7 @@ private val ObjectSheetHeight = 504.dp
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ObjectSheet(p: Pal, onClose: () -> Unit, content: @Composable BoxScope.() -> Unit) {
+fun ObjectSheet(p: Pal, onClose: () -> Unit, top: @Composable () -> Unit, content: @Composable BoxScope.() -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onClose,
         shape = SheetShape,
@@ -61,13 +61,17 @@ fun ObjectSheet(p: Pal, onClose: () -> Unit, content: @Composable BoxScope.() ->
         val nav = with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() }
         // scrolls only where the screen is shorter than the sheet (a phone on its side)
         Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().height(ObjectSheetHeight + nav)) {
+            Box(Modifier.fillMaxWidth().height(ObjectSheetHeight + SWITCH_ROOM + nav)) {
                 Box(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(32.dp, 4.dp).clip(RoundedCornerShape(50)).background(Color(p.mut).copy(alpha = 0.55f)))
-                content()
+                Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 26.dp)) { top() }
+                // the object below the switch, laid out as if the sheet began there
+                Box(Modifier.fillMaxWidth().padding(top = SWITCH_ROOM).height(ObjectSheetHeight + nav), content = content)
             }
         }
     }
 }
+
+private val SWITCH_ROOM = 56.dp
 
 /** One of the joined chips at the foot of an [ObjectSheet]. [filled] is how much of it is filled with the accent, 0..1. */
 class FillChip(val label: String, val sub: String, val filled: Float)

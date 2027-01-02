@@ -1,5 +1,10 @@
 package com.ay.muslimyou
 
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -64,14 +69,20 @@ fun JoinedButtons(buttons: List<JoinedButton>, back: Color, fore: Color, modifie
     }
 }
 
-/** A small string of prayer beads with its tassel: the tasbih button. */
-fun DrawScope.drawTasbihIcon(color: Color) {
+/** A compass whose circle is finished by three prayer beads: the one button for the Qibla and the tasbih. */
+fun DrawScope.drawQiblaTasbihIcon(color: Color) {
     val u = size.width / 24f
-    val n = 10
-    for (i in 1 until n) {
-        val a = PI / 2 + 2 * PI * i / n
-        drawCircle(color, 1.75f * u, Offset((12f + 7f * cos(a).toFloat()) * u, (9.6f + 7f * sin(a).toFloat()) * u))
+    val c = Offset(12f * u, 11.6f * u)
+    fun on(deg: Float, r: Float = 9.4f) = Offset(c.x + r * u * cos(deg * PI / 180).toFloat(), c.y + r * u * sin(deg * PI / 180).toFloat())
+    // the ring, open at the bottom
+    drawArc(color, 140f, 260f, false, Offset(c.x - 9.4f * u, c.y - 9.4f * u), Size(18.8f * u, 18.8f * u), style = Stroke(2f * u, cap = StrokeCap.Round))
+    for (d in listOf(116f, 90f, 64f)) drawCircle(color, 1.65f * u, on(d))
+    // the needle, pointing up and to the right, with a hole at its pivot
+    val needle = Path().apply {
+        fillType = PathFillType.EvenOdd
+        val tip = on(-45f, 5.4f); val side = on(45f, 2.3f); val tail = on(135f, 5.4f); val other = on(225f, 2.3f)
+        moveTo(tip.x, tip.y); lineTo(side.x, side.y); lineTo(tail.x, tail.y); lineTo(other.x, other.y); close()
+        addOval(Rect(c, 1.1f * u))
     }
-    drawCircle(color, 2.3f * u, Offset(12f * u, 16.8f * u))
-    drawLine(color, Offset(12f * u, 18.6f * u), Offset(12f * u, 22.3f * u), 1.9f * u, StrokeCap.Round)
+    drawPath(needle, color)
 }

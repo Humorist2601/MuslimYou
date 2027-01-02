@@ -1,5 +1,6 @@
 package com.ay.muslimyou
 
+import androidx.compose.foundation.layout.BoxScope
 import android.content.Context
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -117,7 +118,7 @@ private fun rememberHeading(lat: Double, lng: Double, enabled: Boolean = true): 
 
 /** The Qibla: a compass whose whole dial fills with the accent, and shows a tick, when you face it. */
 @Composable
-fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
+fun BoxScope.QiblaPage(s: Settings, p: Pal) {
     val bearing = remember(s.lat, s.lng) { Qibla.bearing(s.lat, s.lng) }
     val km = remember(s.lat, s.lng) { Qibla.distanceKm(s.lat, s.lng) }
     val hr = rememberHeading(s.lat, s.lng)
@@ -143,49 +144,45 @@ fun QiblaSheet(s: Settings, p: Pal, onClose: () -> Unit) {
     val go by animateFloatAsState(if (aligned) 1f else 0f, tween(500), label = "go")
     val wobble by animateFloatAsState(if (aligned) 0f else if (near) 0.01f else 0.026f, tween(600), label = "wobble")
 
-    ObjectSheet(p, onClose) {
-        Dial(heading, bearing.toFloat(), off.toFloat(), p, go, wobble, hr != null, Modifier.matchParentSize())
-        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 22.dp, top = 26.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt("Qibla", 20, 600, Color(p.on), Modifier.weight(1f))
-            Txt(s.placeName, 14, 600, Color(p.mut))
-        }
-        // in the middle of the dial
-        val ink = lerp(Color(p.on), Color(p.onPri), go)
-        Column(
-            Modifier.align(Alignment.TopCenter).padding(top = (DIAL_Y - 62f).dp).height(124.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-        ) {
-            Crossfade(aligned, animationSpec = tween(300), label = "middle") { facing ->
-                Box(Modifier.height(80.dp).widthIn(min = 120.dp), contentAlignment = Alignment.Center) {
-                    if (facing) Canvas(Modifier.size(80.dp)) { drawMIcon(MIcon.CHECK, ink) }
-                    else {
-                        val left = if (hr == null) bearing.toFloat() else abs(off).toFloat()
-                        GlideNumber(left, if (left.roundToInt() >= 100) 48 else 64, ink) // three digits would reach the letters
-                    }
+    Dial(heading, bearing.toFloat(), off.toFloat(), p, go, wobble, hr != null, Modifier.matchParentSize())
+    // the switch above already says Qibla; only the city is left to say
+    Box(Modifier.fillMaxWidth().padding(top = 26.dp).height(44.dp), contentAlignment = Alignment.Center) { Txt(s.placeName, 14, 600, Color(p.mut)) }
+    // in the middle of the dial
+    val ink = lerp(Color(p.on), Color(p.onPri), go)
+    Column(
+        Modifier.align(Alignment.TopCenter).padding(top = (DIAL_Y - 62f).dp).height(124.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Crossfade(aligned, animationSpec = tween(300), label = "middle") { facing ->
+            Box(Modifier.height(80.dp).widthIn(min = 120.dp), contentAlignment = Alignment.Center) {
+                if (facing) Canvas(Modifier.size(80.dp)) { drawMIcon(MIcon.CHECK, ink) }
+                else {
+                    val left = if (hr == null) bearing.toFloat() else abs(off).toFloat()
+                    GlideNumber(left, if (left.roundToInt() >= 100) 48 else 64, ink) // three digits would reach the letters
                 }
             }
-            Txt(
-                when {
-                    hr == null -> "from north"
-                    aligned -> "Facing the Qibla"
-                    near -> "a little more"
-                    off < 0 -> "turn left"
-                    else -> "turn right"
-                },
-                16, 600, ink,
-            )
         }
-        // only when there is something to say
-        if (hr == null || !hr.second) Txt(
-            if (hr == null) "This phone has no compass sensor. Use this bearing with a compass." else "The compass needs calibrating. Wave the phone in a figure of 8, away from metal.",
-            12, 600, Color(p.mut), Modifier.align(Alignment.TopCenter).padding(top = 392.dp, start = 48.dp, end = 48.dp), align = TextAlign.Center,
-        )
-        val fill = if (aligned) 1f else 0f
-        FillChips(
-            listOf(FillChip("${bearing.roundToInt()}° ${Qibla.name(bearing)}", "Qibla", fill), FillChip("${"%,d".format(km.roundToInt())} km", "to Makkah", fill)),
-            p, Modifier.align(Alignment.BottomCenter),
+        Txt(
+            when {
+                hr == null -> "from north"
+                aligned -> "Facing the Qibla"
+                near -> "a little more"
+                off < 0 -> "turn left"
+                else -> "turn right"
+            },
+            16, 600, ink,
         )
     }
+    // only when there is something to say
+    if (hr == null || !hr.second) Txt(
+        if (hr == null) "This phone has no compass sensor. Use this bearing with a compass." else "The compass needs calibrating. Wave the phone in a figure of 8, away from metal.",
+        12, 600, Color(p.mut), Modifier.align(Alignment.TopCenter).padding(top = 392.dp, start = 48.dp, end = 48.dp), align = TextAlign.Center,
+    )
+    val fill = if (aligned) 1f else 0f
+    FillChips(
+        listOf(FillChip("${bearing.roundToInt()}° ${Qibla.name(bearing)}", "Qibla", fill), FillChip("${"%,d".format(km.roundToInt())} km", "to Makkah", fill)),
+        p, Modifier.align(Alignment.BottomCenter),
+    )
 }
 
 /** The dial's middle, in dp from the top of the sheet, and its radius. */

@@ -6,7 +6,7 @@ Approved mock-up: "Muslim You Home" (design canvas). Ask before changing anythin
 Calm; say each thing once; honest states; Material 3 Expressive; Google Sans Flex.
 
 ## Home, top to bottom
-1. **Sky** (full width): settings (a gear) alone on the left, tasbih and Qibla joined into one pill on the right as in Brief You, city and Hijri date (tap the date for the calendar),
+1. **Sky** (full width): settings (a gear) alone on the left, one button on the right for the Qibla and tasbih (a compass whose circle is finished by three beads), city and Hijri date (tap the date for the calendar),
    the countdown to the next prayer or sunrise, a chip only during makruh time, and the living sky with
    the sun or moon and one mosque.
 2. **Prayer card**: a sunrise chip just above it, five connected tiles ("Now", "Next", past ones muted)
@@ -38,6 +38,7 @@ Sunrise to 20 minutes after; 10 minutes before Dhuhr; 20 minutes before sunset u
 - Settings rows: icon on a cookie shape (accent, neutral or reminder tint), 16 sp title, 14 sp live line.
 
 ## Object sheets: tasbih and Qibla (approved 2 January 2027)
+- One sheet for both. It opens on the Qibla every time; a two-part switch under the handle (Qibla, Tasbih) glides across and the object slides over. No swipe between them, as a sideways pull moves the beads.
 - On the plain page colour, with one object, one big number and joined chips at the foot. No hero card, no live sky (Home already has it), nothing shiny or metallic.
 - The title is 20 sp at the left, with a pill or the city at the right. Chips are 64 dp high and fill completely with the accent from the left.
 - Tasbih: counted beads in the accent, waiting ones in the container colour, a slim divider after each 33, and the string fades at both edges.

@@ -76,8 +76,7 @@ class MainActivity : ComponentActivity() {
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalHapticFeedback provides rememberHaptics()) {
             var settings by remember { mutableStateOf(SettingsStore.load(this)) }
             var showSettings by remember { mutableStateOf(false) }
-            var showQibla by remember { mutableStateOf(false) }
-            var showTasbih by remember { mutableStateOf(false) }
+            var showTools by remember { mutableStateOf(false) }
             var readerOpen by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
             var settingsBarHidden by remember { mutableStateOf(false) }
@@ -153,7 +152,7 @@ class MainActivity : ComponentActivity() {
                     ) { page ->
                       androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page && !pager.isScrollInProgress)) {
                         when (page) {
-                            0 -> HomeScreen(settings, dark, { showQibla = true }, { showTasbih = true }) { showSettings = true }
+                            0 -> HomeScreen(settings, dark, { showTools = true }) { showSettings = true }
                             1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })
                             2 -> HadithPage(pal, bottomPad = 96, onReader = { readerOpen = it })
                             else -> DuaSection(pal, bottomPad = 96, onReader = { readerOpen = it })
@@ -192,8 +191,7 @@ class MainActivity : ComponentActivity() {
                 },
             )
             StatusIcons(pal, onSky = pager.currentPage == 0 && !settingsOpen, readerOpen = readerOpen && !settingsOpen)
-            if (showQibla) QiblaSheet(settings, pal) { showQibla = false }
-            if (showTasbih) TasbihSheet(pal) { showTasbih = false }
+            if (showTools) QiblaTasbihSheet(settings, pal) { showTools = false }
             var splashDone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             if (!splashDone) SplashOverlay(pal) { splashDone = true }
             }

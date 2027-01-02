@@ -13,6 +13,7 @@ The app works offline and has no internet permission. Four pages you swipe betwe
 - Fridays: Dhuhr becomes Jumu'ah, with a Friday card and an Al-Kahf tile on the Quran page that go away at Maghrib. Ramadan: Fajr and Maghrib become Sehri and Iftar
 - A living sky with a mosque, sun, moon and its phase, stars and clouds, timed to the real prayer times (Full, Battery saver or Still)
 - Hijri calendar with sunnah fast days, white days and Fridays, and each month's prayer times to share
+- One button on Home opens the Qibla and the tasbih in one sheet
 - Qibla compass with bearing and distance: the dial fills with colour and shows a tick when you face it
 - Tasbih counter: tap, or pull a bead along the string. After prayer (33, 33, 34), Astaghfirullah, Durood, La ilaha illallah or a free count, each keeping its own count, with Undo and Start again
 

@@ -342,3 +342,4 @@ Never lose it: without it, new builds cannot update installed copies.
 - 2 January 2027 (owner: turning the phone closed the reader; chose layout A, two whole pages): MainActivity handles rotation itself (`configChanges`), so nothing restarts; `QuranReader` uses a spread pager when sideways. Branch quran-landscape.
 - 2 January 2027 (owner: "not centered"): sideways, the camera cutout is on one side only, so the larger cutout width is padded on both sides.
 - 2 January 2027: released 0.2.2 (owner approved, and asked for a clean-up). quran-landscape went into main.
+- 2 January 2027 (owner found the joined pill ugly; chose one sheet and icon "2C"): `ToolsSheet.kt` holds both, `QiblaPage`/`TasbihPage` are its two sides. Branch one-sheet.
