@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity() {
                         pager, Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(pal.bg)),
                         userScrollEnabled = !readerOpen && !settingsOpen, beyondViewportPageCount = 2,
                     ) { page ->
-                      androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page && !pager.isScrollInProgress && !settingsOpen)) {
+                      androidx.compose.runtime.CompositionLocalProvider(LocalPageActive provides (pager.currentPage == page && !pager.isScrollInProgress)) {
                         when (page) {
                             0 -> HomeScreen(settings, dark, { showQibla = true }, { showTasbih = true }) { showSettings = true }
                             1 -> QuranSection(pal, embedded = true, bottomPad = 96, onReader = { readerOpen = it })

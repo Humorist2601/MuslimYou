@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,7 +28,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -93,8 +93,7 @@ fun ReaderHost(
             scope.launch { raw.animateTo(0f, tween(BACK_CANCEL_MS, easing = FastOutSlowInEasing)); dy = 0f; phase = BACK_IDLE }
         }
     }
-    // derived, so that the animation after you let go does not recompose this whole host on every frame
-    val barHidden by remember(readerOpen) { derivedStateOf { readerOpen && !(phase == BACK_COMMIT && settle.value >= 0.6f) } }
+    val barHidden = readerOpen && !(phase == BACK_COMMIT && settle.value >= 0.6f)
     LaunchedEffect(barHidden) { onBarHidden(barHidden) }
     LaunchedEffect(readerOpen) {
         if (readerOpen) { open.snapTo(0f); open.animateTo(1f, tween(BACK_COMMIT_MS, easing = BackEmphasizedEasing)) } else open.snapTo(0f)
@@ -109,7 +108,7 @@ fun ReaderHost(
         Box(
             Modifier.fillMaxSize()
                 // a covered page is not there for screen readers, nor for the scrolling screenshot, which would otherwise scroll it instead of the page on top
-                .then(if (readerOpen) Modifier.clearAndSetSemantics {} else Modifier)
+                .semantics { if (readerOpen) hideFromAccessibility() }
                 .graphicsLayer {
                     if (phase != BACK_IDLE) {
                         val pl = backPlace(phase, true, raw.value, releasedAt, settle.value, dy, fromRight, size.width, size.height, marginPx, offsetPx)
