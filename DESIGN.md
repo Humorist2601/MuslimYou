@@ -73,3 +73,7 @@ The whole palette is generated in `Phase.kt` (`schemeFor`) with MaterialKolor, T
 - Nav pill, Before sleep and verse cards: secondary container (`sec`).
 - Reminder cards: tertiary container (`rem`), taken from the 2021 spec (the 2025 one glares on a dark page). This is the only role not from the 2025 scheme.
 - The Quran reading page themes keep their own fixed colours.
+
+## More times and the calendar (approved 2 January 2027)
+- More times: the six times are one joined group (24 dp at its four ends, 6 dp inside, 3 dp gap), like the prayer boxes above them. Open clock is a button, so it is a full pill.
+- Calendar: Today and Prayer times are a joined pair. Today is in the accent only when another day or month is chosen. The Hijri shift is named only when it is not 0.

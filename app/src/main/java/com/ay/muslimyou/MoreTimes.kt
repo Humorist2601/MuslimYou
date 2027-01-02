@@ -81,11 +81,11 @@ private fun Modifier.popIn(delayMs: Long): Modifier {
 }
 
 @Composable
-private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier) {
+private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier, shape: RoundedCornerShape = RoundedCornerShape(16.dp)) {
     val tint by androidx.compose.animation.animateColorAsState(tileTint(red, p), tween(600), label = "tint")
     Row(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Color(p.card)).background(tint)
-            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        modifier.clip(shape).background(Color(p.card)).background(tint)
+            .padding(start = 16.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -107,7 +107,7 @@ private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier
 private fun ClockButton(p: Pal) {
     val context = androidx.compose.ui.platform.LocalContext.current
     Row(
-        Modifier.fillMaxWidth().popIn(420L).clip(RoundedCornerShape(16.dp)).background(Color(p.pri).copy(alpha = 0.12f))
+        Modifier.fillMaxWidth().popIn(420L).padding(top = 3.dp).clip(RoundedCornerShape(50)).background(Color(p.pri).copy(alpha = 0.12f))
             .clickable {
                 // the alarms page first; if a clock does not offer it, the clock app itself
                 val pm = context.packageManager
@@ -178,15 +178,21 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
         ) {
             Column(
                 Modifier.padding(horizontal = 2.dp, vertical = 4.dp).onGloballyPositioned { grid = it.boundsInRoot() },
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
+                // one joined group, like the prayer boxes above: big corners at its four ends, small ones where two tiles meet
+                val rows = (times.size + 1) / 2
                 times.chunked(2).forEachIndexed { row, pair ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         pair.forEachIndexed { col, (label, time, red) ->
                             TimeTile(
                                 label, time, red, p,
                                 Modifier.weight(1f).popIn(row * 140L + col * 40L).onGloballyPositioned { rects[label] = it.boundsInRoot() }
                                     .clickable { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, Rect(grid.left, grid.top, grid.right, rects.values.maxOf { it.bottom }))) },
+                                RoundedCornerShape(
+                                    topStart = if (row == 0 && col == 0) 24.dp else 6.dp, topEnd = if (row == 0 && col == 1) 24.dp else 6.dp,
+                                    bottomEnd = if (row == rows - 1 && col == 1) 24.dp else 6.dp, bottomStart = if (row == rows - 1 && col == 0) 24.dp else 6.dp,
+                                ),
                             )
                         }
                         if (pair.size == 1) Box(Modifier.weight(1f))

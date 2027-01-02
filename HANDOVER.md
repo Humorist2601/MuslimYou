@@ -343,3 +343,5 @@ Never lose it: without it, new builds cannot update installed copies.
 - 2 January 2027 (owner: "not centered"): sideways, the camera cutout is on one side only, so the larger cutout width is padded on both sides.
 - 2 January 2027: released 0.2.2 (owner approved, and asked for a clean-up). quran-landscape went into main.
 - 2 January 2027 (owner found the joined pill ugly; chose one sheet and icon "2C"): `ToolsSheet.kt` holds both, `QiblaPage`/`TasbihPage` are its two sides. Branch one-sheet.
+- 2 January 2027 (owner: More times were rounded rectangles, the calendar pills): tiles joined, Open clock a pill; calendar buttons joined, Today quiet on today, "Shift 0 days" hidden. Same branch, one-sheet.
+- 2 January 2027 (owner: "just remove snooze, it is not needed"): the Snooze action, `snoozeAlert` and the `quiet` path are gone. Notes above that mention them are history.

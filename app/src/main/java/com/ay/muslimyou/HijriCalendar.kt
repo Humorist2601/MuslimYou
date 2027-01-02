@@ -230,7 +230,7 @@ private fun CalendarBody(
                                     Txt("$day", 14, 600, if (isToday) onPri else on)
                                     Txt(if (cv.dayOfMonth == 1) monthShort[cv.monthValue - 1] else "${cv.dayOfMonth}", 12, 400, if (isToday) onPri.copy(alpha = 0.75f) else mut)
                                 }
-                                if (dot) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp).size(4.dp).clip(CircleShape).background(if (isToday) onPri else pri))
+                                if (dot) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 1.dp).size(4.dp).clip(CircleShape).background(if (isToday) onPri else pri))
                             }
                         }
                     }
@@ -242,7 +242,7 @@ private fun CalendarBody(
             Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) { Box(Modifier.size(5.dp).clip(CircleShape).background(pri)) }; Txt("Fast", 12, 400, mut, Modifier.padding(start = 5.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(pri.copy(alpha = 0.3f))); Txt("White days", 12, 400, mut, Modifier.padding(start = 5.dp)) }
             Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(pri.copy(alpha = 0.12f))); Txt("Friday", 12, 400, mut, Modifier.padding(start = 5.dp)) }
-            Txt("Shift ${if (shift > 0) "+" else ""}$shift ${if (abs(shift) == 1) "day" else "days"}", 11, 400, mut, Modifier.weight(1f), TextAlign.End)
+            if (shift != 0) Txt("Shift ${if (shift > 0) "+" else ""}$shift ${if (abs(shift) == 1) "day" else "days"}", 12, 400, mut, Modifier.weight(1f), TextAlign.End)
         }
         // the day you touched; it changes with a short slide and fade
         AnimatedContent(
@@ -259,9 +259,13 @@ private fun CalendarBody(
                 Txt("$dd ${hijriMonths[m - 1]} $y" + if (notes.isEmpty()) "" else " · " + notes.joinToString(" · "), 12, 400, mut, Modifier.padding(top = 2.dp))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Txt("Today", 14, 700, onPri, Modifier.weight(1f).clip(CircleShape).background(fill).clickable(onClick = onToday).padding(vertical = 12.dp), TextAlign.Center)
-            Txt("Prayer times", 14, 700, on, Modifier.weight(1f).clip(CircleShape).background(on.copy(alpha = 0.08f)).clickable(onClick = onTimes).padding(vertical = 12.dp), TextAlign.Center)
+        // a joined pair; Today is in the accent only when it has somewhere to take you
+        val here = ym == today && sel == todayD
+        val todayBack by androidx.compose.animation.animateColorAsState(if (here) on.copy(alpha = 0.08f) else fill, tween(220), label = "today")
+        val todayInk by androidx.compose.animation.animateColorAsState(if (here) mut else onPri, tween(220), label = "todayInk")
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            Txt("Today", 14, 700, todayInk, Modifier.weight(1f).clip(RoundedCornerShape(topStart = 24.dp, bottomStart = 24.dp, topEnd = 6.dp, bottomEnd = 6.dp)).background(todayBack).clickable(enabled = !here, onClick = onToday).padding(vertical = 12.dp), TextAlign.Center)
+            Txt("Prayer times", 14, 700, on, Modifier.weight(1f).clip(RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 24.dp, bottomEnd = 24.dp)).background(on.copy(alpha = 0.08f)).clickable(onClick = onTimes).padding(vertical = 12.dp), TextAlign.Center)
         }
     }
 }
