@@ -340,3 +340,4 @@ Never lose it: without it, new builds cannot update installed copies.
 - 2 January 2027: released 0.2.1 (owner: "merge and clean"). settings-screenshot went into main; start new work on a new branch from main.
 - 2 January 2027: README screenshots redone in Brief You's layout (six phones, staggered, name pills, dark and light). The repo is public: the owner wants no location in them (city name removed, Qibla bearing and distance blurred). Commit image-only changes to main with [skip ci], or the build tries to publish an existing release tag.
 - 2 January 2027 (owner: turning the phone closed the reader; chose layout A, two whole pages): MainActivity handles rotation itself (`configChanges`), so nothing restarts; `QuranReader` uses a spread pager when sideways. Branch quran-landscape.
+- 2 January 2027 (owner: "not centered"): sideways, the camera cutout is on one side only, so the larger cutout width is padded on both sides.

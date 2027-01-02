@@ -1,8 +1,11 @@
 package com.ay.muslimyou
 
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.pager.PagerState
 import android.content.res.Configuration
@@ -162,6 +165,11 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             onDispose { if (hideBars) bars?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
         }
 
+        // sideways the camera hole is on one side only: the same room is left on both, so the pair sits in the middle of the screen
+        val cut = WindowInsets.displayCutout.asPaddingValues()
+        val dir = LocalLayoutDirection.current
+        val cutSide = maxOf(cut.calculateLeftPadding(dir), cut.calculateRightPadding(dir))
+
         // no bar on top: the strip above the page already names the surah, the page and the para. Back closes; the pill below, or any ayah, opens the sheet.
         // swiping up anywhere on the page opens the sheet, as the pill below does (the page has no vertical scroll of its own)
         val swipeUpPx = with(LocalDensity.current) { 56.dp.toPx() }
@@ -169,7 +177,7 @@ fun QuranReader(p: Pal, startPage: Int = 0, onTheme: (Int) -> Unit = {}, onPage:
             base = p, readerOpen = tafsirShown, onBarHidden = {}, onClosed = { tafsirShown = false },
             home = {
         Column(
-            Modifier.fillMaxSize().then(if (land) Modifier.displayCutoutPadding() else Modifier.statusBarsPadding().navigationBarsPadding())
+            Modifier.fillMaxSize().then(if (land) Modifier.padding(horizontal = cutSide) else Modifier.statusBarsPadding().navigationBarsPadding())
                 .graphicsLayer {
                     // the page blurs as the sheet comes up (Android 12 and up; the dim alone before)
                     if (android.os.Build.VERSION.SDK_INT >= 31 && follow.progress > 0.02f) {
