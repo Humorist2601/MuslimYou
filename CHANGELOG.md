@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 (2 January 2027)
+
+### Quran, page by page
+- Turn the phone sideways to read two pages side by side, as in an open Quran
+- The reader stays open when the phone turns, and keeps your page
+
 ## 0.2.1 (2 January 2027)
 
 ### Tasbih and Qibla
