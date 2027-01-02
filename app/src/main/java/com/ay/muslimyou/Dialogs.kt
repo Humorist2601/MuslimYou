@@ -123,7 +123,7 @@ private fun Tick(color: Color) = Canvas(Modifier.size(20.dp)) {
 private fun OptionRow(p: Pal, title: String, sub: String?, selected: Boolean, shape: RoundedCornerShape, onClick: () -> Unit) {
     val fg = if (selected) p.heroOn() else Color(p.on)
     Row(
-        Modifier.fillMaxWidth().pressClick(0.98f, tick = true, onClick = onClick).clip(shape)
+        Modifier.fillMaxWidth().pressClick(0.98f, tick = true, shape = shape, onClick = onClick)
             .background(if (selected) p.heroColor() else Color(p.on).copy(alpha = 0.08f)).heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

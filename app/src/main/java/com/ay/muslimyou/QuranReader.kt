@@ -1,5 +1,7 @@
 package com.ay.muslimyou
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
@@ -316,7 +318,7 @@ private fun TopStrip(page: Int, on: Color, bookmarked: Boolean, onToggle: () -> 
             }
             Text(
                 page.toString(),
-                Modifier.clickable(onClick = onToggle).padding(horizontal = 6.dp).offset(y = 3.dp),
+                Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onToggle).padding(horizontal = 6.dp).offset(y = 3.dp),
                 style = TextStyle(
                     color = on, fontSize = spOf(13f), fontFamily = Sans, lineHeight = spOf(20f),
                     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),

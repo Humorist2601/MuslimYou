@@ -51,8 +51,17 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-/** One of the other times, as tapped: where its tile and the whole grid are on screen. */
-class TimeDetail(val label: String, val time: String, val red: Boolean, val tile: Rect, val grid: Rect)
+/** A tile's corners in dp: 24 at an end of the joined group, 6 where two tiles meet. */
+class TileCorners(val topStart: Float, val topEnd: Float, val bottomEnd: Float, val bottomStart: Float) {
+    /** The corners on the way to 24 all round, which the tile has once it stands alone beside its explanation. */
+    fun shape(alone: Float = 0f): RoundedCornerShape {
+        fun at(c: Float) = (c + (24f - c) * alone.coerceIn(0f, 1f)).dp
+        return RoundedCornerShape(topStart = at(topStart), topEnd = at(topEnd), bottomEnd = at(bottomEnd), bottomStart = at(bottomStart))
+    }
+}
+
+/** One of the other times, as tapped: where its tile and the whole grid are on screen, and the corners the tile has there. */
+class TimeDetail(val label: String, val time: String, val red: Boolean, val tile: Rect, val grid: Rect, val corners: TileCorners)
 
 /** What each time means, in a short line or two. */
 private fun meaning(label: String): Pair<String, String> = when {
@@ -64,7 +73,8 @@ private fun meaning(label: String): Pair<String, String> = when {
     else -> "Islamic midnight" to "The middle of the night between Maghrib and Fajr. Isha is best prayed before it."
 }
 
-private fun tileTint(red: Boolean, p: Pal) = if (red) Tint.makruh.copy(alpha = 0.40f) else Color(p.pri).copy(alpha = 0.12f)
+/** [lit] 0 at rest to 1 when the tile is open: the same colour, stronger. */
+private fun tileTint(red: Boolean, p: Pal, lit: Float = 0f) = if (red) Tint.makruh.copy(alpha = 0.40f + 0.20f * lit) else Color(p.pri).copy(alpha = 0.12f + 0.14f * lit)
 
 /** Each tile pops in a beat after the one before: scales up from 80% with a small springy overshoot while fading in. */
 @Composable
@@ -81,10 +91,10 @@ private fun Modifier.popIn(delayMs: Long): Modifier {
 }
 
 @Composable
-private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, modifier: Modifier = Modifier, shape: RoundedCornerShape = RoundedCornerShape(16.dp)) {
-    val tint by androidx.compose.animation.animateColorAsState(tileTint(red, p), tween(600), label = "tint")
+private fun TimeTile(label: String, time: String, red: Boolean, p: Pal, shape: RoundedCornerShape, modifier: Modifier = Modifier, lit: Float = 0f) {
+    val tint by androidx.compose.animation.animateColorAsState(tileTint(red, p), tween(600), label = "tint") // turning red, or back, at Zawal
     Row(
-        modifier.clip(shape).background(Color(p.card)).background(tint)
+        modifier.clip(shape).background(Color(p.card)).background(if (lit > 0f) tileTint(red, p, lit) else tint)
             .padding(start = 16.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -185,14 +195,15 @@ fun MoreTimes(title: String, times: List<Triple<String, String, Boolean>>, p: Pa
                 times.chunked(2).forEachIndexed { row, pair ->
                     Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         pair.forEachIndexed { col, (label, time, red) ->
+                            val corners = TileCorners(
+                                topStart = if (row == 0 && col == 0) 24f else 6f, topEnd = if (row == 0 && col == 1) 24f else 6f,
+                                bottomEnd = if (row == rows - 1 && col == 1) 24f else 6f, bottomStart = if (row == rows - 1 && col == 0) 24f else 6f,
+                            )
                             TimeTile(
-                                label, time, red, p,
+                                label, time, red, p, corners.shape(),
+                                // no ripple: the tile itself lifts off and lights up, and a ripple would be cut short as it does
                                 Modifier.weight(1f).popIn(row * 140L + col * 40L).onGloballyPositioned { rects[label] = it.boundsInRoot() }
-                                    .clickable { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, Rect(grid.left, grid.top, grid.right, rects.values.maxOf { it.bottom }))) },
-                                RoundedCornerShape(
-                                    topStart = if (row == 0 && col == 0) 24.dp else 6.dp, topEnd = if (row == 0 && col == 1) 24.dp else 6.dp,
-                                    bottomEnd = if (row == rows - 1 && col == 1) 24.dp else 6.dp, bottomStart = if (row == rows - 1 && col == 0) 24.dp else 6.dp,
-                                ),
+                                    .clickable(remember { MutableInteractionSource() }, null) { onOpen(TimeDetail(label, time, red, rects[label] ?: Rect.Zero, Rect(grid.left, grid.top, grid.right, rects.values.maxOf { it.bottom }), corners)) },
                             )
                         }
                         if (pair.size == 1) Box(Modifier.weight(1f))
@@ -255,7 +266,7 @@ fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.c
             Column(
                 Modifier.fillMaxWidth().wrapContentHeight(vAlign, unbounded = true)
                     .graphicsLayer { alpha = e; scaleX = e; transformOrigin = TransformOrigin(0f, if (vAlign == Alignment.Top) 0f else if (vAlign == Alignment.Bottom) 1f else 0.5f) }
-                    .clip(RoundedCornerShape(24.dp)).background(Color(p.card)).padding(horizontal = 14.dp, vertical = 14.dp),
+                    .clip(RoundedCornerShape(24.dp)).background(Color(p.card)).background(tileTint(false, p)).padding(horizontal = 14.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Txt(title, 16, 700, Color(p.on))
@@ -264,9 +275,10 @@ fun TimeDetailOverlay(d: TimeDetail?, p: Pal, prog: Animatable<Float, androidx.c
             }
         }
         TimeTile(
-            sd.label, sd.time, sd.red, p,
+            sd.label, sd.time, sd.red, p, sd.corners.shape(e),
             Modifier.offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .width(with(density) { sd.tile.width.toDp() }).heightIn(min = with(density) { sd.tile.height.toDp() }),
+            lit = e,
         )
     }
 }

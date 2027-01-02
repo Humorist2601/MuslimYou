@@ -130,6 +130,9 @@ class MainActivity : ComponentActivity() {
             val nowZ = remember(minuteTick) { java.time.ZonedDateTime.now() }
             val skyMin = if (SkyTest.on) SkyTest.minute else Schedule.skyMinute(Schedule.moment(settings, nowZ).day, nowZ)
             val pal = palAt(skyMin, settings.forcedDark(dark))
+            // a press lights up in the text colour everywhere (without this Material's default is plain black)
+            @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalRippleConfiguration provides androidx.compose.material3.RippleConfiguration(color = androidx.compose.ui.graphics.Color(pal.on))) {
             // Namaz, Quran and Hadith sit side by side on one rail; the bar's pill follows the swipe
             val pager = androidx.compose.foundation.pager.rememberPagerState { BAR_TABS.size }
             val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -194,6 +197,7 @@ class MainActivity : ComponentActivity() {
             if (showTools) QiblaTasbihSheet(settings, pal) { showTools = false }
             var splashDone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
             if (!splashDone) SplashOverlay(pal) { splashDone = true }
+            }
             }
           }
         }
